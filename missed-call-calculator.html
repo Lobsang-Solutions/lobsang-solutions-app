@@ -92,7 +92,7 @@ footer .flinks{font-size:14px;margin-top:10px}footer .flinks a{margin:0 8px}
 <button type="button" data-preset="salon">Salon / Med Spa</button>
 <button type="button" data-preset="restaurant">Restaurant</button>
 </div>
-<div class="quiz"><h2 id="quizTitle">Quiz</h2><p id="quizMap"></p><p>Ask these out loud, then plug the answers into the sliders below:</p><ol id="quizList"></ol></div>
+<div class="quiz"><h2 id="quizTitle">Quiz</h2><p id="quizMap"></p><p id="quizIntro">Answer these about your business, then plug your answers into the sliders below:</p><ol id="quizList"></ol></div>
 <nav class="tabs"><a href="#missed">Missed calls</a><a href="#reviews">Reviews</a><a href="#voice">After hours</a><a href="#quotes">Quote follow up</a><a href="#speed">Speed to lead</a><a href="#crm">Database Reactivation</a></nav>
 <div class="layout"><div>
 <section class="card sec" id="missed">
@@ -271,6 +271,9 @@ function applyPreset(key){
  el('quizTitle').textContent='Quiz: '+pr.label;
  el('quizMap').textContent=pr.map;
  el('quizList').innerHTML=pr.quiz.map(function(q){return '<li>'+q+'</li>'}).join('');
+ var isDemo=/[?&]demo=1/.test(location.search);
+ el('quizIntro').textContent=isDemo?'Ask them these questions out loud, then plug their answers into the sliders below:':'Answer these about your business, then plug your answers into the sliders below:';
+ document.querySelectorAll('.ask').forEach(function(a){var q=a.textContent.replace(/^Ask( them)?:\s*/,'').replace(/^[\u201c"]|[\u201d"]$/g,'');a.textContent=isDemo?('Ask them: \u201c'+q+'\u201d'):q;});
  var btns=document.querySelectorAll('.presets button');
  btns.forEach(function(b){b.classList.toggle('on',b.getAttribute('data-preset')===key)});
  calc();
