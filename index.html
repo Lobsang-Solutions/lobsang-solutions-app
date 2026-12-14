@@ -1586,7 +1586,14 @@ img,video,iframe{max-width:100%}
   .header-actions .btn-small{padding:10px 14px;font-size:14px}
   .lang-toggle button{min-width:36px;padding:0 8px}
 }
+.door .btn-outline{color:var(--navy);border-color:#c9d6e6;background:#f2f7fc}
+.door .btn-outline:hover{border-color:var(--blue);background:#e8f2fc}
+@media (max-width:760px){
+  .doors{gap:22px}
+  .door-actions{gap:14px;width:100%}
+}
 @media (max-width:520px){
+  .door-actions .btn{width:100%}
   .header-inner{gap:12px}
   .header-actions{gap:10px;flex:0 0 auto}
   .brand img{max-width:38vw;height:auto;max-height:44px}
