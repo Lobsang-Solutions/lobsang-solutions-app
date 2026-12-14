@@ -38,7 +38,6 @@ main{max-width:1080px;margin:0 auto;padding:36px 20px 56px}h1{color:var(--navy);
 .sechead{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:8px}
 .card h2{color:var(--navy);font-size:21px}.inc{font-weight:700;color:var(--blue);font-size:15px;cursor:pointer}
 .inc input{width:18px;height:18px;accent-color:var(--blue);vertical-align:-3px}
-.ask{background:var(--soft);border-left:4px solid var(--blue);padding:12px 16px;border-radius:0 8px 8px 0;color:var(--navy);margin-bottom:20px;font-size:16px}
 .field{margin-bottom:20px}.field label{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700;color:var(--navy);margin-bottom:6px}
 .num{display:flex;align-items:center;gap:4px;font-weight:700;color:var(--blue);font-size:18px;white-space:nowrap}
 .num input{width:92px;padding:7px 8px;border:1px solid var(--line);border-radius:6px;font-size:17px;font-weight:700;color:var(--navy);text-align:right}
@@ -62,9 +61,6 @@ footer .flinks{font-size:14px;margin-top:10px}footer .flinks a{margin:0 8px}
 .presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .presets button{padding:11px 18px;border:2px solid var(--blue);border-radius:999px;background:#fff;color:var(--navy);font-weight:800;font-size:16px;cursor:pointer}
 .presets button.on{background:var(--blue);color:#fff}
-.quiz{background:var(--navy);color:#fff;border-radius:12px;padding:20px 24px;margin-bottom:24px}
-.quiz h2{color:#fff;font-size:20px;margin-bottom:8px}.quiz p{color:#bcd7f2;margin-bottom:10px}
-.quiz ol{margin-left:22px}.quiz li{margin-bottom:6px;font-size:17px}
 .locked .sresult,.locked .breakdown{filter:blur(6px);pointer-events:none;user-select:none}
 .gate{background:#fff;border:2px solid var(--blue);border-radius:12px;padding:22px 24px;margin-bottom:24px}
 .gate h2{color:var(--navy);font-size:21px;margin-bottom:8px}.gate p{color:var(--muted);margin-bottom:14px}
@@ -79,8 +75,33 @@ footer .flinks{font-size:14px;margin-top:10px}footer .flinks a{margin:0 8px}
 #shareEmailBtn{background:#fff;color:var(--navy);border:2px solid var(--navy)}
 #shareTextBtn{background:#fff;color:var(--navy);border:2px solid var(--navy)}
 #copyLinkBtn{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+#pdfBtn{background:var(--blue);color:#fff;flex:1 1 100%;font-size:16px}
+.bizName{width:100%;padding:11px 12px;border:1px solid rgba(255,255,255,.35);border-radius:8px;background:rgba(255,255,255,.08);color:#fff;font-size:16px;margin-bottom:16px}
+.bizName::placeholder{color:#bcd7f2}
+body.demo .gate>h2,body.demo .gate>p,body.demo .gate .grow,body.demo #gateBtn,body.demo #codeRow{display:none!important}
+#printSheet{display:none}
+@media print{
+ @page{size:letter;margin:0.55in}
+ body>*{display:none!important}
+ body>#printSheet{display:block!important;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1a2b3c}
+ #printSheet .phead{background:#0A2540;color:#fff;padding:22px 26px;border-radius:12px;margin-bottom:22px}
+ #printSheet .phead img{width:190px;display:block;margin-bottom:10px}
+ #printSheet h1{color:#fff;font-size:26px;margin:0}
+ #printSheet .psub{color:#bcd7f2;font-size:15px;margin-top:4px}
+ #printSheet .pbig{font-size:46px;font-weight:800;color:#0A2540;line-height:1.1}
+ #printSheet .plabel{color:#5a6b7c;font-size:15px;margin-bottom:18px}
+ #printSheet table{width:100%;border-collapse:collapse;margin-bottom:20px}
+ #printSheet td{padding:11px 4px;border-top:1px solid #e3eaf2;font-size:16px}
+ #printSheet td:last-child{text-align:right;font-weight:800;color:#0A2540;white-space:nowrap}
+ #printSheet .pnet td{color:#0b7a43;font-size:18px}
+ #printSheet .poffer{background:#f2f7fc;border:1px solid #e3eaf2;border-radius:12px;padding:18px 22px;font-size:16px;margin-bottom:18px}
+ #printSheet .pbook{display:block;text-align:center;background:#188bf6;color:#fff!important;text-decoration:none;font-weight:800;font-size:18px;padding:15px;border-radius:8px;margin-bottom:10px}
+ #printSheet .purl{text-align:center;font-size:15px;margin-bottom:16px}
+ #printSheet .purl a{color:#188bf6}
+ #printSheet .pfoot{font-size:13px;color:#5a6b7c;text-align:center}
+}
 
-body.public .ask,body.public .tabs,body.public .sresult,body.public .sec .small{display:none!important}
+body.public .tabs,body.public .sresult,body.public .sec .small{display:none!important}
 body.public .layout{grid-template-columns:1fr;max-width:820px;margin:0 auto}
 body.public:not(.unlocked) .total{display:none!important}
 body.demo .stepnav,body.demo .progressWrap{display:none!important}
@@ -99,18 +120,16 @@ body.public .step-hidden{display:none!important}
 <h1>Where is your shop leaking revenue?</h1>
 <p class="lede">Six places good shops lose jobs without noticing. Move the sliders to match your shop, tick the ones that fit, and see the total. Your assistant plugs the leaks for you, starting with a free 30 day pilot.</p>
 <div class="progressWrap" id="progressWrap"><p class="progressText" id="progressText">Step 1 of 8</p><div class="progressBar"><div class="progressFill" id="progressFill"></div></div></div>
-<div id="stepStart"><div class="presets" role="group" aria-label="Pick your type of business">
+<div id="stepStart"><p class="progressText">Pick your type of business</p><div class="presets" role="group" aria-label="Pick your type of business">
 <button type="button" data-preset="home" class="on">Roofing / HVAC / Plumbing</button>
 <button type="button" data-preset="dental">Dental / Clinics</button>
 <button type="button" data-preset="salon">Salon / Med Spa</button>
 <button type="button" data-preset="restaurant">Restaurant</button>
 </div>
-<div class="quiz"><h2 id="quizTitle">Quiz</h2><p id="quizMap"></p><p id="quizIntro">Answer these about your business, then plug your answers into the sliders below:</p><ol id="quizList"></ol></div>
 </div><nav class="tabs"><a href="#missed">Missed calls</a><a href="#reviews">Reviews</a><a href="#voice">After hours</a><a href="#quotes">Quote follow up</a><a href="#speed">Speed to lead</a><a href="#crm">Database Reactivation</a></nav>
 <div class="layout"><div>
 <section class="card sec" id="missed">
 <div class="sechead"><h2>1. Missed calls</h2><label class="inc"><input type="checkbox" id="inc-missed" checked> Include in total</label></div>
-<p class="ask">Ask: &#8220;In a normal week, how many customer calls do you miss while you are on a job? What is one job worth, and out of 10 calls you answer, how many become jobs?&#8221;</p>
 <div class="field"><label for="missedRange">Missed calls per week<span class="num"><input id="missedNum" type="number" min="0" step="1" value="5" inputmode="numeric"></span></label>
 <input id="missedRange" type="range" min="0" max="30" step="1" value="5"><div class="scale"><span>0</span><span>30</span></div></div><div class="field"><label for="valueRange">Average job value<span class="num">$<input id="valueNum" type="number" min="0" step="50" value="1500" inputmode="numeric"></span></label>
 <input id="valueRange" type="range" min="100" max="10000" step="50" value="1500"><div class="scale"><span>$100</span><span>$10,000</span></div></div><div class="field"><label for="closeRange">Calls you book when you answer<span class="num"><input id="closeNum" type="number" min="0" step="1" value="30" inputmode="numeric">%</span></label>
@@ -118,7 +137,6 @@ body.public .step-hidden{display:none!important}
 <input id="recoverRange" type="range" min="0" max="100" step="1" value="50"><div class="scale"><span>0%</span><span>100%</span></div></div>
 <div class="sresult"><div class="srow"><span>Missed calls</span><b id="missedCount">-</b></div><div class="srow"><span>Jobs lost</span><b id="missedJobs">-</b></div><div class="srow"><span>Revenue leaking</span><b id="missedLeak">-</b></div><div class="srow"><span>Your assistant recovers</span><b id="missedGain">-</b></div></div></section><section class="card sec" id="reviews">
 <div class="sechead"><h2>2. Review automation</h2><label class="inc"><input type="checkbox" id="inc-reviews" checked> Include in total</label></div>
-<p class="ask">Ask: &#8220;How many jobs do you finish in a month? How many new Google reviews do you get in a month now? If every happy customer got a simple text asking for a review, what share do you think would leave one?&#8221;</p>
 <div class="field"><label for="revJobsRange">Jobs finished per month<span class="num"><input id="revJobsNum" type="number" min="0" step="1" value="40" inputmode="numeric"></span></label>
 <input id="revJobsRange" type="range" min="0" max="200" step="1" value="40"><div class="scale"><span>0</span><span>200</span></div></div><div class="field"><label for="revNowRange">Customers who review you now<span class="num"><input id="revNowNum" type="number" min="0" step="1" value="5" inputmode="numeric">%</span></label>
 <input id="revNowRange" type="range" min="0" max="100" step="1" value="5"><div class="scale"><span>0%</span><span>100%</span></div></div><div class="field"><label for="revTargetRange">Target with review texts sent for you<span class="num"><input id="revTargetNum" type="number" min="0" step="1" value="20" inputmode="numeric">%</span></label>
@@ -128,7 +146,6 @@ body.public .step-hidden{display:none!important}
 <input id="revCloseRange" type="range" min="0" max="100" step="1" value="30"><div class="scale"><span>0%</span><span>100%</span></div></div>
 <div class="sresult"><div class="srow"><span>New reviews now</span><b id="revNowCount">-</b></div><div class="srow"><span>New reviews with automation</span><b id="revTargetCount">-</b></div><div class="srow"><span>Extra jobs (estimate)</span><b id="revExtraJobs">-</b></div><div class="srow"><span>Extra revenue (estimate)</span><b id="revGain">-</b></div></div><p class="small">Estimate only. More recent reviews help you get picked on Google, but the extra calls number is yours to set. Keep it low and judge the pilot by real calls.</p></section><section class="card sec" id="voice">
 <div class="sechead"><h2>3. After hours voice assistant</h2><label class="inc"><input type="checkbox" id="inc-voice"> Include in total</label></div>
-<p class="ask">Ask: &#8220;How many calls come in after hours or on weekends in a normal week? What happens to those callers now?&#8221;</p>
 <div class="field"><label for="ahCallsRange">After hours calls per week<span class="num"><input id="ahCallsNum" type="number" min="0" step="1" value="2" inputmode="numeric"></span></label>
 <input id="ahCallsRange" type="range" min="0" max="30" step="1" value="2"><div class="scale"><span>0</span><span>30</span></div></div><div class="field"><label for="ahValueRange">Average job value<span class="num">$<input id="ahValueNum" type="number" min="0" step="50" value="1500" inputmode="numeric"></span></label>
 <input id="ahValueRange" type="range" min="100" max="10000" step="50" value="1500"><div class="scale"><span>$100</span><span>$10,000</span></div></div><div class="field"><label for="ahCloseRange">Calls you book when you answer<span class="num"><input id="ahCloseNum" type="number" min="0" step="1" value="30" inputmode="numeric">%</span></label>
@@ -136,7 +153,6 @@ body.public .step-hidden{display:none!important}
 <input id="ahRecoverRange" type="range" min="0" max="100" step="1" value="50"><div class="scale"><span>0%</span><span>100%</span></div></div>
 <div class="sresult"><div class="srow"><span>After hours calls</span><b id="ahCount">-</b></div><div class="srow"><span>Jobs at risk</span><b id="ahJobs">-</b></div><div class="srow"><span>Revenue leaking</span><b id="ahLeak">-</b></div><div class="srow"><span>Your assistant recovers</span><b id="ahGain">-</b></div></div><p class="small">Off in the total by default so it does not double count missed calls above. Turn it on if these are separate calls.</p></section><section class="card sec" id="quotes">
 <div class="sechead"><h2>4. Quote follow up and old leads</h2><label class="inc"><input type="checkbox" id="inc-quotes" checked> Include in total</label></div>
-<p class="ask">Ask: &#8220;How many quotes do you send in a month? What is a typical quote worth? Out of 10 quotes, how many do you win now, and how many just go quiet?&#8221;</p>
 <div class="field"><label for="qCountRange">Open quotes sent per month<span class="num"><input id="qCountNum" type="number" min="0" step="1" value="20" inputmode="numeric"></span></label>
 <input id="qCountRange" type="range" min="0" max="100" step="1" value="20"><div class="scale"><span>0</span><span>100</span></div></div><div class="field"><label for="qValueRange">Average quote value<span class="num">$<input id="qValueNum" type="number" min="0" step="100" value="3000" inputmode="numeric"></span></label>
 <input id="qValueRange" type="range" min="100" max="20000" step="100" value="3000"><div class="scale"><span>$100</span><span>$20,000</span></div></div><div class="field"><label for="qCloseRange">Quotes you win now<span class="num"><input id="qCloseNum" type="number" min="0" step="1" value="25" inputmode="numeric">%</span></label>
@@ -144,7 +160,6 @@ body.public .step-hidden{display:none!important}
 <input id="qLiftRange" type="range" min="0" max="30" step="1" value="3"><div class="scale"><span>0+ pts</span><span>30+ pts</span></div></div>
 <div class="sresult"><div class="srow"><span>Quotes won now</span><b id="qWonNow">-</b></div><div class="srow"><span>Extra jobs won (estimate)</span><b id="qExtraJobs">-</b></div><div class="srow"><span>Extra revenue (estimate)</span><b id="qGain">-</b></div></div><p class="small">Estimate only. Follow up texts and emails go out for you until the customer says yes or no. Old quotes and old leads can be worked the same way.</p></section><section class="card sec" id="speed">
 <div class="sechead"><h2>5. Speed to lead and website chat</h2><label class="inc"><input type="checkbox" id="inc-speed"> Include in total</label></div>
-<p class="ask">Ask: &#8220;How many leads come from your website or Google page in a month? How fast do you usually reply, minutes or hours?&#8221;</p>
 <div class="field"><label for="webLeadsRange">Website and Google leads per month<span class="num"><input id="webLeadsNum" type="number" min="0" step="1" value="20" inputmode="numeric"></span></label>
 <input id="webLeadsRange" type="range" min="0" max="200" step="1" value="20"><div class="scale"><span>0</span><span>200</span></div></div><div class="field"><label for="webHoursRange">Your usual reply time (hours)<span class="num"><input id="webHoursNum" type="number" min="0" step="1" value="4" inputmode="numeric"></span></label>
 <input id="webHoursRange" type="range" min="0" max="48" step="1" value="4"><div class="scale"><span>0</span><span>48</span></div></div><div class="field"><label for="webValueRange">Average job value<span class="num">$<input id="webValueNum" type="number" min="0" step="50" value="1500" inputmode="numeric"></span></label>
@@ -153,7 +168,6 @@ body.public .step-hidden{display:none!important}
 <input id="webLiftRange" type="range" min="0" max="30" step="1" value="5"><div class="scale"><span>0+ pts</span><span>30+ pts</span></div></div>
 <div class="sresult"><div class="srow"><span>Jobs won now</span><b id="webWonNow">-</b></div><div class="srow"><span>Extra jobs won (estimate)</span><b id="webExtraJobs">-</b></div><div class="srow"><span>Extra revenue (estimate)</span><b id="webGain">-</b></div></div><p class="small">Estimate only. The first shop to reply usually gets the job. Your assistant replies right away, day or night, and books the call.</p></section><section class="card sec" id="crm">
 <div class="sechead"><h2>6. Database Reactivation</h2><label class="inc"><input type="checkbox" id="inc-crm"> Include in total</label></div>
-<p class="ask">Ask: &#8220;How many old customers and leads are sitting in your phone, spreadsheet or CRM? When did you last contact them? What is one job worth?&#8221;</p>
 <div class="field"><label for="crmOldRange">Old customers and leads in your database<span class="num"><input id="crmOldNum" type="number" min="0" step="50" value="500" inputmode="numeric"></span></label>
 <input id="crmOldRange" type="range" min="0" max="5000" step="50" value="500"><div class="scale"><span>0</span><span>5,000</span></div></div><div class="field"><label for="crmReachRange">Still reachable by text or email<span class="num"><input id="crmReachNum" type="number" min="0" step="1" value="60" inputmode="numeric">%</span></label>
 <input id="crmReachRange" type="range" min="0" max="100" step="1" value="60"><div class="scale"><span>0%</span><span>100%</span></div></div><div class="field"><label for="crmReplyRange">Who reply to a friendly offer<span class="num"><input id="crmReplyNum" type="number" min="0" step="1" value="10" inputmode="numeric">%</span></label>
@@ -181,13 +195,15 @@ body.public .step-hidden{display:none!important}
 <button type="button" id="shareEmailBtn">Share by email</button>
 <button type="button" id="shareTextBtn">Share by text</button>
 <button type="button" id="copyLinkBtn">Copy link</button>
+<button type="button" id="pdfBtn">Download PDF result</button>
 </div>
-<p class="small" id="shareNote">Send your numbers to a partner, manager or yourself.</p></div>
+<p class="small" id="shareNote">Send your numbers to a partner, manager or yourself. Download PDF opens a clean one page result. Choose Save as PDF in the print window.</p></div>
 </div>
 <div class="pilot" id="pilotBox"><b>Free 30 day pilot. $0 setup.</b> Your assistant answers every call, texts customers back within a minute, asks happy customers for reviews, and follows up on quotes. After the pilot it is $495 a month. Judge it by booked jobs, not promises.</div>
 <p class="note">These are estimates based on the numbers you enter, not a promise of results. Defaults are set low on purpose. A month counts as 52 weeks divided by 12. After hours and speed to lead start unticked so the total does not double count the same job twice. Prefer to talk first? Call us at <a href="tel:+17372710776">+1 (737) 271-0776</a>.</p>
 </div><aside class="card total" aria-label="Total" aria-live="polite">
 <h2>Your total leak</h2>
+<input class="bizName" id="printBusiness" type="text" placeholder="Business name (for your PDF)" autocomplete="organization">
 <div class="big" id="totYear">$0</div><p class="biglabel">a year your assistant could help win back, from the sections ticked on</p>
 <div class="breakdown"><div class="row"><span>Missed calls</span><b id="t-missed">$0 / mo</b></div>
 <div class="row"><span>Review automation</span><b id="t-reviews">$0 / mo</b></div>
@@ -209,6 +225,7 @@ body.public .step-hidden{display:none!important}
 <p class="fmeta"><a href="tel:+17372710776">+1 (737) 271-0776</a> &middot; <a href="mailto:contact@lobsangsolutions.com">contact@lobsangsolutions.com</a></p>
 <p class="flinks"><a href="/">Home</a><a href="/privacy-policy.html">Privacy Policy</a><a href="/terms-of-service.html">Terms of Service</a></p>
 </div></footer>
+<div id="printSheet" aria-hidden="true"></div>
 <script>
 (function(){
 var PRICE=495,WPM=52/12;
@@ -261,33 +278,19 @@ ids.forEach(function(id){
 ['missed','reviews','voice','quotes','speed','crm'].forEach(function(k){el('inc-'+k).addEventListener('change',calc)});
 var PRESETS={
  home:{label:'Roofing, HVAC and plumbing',vals:{missed:5,value:1500,close:30,recover:50,revJobs:40,revNow:5,revTarget:20,revValue:1500,revCalls:3,revClose:30,ahCalls:2,ahValue:1500,ahClose:30,ahRecover:50,qCount:20,qValue:3000,qClose:25,qLift:3,webLeads:20,webHours:4,webValue:1500,webClose:20,webLift:5,crmOld:500,crmReach:60,crmReply:10,crmBook:20,crmValue:1500,crmRepeat:10},
- inc:{missed:1,reviews:1,voice:0,quotes:1,speed:0,crm:0},
- quiz:['In a normal week, how many customer calls do you miss while you are on a job?','What is one job worth, and out of 10 calls you answer, how many become jobs?','How many quotes do you send a month, and how many just go quiet?','How many jobs do you finish a month, and how many new Google reviews do you get?','How many old customers and leads are sitting in your phone, spreadsheet or CRM, and when did you last contact them?'],
- map:'Missed calls, quote follow up and reviews are usually the big three here. Plug their answers into sections 1, 4 and 2.'},
+ inc:{missed:1,reviews:1,voice:0,quotes:1,speed:0,crm:0},},
  dental:{label:'Dental and clinics',vals:{missed:6,value:800,close:50,recover:50,revJobs:200,revNow:5,revTarget:20,revValue:800,revCalls:6,revClose:50,ahCalls:3,ahValue:800,ahClose:50,ahRecover:50,qCount:30,qValue:2000,qClose:40,qLift:5,webLeads:40,webHours:4,webValue:800,webClose:30,webLift:5,crmOld:2000,crmReach:60,crmReply:8,crmBook:25,crmValue:400,crmRepeat:20},
- inc:{missed:1,reviews:1,voice:0,quotes:1,speed:0,crm:1},
- quiz:['How many new patient calls do you miss in a week, including lunch and after hours?','What is a new patient worth in the first year?','How many no shows do you get a week, and who reminds them?','How many treatment plans go home unsigned each month?','How many patients are overdue for recall right now?'],
- map:'Section 4 is treatment plans that go home unsigned. Section 6, Database Reactivation, is recall of overdue patients. Reminders cut no shows.'},
+ inc:{missed:1,reviews:1,voice:0,quotes:1,speed:0,crm:1},},
  salon:{label:'Salon and med spa',vals:{missed:6,value:250,close:60,recover:60,revJobs:200,revNow:5,revTarget:25,revValue:250,revCalls:10,revClose:60,ahCalls:3,ahValue:250,ahClose:60,ahRecover:60,qCount:15,qValue:600,qClose:30,qLift:5,webLeads:50,webHours:3,webValue:250,webClose:40,webLift:8,crmOld:800,crmReach:70,crmReply:12,crmBook:30,crmValue:250,crmRepeat:30},
- inc:{missed:1,reviews:1,voice:1,quotes:0,speed:0,crm:1},
- quiz:['How many booking calls and texts do you miss in a week while you are with a client?','What is one visit worth?','How many no shows and late cancels do you get a week?','How many clients leave without rebooking?','How many past clients have not been back in 90 days?'],
- map:'Section 6, Database Reactivation, is rebooking and bringing back lapsed clients. Section 4 can be packages and memberships if you sell them.'},
+ inc:{missed:1,reviews:1,voice:1,quotes:0,speed:0,crm:1},},
  restaurant:{label:'Restaurant',vals:{missed:4,value:400,close:50,recover:50,revJobs:600,revNow:2,revTarget:10,revValue:120,revCalls:20,revClose:50,ahCalls:5,ahValue:400,ahClose:50,ahRecover:50,qCount:10,qValue:1500,qClose:30,qLift:5,webLeads:30,webHours:4,webValue:400,webClose:30,webLift:5,crmOld:1000,crmReach:60,crmReply:10,crmBook:30,crmValue:80,crmRepeat:30},
- inc:{missed:1,reviews:1,voice:1,quotes:1,speed:0,crm:1},
- quiz:['How many reservation and catering calls do you miss in a week, especially at peak times?','What is a catering order or large party worth?','How many new Google reviews do you get a month?','How many catering quotes go quiet each month?','Do you have a list of past guests you could text a slow night offer to?'],
- map:'Section 1 is missed reservations and catering. Section 6, Database Reactivation, is repeat offers to past guests on slow nights.'}
+ inc:{missed:1,reviews:1,voice:1,quotes:1,speed:0,crm:1},}
 };
 var currentNiche='home';
 function applyPreset(key){
  var pr=PRESETS[key];if(!pr)return;currentNiche=key;
  for(var id in pr.vals){el(id+'Num').value=pr.vals[id];var r=el(id+'Range');r.value=Math.max(parseFloat(r.min),Math.min(parseFloat(r.max),pr.vals[id]));}
  for(var k in pr.inc)el('inc-'+k).checked=!!pr.inc[k];
- el('quizTitle').textContent='Quiz: '+pr.label;
- el('quizMap').textContent=pr.map;
- el('quizList').innerHTML=pr.quiz.map(function(q){return '<li>'+q+'</li>'}).join('');
- var isDemo=/[?&]demo=1/.test(location.search);
- el('quizIntro').textContent=isDemo?'Ask them these questions out loud, then plug their answers into the sliders below:':'Answer these about your business, then plug your answers into the sliders below:';
- document.querySelectorAll('.ask').forEach(function(a){var q=a.textContent.replace(/^Ask( them)?:\s*/,'').replace(/^[\u201c"]|[\u201d"]$/g,'');a.textContent=isDemo?('Ask them: \u201c'+q+'\u201d'):q;});
  var btns=document.querySelectorAll('.presets button');
  btns.forEach(function(b){b.classList.toggle('on',b.getAttribute('data-preset')===key)});
  calc();
@@ -296,8 +299,10 @@ document.querySelectorAll('.presets button').forEach(function(b){b.addEventListe
 
 var DEMO=/[?&]demo=1/.test(location.search);
 var unlocked=DEMO||sessionStorage.getItem('calcUnlocked')==='1';
+function bizName(){return (el('printBusiness').value.trim()||el('gateBusiness').value.trim());}
+function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function summary(){
- var lines=['Revenue leak estimate, Lobsang Solutions','Could win back: '+el('totMonth').textContent+' ('+el('totYear').textContent+' a year)','Net after $495 a month: '+el('netMonth').textContent];
+ var lines=['Revenue leak estimate, Lobsang Solutions'+(bizName()?' for '+bizName():''),'Could win back: '+el('totMonth').textContent+' ('+el('totYear').textContent+' a year)','Net after $495 a month: '+el('netMonth').textContent];
  [['Missed calls','t-missed'],['Review automation','t-reviews'],['After hours voice','t-voice'],['Quote follow up','t-quotes'],['Speed to lead','t-speed'],['Database Reactivation','t-crm']].forEach(function(r){lines.push(r[0]+': '+el(r[1]).textContent)});
  lines.push('Business type: '+PRESETS[currentNiche].label);
  var inp=[];ids.forEach(function(id){inp.push(id+'='+el(id+'Num').value)});lines.push('Calculator answers: '+inp.join(', '));
@@ -353,7 +358,7 @@ el('copyBtn').addEventListener('click',function(){
 function calcLink(){return 'https://lobsangsolutions.com/missed-call-calculator?niche='+currentNiche;}
 function shareSummary(){
  calc();
- var lines=['Revenue leak estimate ('+PRESETS[currentNiche].label+')',
+ var lines=['Revenue leak estimate'+(bizName()?' for '+bizName():'')+' ('+PRESETS[currentNiche].label+')' ,
  'Could win back: '+el('totMonth').textContent+' ('+el('totYear').textContent+' a year)',
  'Net after $495 a month: '+el('netMonth').textContent];
  [['Missed calls','t-missed'],['Review automation','t-reviews'],['After hours voice','t-voice'],['Quote follow up','t-quotes'],['Speed to lead','t-speed'],['Database Reactivation','t-crm']].forEach(function(r){if(el(r[1]).textContent!=='off')lines.push(r[0]+': '+el(r[1]).textContent)});
@@ -383,6 +388,29 @@ el('copyLinkBtn').addEventListener('click',function(){
   el('shareNote').textContent=link;
  }
 });
+function buildPrint(){
+ calc();
+ var rows='';
+ [['Missed calls','t-missed'],['Review automation','t-reviews'],['After hours voice assistant','t-voice'],['Quote follow up and old leads','t-quotes'],['Speed to lead and website chat','t-speed'],['Database Reactivation','t-crm']].forEach(function(r){
+  if(el(r[1]).textContent!=='off')rows+='<tr><td>'+r[0]+'</td><td>'+esc(el(r[1]).textContent)+'</td></tr>';});
+ var biz=bizName(),today=new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+ el('printSheet').innerHTML=
+ '<div class="phead"><img src="/assets/logo-white.svg" alt="Lobsang Solutions"><h1>Revenue leak estimate'+(biz?' for '+esc(biz):'')+'</h1><p class="psub">'+esc(PRESETS[currentNiche].label)+' &middot; '+today+'</p></div>'
+ +'<div class="pbig">'+esc(el('totYear').textContent)+'</div><p class="plabel">a year your assistant could help win back</p>'
+ +'<table>'+rows
+ +'<tr><td><b>Could win back</b></td><td>'+esc(el('totMonth').textContent)+'</td></tr>'
+ +'<tr><td>Your assistant (free 30 day pilot, then $495 a month)</td><td>$495 / mo</td></tr>'
+ +'<tr class="pnet"><td><b>Net gain</b></td><td>'+esc(el('netMonth').textContent)+'</td></tr>'
+ +'<tr class="pnet"><td>Net gain, first year (pilot month free)</td><td>'+esc(el('netYear').textContent)+'</td></tr></table>'
+ +'<div class="poffer"><b>Free 30 day pilot. $0 setup.</b> Your assistant answers every call, texts customers back within a minute, asks happy customers for reviews, and follows up on quotes. After the pilot it is $495 a month. Judge it by booked jobs, not promises.</div>'
+ +'<a class="pbook" href="https://lobsangsolutions.com/discovery-call">Book my free pilot call</a>'
+ +'<p class="purl"><a href="https://lobsangsolutions.com/discovery-call">https://lobsangsolutions.com/discovery-call</a> &middot; +1 (737) 271-0776</p>'
+ +'<p class="pfoot">Estimates based on the numbers entered, not a promise of results. Lobsang Solutions LLC, 1005 Congress Avenue, Suite 925, Austin, TX.</p>';
+}
+el('pdfBtn').addEventListener('click',function(){buildPrint();window.print();});
+window.addEventListener('beforeprint',buildPrint);
+el('printBusiness').addEventListener('input',function(){if(!el('gateBusiness').value)el('gateBusiness').value=el('printBusiness').value;});
+el('gateBusiness').addEventListener('input',function(){el('printBusiness').value=el('gateBusiness').value;});
 var _calc=calc;calc=function(){_calc();if(unlocked)el('summaryText').value=summary();};
 applyLock();
 
