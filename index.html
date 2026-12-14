@@ -379,7 +379,7 @@
   .footer-meta{font-size:14.5px;line-height:1.7}
   .footer-meta a{color:#fff;text-decoration:none;font-weight:600}
   .footer-links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:14px}
-  .footer-links a{color:#d6deeb;text-decoration:none;font-weight:600;font-size:14.5px}
+  .footer-links a{color:#d6deeb;text-decoration:none;font-weight:600;font-size:14.5px;display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
   .footer-links a:hover{color:#fff}
   /* Chat fallback: our own always-rendered chat button and panel.
      The chat widget draws its own button once its loader script
@@ -449,7 +449,7 @@
   /* The full header (logo, five links, phone, button) crowds and can
      overflow well before phone widths, so switch to the menu button
      while there is still room to spare. */
-  @media (max-width:1120px){
+  @media (max-width:1240px){
     nav.main{display:none}
     .header-phone{display:none}
     .menu-btn{display:inline-flex}
@@ -578,10 +578,10 @@ img,video,iframe{max-width:100%}
   .door,.hero-card,.cta-band,.contact-card,.cta-card{max-width:100%}
 }
 /* Desktop menu stays one horizontal row; vertical stack is only the
-   hamburger dropdown at/below 1120px. Nav text never wraps/stacks. */
+   hamburger dropdown at/below 1240px (Spanish nav labels are longer). Nav text never wraps/stacks. */
 nav.main{flex-wrap:nowrap}
 nav.main a{white-space:nowrap}
-@media (min-width:1121px){
+@media (min-width:1241px){
   nav.main{display:flex !important;flex-direction:row;align-items:center}
   .menu-btn{display:none !important}
   .mobile-nav{display:none !important}
@@ -591,7 +591,7 @@ nav.main a{white-space:nowrap}
   nav.main a{padding:10px 8px;font-size:14px}
   .brand img{height:46px}
 }
-@media (max-width:1120px){
+@media (max-width:1240px){
   nav.main{display:none !important}
   .menu-btn{display:inline-flex}
   .mobile-nav.open{display:block}
@@ -1894,6 +1894,7 @@ function makeToggle(){
   b.addEventListener('click',function(){
    var next=b.getAttribute('data-lang');if(next===lang)return;
    try{localStorage.setItem('lobsang-lang',next)}catch(e){}
+   try{if(window.__saveCalcState)window.__saveCalcState()}catch(e){}
    var u=new URL(location.href);u.searchParams.set('lang',next);location.href=u.toString();
   });
  });

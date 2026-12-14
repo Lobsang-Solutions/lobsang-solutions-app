@@ -176,6 +176,20 @@ html{min-height:100%}
 body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 body>main{flex:1 0 auto;width:100%}
 body>footer{margin-top:auto;flex-shrink:0}
+/* UX/QA patch: Pareto contrast on navy card, 44px tap targets, lang toggle */
+.total .pareto h3{color:#fff}
+.total .pareto .small,.total .pareto .pcum{color:#bcd7f2}
+.total .pareto{border-top-color:rgba(255,255,255,.25)}
+.lang-toggle{height:44px;box-sizing:border-box}
+.lang-toggle button{display:inline-flex;align-items:center;justify-content:center;height:100%;min-width:44px;padding:0 12px;font-family:inherit}
+.tabs a{display:inline-flex;align-items:center;min-height:44px}
+.qopts label{display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.quiz .qnum input,.quiz select,.gate input,.bizName{min-height:44px}
+.num input{min-height:44px}
+.inc{display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.presets button{min-height:44px}
+footer .flinks a,footer .fmeta a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px}
+header .wrap>a{display:inline-flex;align-items:center;min-height:44px}
 </style>
 </head>
 <body>
@@ -250,14 +264,14 @@ body>footer{margin-top:auto;flex-shrink:0}
 <div class="sresult"><div class="srow"><span>Jobs booked from your database (estimate)</span><b id="crmBookings">-</b></div><div class="srow"><span>One time revenue (estimate)</span><b id="crmOneTime">-</b></div><div class="srow"><span>Monthly revenue if they repeat (estimate)</span><b id="crmMonthly">-</b></div><div class="srow"><span>Counted in total, per month</span><b id="crmGain">-</b></div></div><p class="small">Estimate only. One friendly text or email offer to people who already know you. No ad spend. In the total, the one time revenue is spread over 12 months and repeat revenue is added monthly, so nothing is counted twice.</p></section>
 <div class="gate" id="gate">
 <h2>See your full breakdown</h2>
-<p>Your result is ready. Enter your name, business name and email, and we email you a 6 digit code. Enter the code to unlock the full breakdown by section. Phone is optional.</p>
+<p id="gateIntro">Your result is ready. Enter your name, business name and email. This opens your email app with your numbers filled in. Press send there and your full breakdown unlocks here. Phone is optional.</p>
 <div class="grow">
 <input id="gateName" type="text" placeholder="Your name" autocomplete="name">
 <input id="gateBusiness" type="text" placeholder="Business name" autocomplete="organization">
 <input id="gateEmail" type="email" placeholder="Your email" autocomplete="email">
 <input id="gatePhone" type="tel" placeholder="Phone (optional)" autocomplete="tel">
 </div>
-<button type="button" id="gateBtn">Email me a code to unlock</button>
+<button type="button" id="gateBtn">Open my email app and unlock</button>
 <div id="codeRow" style="display:none;margin-top:12px"><input id="gateCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 digit code from your email" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;font-size:18px;letter-spacing:4px;text-align:center">
 <button type="button" id="verifyBtn">Verify and unlock my breakdown</button></div>
 <p class="small" id="gateNote">We use your email only to send the code and follow up on your numbers. No spam.</p>
@@ -391,6 +405,7 @@ function applyLock(){
  if(unlocked){el('summaryText').value=summary();el('gateNote').textContent=DEMO?'Demo mode. Breakdown unlocked.':'Unlocked. Copy your summary below, or book your free pilot call.';}
 }
 var VERIFY_API=''; // set to deployed worker URL, e.g. https://calc-verify.<account>.workers.dev
+if(VERIFY_API){el('gateIntro').textContent='Your result is ready. Enter your name, business name and email, and we email you a 6 digit code. Enter the code to unlock the full breakdown by section. Phone is optional.';el('gateBtn').textContent='Email me a code to unlock';}
 function gateVals(){return{name:el('gateName').value.trim(),business:el('gateBusiness').value.trim(),email:el('gateEmail').value.trim(),phone:el('gatePhone').value.trim()};}
 function monthlyLeak(){var n=parseFloat(el('totMonth').textContent.replace(/[^0-9.]/g,''));return isFinite(n)?n:0;}
 el('gateBtn').addEventListener('click',function(){
@@ -430,6 +445,8 @@ el('copyBtn').addEventListener('click',function(){
  el('copyBtn').textContent='Copied';
 });
 function calcLink(){return 'https://lobsangsolutions.com/missed-call-calculator?niche='+currentNiche;}
+window.__calcLink=calcLink;
+window.__refreshSummary=function(){calc();if(unlocked)el('summaryText').value=summary();};
 function shareSummary(){
  calc();
  var lines=['Revenue leak estimate'+(bizName()?' for '+bizName():'')+' ('+PRESETS[currentNiche].label+')' ,
@@ -507,6 +524,7 @@ function showStep(n,fromHistory){
   }catch(e){}
  }
  stepInit=true;
+ if(window.__saveCalcState)window.__saveCalcState();
  stepEls.forEach(function(s,i){s.classList.toggle('step-hidden',i!==curStep)});
  el('pilotBox')&&el('pilotBox').classList.toggle('step-hidden',curStep!==stepEls.length-1);
  el('progressText').textContent='Step '+(curStep+1)+' of '+stepEls.length+(curStep===stepEls.length-1?' - your result':'');
@@ -561,7 +579,7 @@ window.__paretoLines=function(){
   lines.push('Start here (low-hanging fruit): '+t.label+', '+money(t.amt)+' / mo, '+Math.round(t.pct)+'% of your total leak.');
   lines.push('80/20 ranking: '+r.rows.map(function(x){return x.label+' '+Math.round(x.pct)+'% (cumulative '+Math.round(x.cum)+'%)'}).join('; ')+'.');
   var n80=0;for(var i=0;i<r.rows.length;i++){n80++;if(r.rows[i].cum>=80)break}
-  lines.push('The top '+n80+' of '+r.rows.length+' leaks make about '+Math.round(r.rows[n80-1].cum)+'% of the money. Fix those first.');
+  lines.push(r.rows.length===1?'This is your only ticked leak, so it is 100% of the money. Fix it first.':'The top '+n80+' of '+r.rows.length+' leaks make about '+Math.round(r.rows[n80-1].cum)+'% of the money. Fix those first.');
  }
  if(r.covered.length)lines.push('Already covered, lower priority: '+r.covered.map(function(k){return SVC[k]}).join(', ')+'.');
  var al=adsLine();if(al)lines.push(al);
@@ -588,7 +606,7 @@ window.__renderPareto=function(){
    +'<div class="pcum">'+Math.round(x.pct)+'% of total, cumulative '+Math.round(x.cum)+'%</div></div>';
  });
  var n80=0;for(var i=0;i<r.rows.length;i++){n80++;if(r.rows[i].cum>=80)break}
- h+='<p class="small">The top '+n80+' of '+r.rows.length+' leaks make about '+Math.round(r.rows[n80-1].cum)+'% of the money.</p>';
+ h+='<p class="small">'+(r.rows.length===1?'This is your only ticked leak, so it is 100% of the money.':'The top '+n80+' of '+r.rows.length+' leaks make about '+Math.round(r.rows[n80-1].cum)+'% of the money.')+'</p>';
  if(r.covered.length)h+='<p class="small">Already covered, lower priority: '+r.covered.map(function(k){return esc(SVC[k])}).join(', ')+'.</p>';
  box.innerHTML=h;
 };
@@ -611,10 +629,48 @@ function applyQuiz(){
 }
 document.querySelectorAll('#quizStep input,#quizStep select').forEach(function(n){n.addEventListener('change',applyQuiz);n.addEventListener('input',applyQuiz)});
 
+
+/* Persist answers in this tab session so switching EN/ES (a reload),
+   an accidental refresh, or Back does not wipe the calculator.
+   Personal gate fields (name/email/phone) are not stored. */
+function saveState(){
+ try{
+  var st={niche:currentNiche,step:curStep,vals:{},inc:{},quiz:{},
+   ads:{spend:el('adsSpend').value,leads:el('adsLeads').value,missed:el('adsMissed').value,cap:el('adsCapture').value},
+   biz:el('gateBusiness').value||el('printBusiness').value};
+  ids.forEach(function(id){st.vals[id]=el(id+'Num').value});
+  ['missed','reviews','voice','quotes','speed','crm'].forEach(function(k){st.inc[k]=el('inc-'+k).checked;st.quiz[k]=quizVal(k)});
+  sessionStorage.setItem('calcState',JSON.stringify(st));
+ }catch(e){}
+}
+window.__saveCalcState=saveState;
+document.addEventListener('input',saveState);
+document.addEventListener('change',saveState);
+function restoreState(){
+ var st=null;try{st=JSON.parse(sessionStorage.getItem('calcState')||'null')}catch(e){}
+ if(!st)return -1;
+ var want={roofing:'home',hvac:'home',plumbing:'home',home:'home',dental:'dental',clinic:'dental',salon:'salon',medspa:'salon',restaurant:'restaurant'}[_niche];
+ if(want&&st.niche&&want!==st.niche)return -1; /* explicit niche link wins over saved state */
+ if(st.niche&&PRESETS[st.niche])applyPreset(st.niche);
+ if(st.vals)ids.forEach(function(id){if(st.vals[id]!==undefined&&st.vals[id]!==''){el(id+'Num').value=st.vals[id];
+  var r=el(id+'Range');r.value=Math.max(parseFloat(r.min),Math.min(parseFloat(r.max),parseFloat(st.vals[id])||0));}});
+ if(st.quiz)Object.keys(st.quiz).forEach(function(k){if(!st.quiz[k])return;
+  document.querySelectorAll('input[name="q-'+k+'"]').forEach(function(r){r.checked=r.value===st.quiz[k]});});
+ if(st.ads){el('adsSpend').value=st.ads.spend||'';el('adsLeads').value=st.ads.leads||'';
+  el('adsMissed').value=st.ads.missed||'';el('adsCapture').value=st.ads.cap||'';}
+ applyQuiz();
+ if(st.inc)['missed','reviews','voice','quotes','speed','crm'].forEach(function(k){if(k in st.inc)el('inc-'+k).checked=!!st.inc[k]});
+ if(st.biz){el('gateBusiness').value=st.biz;el('printBusiness').value=st.biz;}
+ calc();
+ return typeof st.step==='number'?st.step:-1;
+}
+
 var _niche=(location.search.match(/[?&]niche=([a-z]+)/)||[])[1];
 applyPreset({roofing:'home',hvac:'home',plumbing:'home',home:'home',dental:'dental',clinic:'dental',salon:'salon',medspa:'salon',restaurant:'restaurant'}[_niche]||'home');
+var _savedStep=DEMO?-1:restoreState();
 var _step0=parseInt((location.hash.match(/^#step=(\d+)$/)||[])[1],10)-1;
-showStep(_step0>=0?_step0:0);
+showStep(_step0>=0?_step0:(_savedStep>=0?_savedStep:0));
+saveState();
 })();
 </script>
 <!-- Lobsang EN/ES language toggle: auto-detect, ?lang=es/en, remembered choice -->
@@ -760,7 +816,7 @@ var D={
 "See your full breakdown":"Vea su detalle completo",
 "Your result is ready. Enter your name, business name and email, and we email you a 6 digit code. Enter the code to unlock the full breakdown by section. Phone is optional.":"Su resultado está listo. Escriba su nombre, nombre de su negocio y correo, y le enviaremos un código de 6 dígitos. Escriba el código para desbloquear el detalle completo por sección. El teléfono es opcional.",
 "Your name":"Su nombre","Business name":"Nombre de su negocio","Your email":"Su correo","Phone (optional)":"Teléfono (opcional)",
-"Email me a code to unlock":"Enviarme un código para desbloquear","6 digit code from your email":"Código de 6 dígitos de su correo",
+"Email me a code to unlock":"Enviarme un código para desbloquear","Open my email app and unlock":"Abrir mi correo y desbloquear","Your result is ready. Enter your name, business name and email. This opens your email app with your numbers filled in. Press send there and your full breakdown unlocks here. Phone is optional.":"Su resultado está listo. Escriba su nombre, el nombre de su negocio y su correo. Esto abre su aplicación de correo con sus números ya escritos. Presione enviar allí y su detalle completo se desbloquea aquí. El teléfono es opcional.","6 digit code from your email":"Código de 6 dígitos de su correo",
 "Verify and unlock my breakdown":"Verificar y desbloquear mi detalle",
 "We use your email only to send the code and follow up on your numbers. No spam.":"Usamos su correo solo para enviar el código y dar seguimiento a sus números. Sin spam.",
 "Copy summary":"Copiar resumen","Share":"Compartir","Share by email":"Compartir por correo","Share by text":"Compartir por mensaje","Copy link":"Copiar enlace",
@@ -809,7 +865,7 @@ var D={
 "We do not run ads":"No usamos anuncios","Covered, lower priority":"Cubierto, menor prioridad",
 "80/20: your biggest leak first":"80/20: su mayor fuga primero",
 "A few leaks make most of the money. Fix the top one first, then work down.":"Unas pocas fugas hacen la mayor parte del dinero. Arregle primero la mayor y luego siga bajando.",
-"Tick a section on and the ranking shows here.":"Active una sección y la clasificación aparece aquí.",
+"Tick a section on and the ranking shows here.":"Active una sección y la clasificación aparece aquí.","This is your only ticked leak, so it is 100% of the money. Fix it first.":"Esta es su única fuga marcada, así que es el 100% del dinero. Arréglala primero.","This is your only ticked leak, so it is 100% of the money.":"Esta es su única fuga marcada, así que es el 100% del dinero.",
 "Missed-call text back":"Respuesta por mensaje a llamadas perdidas",
 "Every missed call is a job handed to the next shop. Text back in under a minute is the fastest fix.":"Cada llamada perdida es un trabajo entregado al siguiente negocio. Responder por mensaje en menos de un minuto es la solución más rápida.",
 "More recent reviews win the Google click before price is even compared.":"Más reseñas recientes ganan el clic en Google antes de comparar precios.",
@@ -904,6 +960,7 @@ function makeToggle(){
   b.addEventListener('click',function(){
    var next=b.getAttribute('data-lang');if(next===lang)return;
    try{localStorage.setItem('lobsang-lang',next)}catch(e){}
+   try{if(window.__saveCalcState)window.__saveCalcState()}catch(e){}
    var u=new URL(location.href);u.searchParams.set('lang',next);location.href=u.toString();
   });
  });
@@ -920,15 +977,19 @@ function enterpriseNote(){
  }
 }
 function shareTextEs(){
+ if(window.__refreshSummary)window.__refreshSummary();
+ apply(document.body);
  var ta=document.getElementById('summaryText');
- if(ta&&ta.value)return tr(ta.value);
- return '';
+ var link=(window.__calcLink?window.__calcLink():'https://lobsangsolutions.com/missed-call-calculator');
+ link+=(link.indexOf('?')>-1?'&':'?')+'lang=es';
+ if(ta&&ta.value)return tr(ta.value)+'\nVea la calculadora: '+link;
+ return link;
 }
 function patchShare(){
  if(lang!=='es')return;
  [['shareEmailBtn',function(){location.href='mailto:?subject='+encodeURIComponent('Estimado de ingresos perdidos de nuestro negocio')+'&body='+encodeURIComponent('Hola,\n\nEsto mostró la calculadora de ingresos perdidos:\n\n'+shareTextEs()+'\n')}],
   ['shareTextBtn',function(){location.href='sms:?&body='+encodeURIComponent(shareTextEs())}],
-  ['shareBtn',function(){if(navigator.share)navigator.share({title:'Estimado de ingresos perdidos',text:shareTextEs()}).catch(function(){})}]]
+  ['shareBtn',function(){if(navigator.share)navigator.share({title:'Estimado de ingresos perdidos',text:shareTextEs(),url:(window.__calcLink?window.__calcLink():'https://lobsangsolutions.com/missed-call-calculator')+'&lang=es'}).catch(function(){})}]]
  .forEach(function(pair){
   var b=document.getElementById(pair[0]);if(!b)return;
   b.addEventListener('click',function(e){e.preventDefault();e.stopImmediatePropagation();apply(document.body);pair[1]()},true);
