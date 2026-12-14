@@ -238,7 +238,7 @@ body.public .step-hidden{display:none!important}
 <div class="row"><span>Net gain, first year<span class="hint">Pilot month is free</span></span><b class="net" id="netYear">$0</b></div>
 </div><div class="pareto" id="paretoBox"></div><a class="btn" href="https://lobsangsolutions.com/discovery-call">Book my free pilot call</a>
 </aside></div>
-<div class="stepnav" id="stepNav"><button type="button" id="stepBack">Back</button><button type="button" class="next" id="stepNext">Next</button></div>
+<div class="stepnav" id="stepNav"><button type="button" id="stepBack" disabled aria-disabled="true">Back</button><button type="button" class="next" id="stepNext">Next</button></div>
 </main>
 <footer><div class="wrap">
 <p class="fname">Lobsang Solutions LLC</p>
@@ -449,13 +449,13 @@ function showStep(n){
  el('pilotBox')&&el('pilotBox').classList.toggle('step-hidden',curStep!==stepEls.length-1);
  el('progressText').textContent='Step '+(curStep+1)+' of '+stepEls.length+(curStep===stepEls.length-1?' - your result':'');
  el('progressFill').style.width=((curStep+1)/stepEls.length*100)+'%';
- el('stepBack').disabled=curStep===0;
+ el('stepBack').disabled=curStep===0;el('stepBack').setAttribute('aria-disabled',curStep===0?'true':'false');document.body.setAttribute('data-calc-step',curStep+1);
  el('stepNext').style.display=curStep===stepEls.length-1?'none':'';
  el('stepNext').textContent=curStep===stepEls.length-2?'See my result':'Next';
  window.scrollTo({top:0,behavior:'smooth'});
 }
-el('stepBack').addEventListener('click',function(){showStep(curStep-1)});
-el('stepNext').addEventListener('click',function(){showStep(curStep+1)});
+el('stepBack').addEventListener('click',function(e){e.preventDefault();if(curStep>0)showStep(curStep-1)});
+el('stepNext').addEventListener('click',function(e){e.preventDefault();if(curStep<stepEls.length-1)showStep(curStep+1)});
 
 /* Opening quiz + Pareto 80/20 ranking */
 var SVC={missed:'Missed-call text back',reviews:'Review automation',voice:'After-hours voice assistant',quotes:'Quote follow up and old leads',speed:'Speed to lead and website chat',crm:'Database Reactivation'};
@@ -911,6 +911,10 @@ main>.lede{width:100%}
 @media (max-width:760px){
   main>h1,main>.lede{max-width:none;width:100%;margin-left:0;margin-right:0}
 }
+/* Back/Next always tappable; Back disabled only on step 1. */
+.stepnav{position:relative;z-index:10}
+.stepnav button{pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.stepnav button:disabled{pointer-events:none;opacity:.4}
 </style>
 </body>
 </html>
