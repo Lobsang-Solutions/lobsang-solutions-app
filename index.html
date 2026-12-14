@@ -1563,6 +1563,37 @@ src="https://www.facebook.com/tr?id=2970169813349265&ev=PageView&noscript=1"
 .lang-toggle button{border:0;background:transparent;color:#fff;font-weight:800;font-size:13px;padding:6px 10px;border-radius:999px;cursor:pointer;line-height:1}
 .lang-toggle button.on{background:#188bf6;color:#fff}
 header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}
+/* Header alignment + no sideways scroll.
+   Root cause of the broken mobile menu: the header .wrap flex rule above
+   also hit the mobile-nav wrap, laying its links out in a horizontal row
+   wider than the phone. The dropdown is a vertical stack again. */
+html,body{overflow-x:clip;max-width:100%}
+header .mobile-nav .wrap{display:block}
+.mobile-nav a{width:100%;box-sizing:border-box}
+main,section,footer,header{max-width:100%}
+img,video,iframe{max-width:100%}
+.header-inner{min-width:0}
+.brand{min-width:0}
+@media (min-width:521px){
+  .header-actions{gap:12px}
+  .header-actions .btn{height:44px;white-space:nowrap}
+  .lang-toggle{height:44px;box-sizing:border-box;margin-left:0;flex:0 0 auto}
+  .lang-toggle button{display:inline-flex;align-items:center;justify-content:center;height:100%;min-width:40px;padding:0 10px;font-family:inherit}
+}
+@media (min-width:521px) and (max-width:760px){
+  .brand img{height:42px}
+  .header-actions{gap:10px}
+  .header-actions .btn-small{padding:10px 14px;font-size:14px}
+  .lang-toggle button{min-width:36px;padding:0 8px}
+}
+@media (max-width:520px){
+  .header-inner{gap:12px}
+  .header-actions{gap:10px;flex:0 0 auto}
+  .brand img{max-width:38vw;height:auto;max-height:44px}
+  .lang-toggle{height:44px;box-sizing:border-box;margin-left:0;flex:0 0 auto}
+  .lang-toggle button{display:inline-flex;align-items:center;justify-content:center;height:100%;min-width:36px;padding:0 8px;font-family:inherit}
+  .door,.hero-card,.cta-band,.contact-card,.cta-card{max-width:100%}
+}
 .lang-note{background:#f2f7fc;border:1px solid #e3eaf2;border-radius:10px;padding:12px 16px;margin:18px auto;max-width:1080px;color:#0A2540;font-size:15px}
 </style>
 <script>
