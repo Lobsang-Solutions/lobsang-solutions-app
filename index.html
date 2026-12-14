@@ -1919,5 +1919,16 @@ function init(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
+<style>
+/* Mobile main CTAs: full container width, stacked vertically with gap.
+   Desktop unchanged; header/language toggle untouched (main scope only). */
+@media (max-width:760px){
+  main .btn{width:100%;max-width:100%}
+  .hero-ctas{flex-direction:column;align-items:stretch;gap:14px}
+  .door-actions{align-items:stretch;gap:14px;width:100%}
+  .cta-band .cta-side{width:100%;align-items:stretch;gap:14px}
+  .cta-card{gap:14px}
+}
+</style>
 </body>
 </html>

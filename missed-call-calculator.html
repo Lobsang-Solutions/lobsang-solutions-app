@@ -880,5 +880,16 @@ function init(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
+<style>
+/* Mobile main CTAs: full container width, stacked vertically with gap.
+   Desktop unchanged. Preset/tab chips stay as chips. */
+@media (max-width:760px){
+  .btn,.gate button{width:100%;max-width:100%;box-sizing:border-box}
+  .shareRow{flex-direction:column;gap:10px}
+  .shareRow button{flex:none;width:100%;min-width:0;box-sizing:border-box}
+  .stepnav{flex-direction:column-reverse;gap:12px}
+  .stepnav button{width:100%;box-sizing:border-box}
+}
+</style>
 </body>
 </html>
