@@ -650,7 +650,7 @@ body>footer{margin-top:auto;flex-shrink:0}
     <div class="header-actions">
       <a class="header-phone" href="tel:+17372710776">+1 (737) 271-0776</a>
       <a class="btn btn-blue btn-small" data-booking href="https://api.leadconnectorhq.com/widget/booking/2Yr9PIOoUICb0g0ESBBB" target="_blank" rel="noopener">Book a call</a>
-      <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav">
+      <button type="button" class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
     </div>
@@ -1247,6 +1247,7 @@ body>footer{margin-top:auto;flex-shrink:0}
         if(e.target.tagName === 'A'){
           nav.classList.remove('open');
           btn.setAttribute('aria-expanded','false');
+          btn.setAttribute('aria-label','Open menu');
         }
       });
     }
@@ -1923,7 +1924,17 @@ function patchShare(){
   b.addEventListener('click',function(e){e.preventDefault();e.stopImmediatePropagation();apply(document.body);pair[1]()},true);
  });
  var copy=document.getElementById('copyBtn');
- if(copy)copy.addEventListener('click',function(){apply(document.body)},true);
+ if(copy)copy.addEventListener('click',function(e){
+  /* The English handler rewrites the summary before copying, so
+     intercept first and copy the translated text instead. */
+  e.preventDefault();e.stopImmediatePropagation();apply(document.body);
+  var ta=document.getElementById('summaryText');if(!ta)return;
+  ta.select();
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+   navigator.clipboard.writeText(ta.value).catch(function(){try{document.execCommand('copy')}catch(err){}});
+  else try{document.execCommand('copy')}catch(err){}
+  copy.textContent='Copied';apply(document.body);
+ },true);
 }
 function init(){
  makeToggle();enterpriseNote();apply(document.body);patchShare();

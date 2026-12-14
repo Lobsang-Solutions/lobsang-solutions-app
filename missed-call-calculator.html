@@ -210,7 +210,7 @@ body>footer{margin-top:auto;flex-shrink:0}
 <div class="sresult"><div class="srow"><span>Missed calls</span><b id="missedCount">-</b></div><div class="srow"><span>Jobs lost</span><b id="missedJobs">-</b></div><div class="srow"><span>Revenue leaking</span><b id="missedLeak">-</b></div><div class="srow"><span>Your assistant recovers</span><b id="missedGain">-</b></div></div></section><section class="card sec" id="reviews">
 <div class="sechead"><h2>2. Review automation<span class="coveredBadge">Covered, lower priority</span></h2><label class="inc"><input type="checkbox" id="inc-reviews" checked> Include in total</label></div>
 <div class="field"><label for="revJobsRange">Jobs finished per month<span class="num"><input id="revJobsNum" type="number" min="0" step="1" value="40" inputmode="numeric"></span></label>
-<input id="revJobsRange" type="range" min="0" max="200" step="1" value="40"><div class="scale"><span>0</span><span>200</span></div></div><div class="field"><label for="revNowRange">Customers who review you now<span class="num"><input id="revNowNum" type="number" min="0" step="1" value="5" inputmode="numeric">%</span></label>
+<input id="revJobsRange" type="range" min="0" max="600" step="1" value="40"><div class="scale"><span>0</span><span>600</span></div></div><div class="field"><label for="revNowRange">Customers who review you now<span class="num"><input id="revNowNum" type="number" min="0" step="1" value="5" inputmode="numeric">%</span></label>
 <input id="revNowRange" type="range" min="0" max="100" step="1" value="5"><div class="scale"><span>0%</span><span>100%</span></div></div><div class="field"><label for="revTargetRange">Target with review texts sent for you<span class="num"><input id="revTargetNum" type="number" min="0" step="1" value="20" inputmode="numeric">%</span></label>
 <input id="revTargetRange" type="range" min="0" max="100" step="1" value="20"><div class="scale"><span>0%</span><span>100%</span></div></div><div class="field"><label for="revValueRange">Average job value<span class="num">$<input id="revValueNum" type="number" min="0" step="50" value="1500" inputmode="numeric"></span></label>
 <input id="revValueRange" type="range" min="100" max="10000" step="50" value="1500"><div class="scale"><span>$100</span><span>$10,000</span></div></div><div class="field"><label for="revCallsRange">Extra calls a month from stronger reviews (estimate)<span class="num"><input id="revCallsNum" type="number" min="0" step="1" value="3" inputmode="numeric"></span></label>
@@ -323,11 +323,11 @@ function calc(){
  el('ahJobs').textContent=cnt(aJobs)+' / month';
  el('ahLeak').textContent=money(aLeak)+' / month, '+money(aLeak*12)+' / year';
  el('ahGain').textContent=money(aGain)+' / month';
- var qWon=v('qCount')*pct('qClose'),qExtra=v('qCount')*Math.min(v('qLift'),100)/100,qGain=qExtra*v('qValue');
+ var qWon=v('qCount')*pct('qClose'),qExtra=v('qCount')*Math.min(v('qLift'),Math.max(0,100-pct('qClose')*100))/100,qGain=qExtra*v('qValue');
  el('qWonNow').textContent=cnt(qWon)+' / month';
  el('qExtraJobs').textContent=cnt(qExtra)+' / month';
  el('qGain').textContent=money(qGain)+' / month, '+money(qGain*12)+' / year';
- var wWon=v('webLeads')*pct('webClose'),wExtra=v('webLeads')*Math.min(v('webLift'),100)/100,wGain=wExtra*v('webValue');
+ var wWon=v('webLeads')*pct('webClose'),wExtra=v('webLeads')*Math.min(v('webLift'),Math.max(0,100-pct('webClose')*100))/100,wGain=wExtra*v('webValue');
  el('webWonNow').textContent=cnt(wWon)+' / month';
  el('webExtraJobs').textContent=cnt(wExtra)+' / month';
  el('webGain').textContent=money(wGain)+' / month, '+money(wGain*12)+' / year';
@@ -371,7 +371,7 @@ function applyPreset(key){
 document.querySelectorAll('.presets button').forEach(function(b){b.addEventListener('click',function(){applyPreset(b.getAttribute('data-preset'))})});
 
 var DEMO=/[?&]demo=1/.test(location.search);
-var unlocked=DEMO||sessionStorage.getItem('calcUnlocked')==='1';
+var unlocked=DEMO||(function(){try{return sessionStorage.getItem('calcUnlocked')==='1'}catch(e){return false}})();
 function bizName(){return (el('printBusiness').value.trim()||el('gateBusiness').value.trim());}
 function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function summary(){
@@ -402,7 +402,7 @@ el('gateBtn').addEventListener('click',function(){
   if(window.fbq)fbq('track','Lead',{content_name:'Revenue Leak Calculator',content_category:currentNiche});
   el('gateNote').textContent='Code verification is being set up. For now this opens your email app with your numbers filled in. Press send there and your breakdown unlocks. Nothing is captured until you send that email.';
   location.href='mailto:contact@lobsangsolutions.com?subject='+encodeURIComponent('My revenue leak breakdown')+'&body='+encodeURIComponent(body);
-  unlocked=true;sessionStorage.setItem('calcUnlocked','1');applyLock();return;
+  unlocked=true;try{sessionStorage.setItem('calcUnlocked','1')}catch(e){}applyLock();return;
  }
  el('gateBtn').disabled=true;el('gateNote').textContent='Sending your code...';
  fetch(VERIFY_API+'/send-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:g.name,business:g.business,email:g.email,phone:g.phone,niche:PRESETS[currentNiche].label,answers:summary(),monthlyLeak:monthlyLeak()})})
@@ -420,13 +420,13 @@ el('verifyBtn').addEventListener('click',function(){
  .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d}})})
  .then(function(x){el('verifyBtn').disabled=false;
    if(x.ok&&x.d.verified){if(window.fbq)fbq('track','Lead',{content_name:'Revenue Leak Calculator',content_category:currentNiche});
-     unlocked=true;sessionStorage.setItem('calcUnlocked','1');el('codeRow').style.display='none';applyLock();}
+     unlocked=true;try{sessionStorage.setItem('calcUnlocked','1')}catch(e){}el('codeRow').style.display='none';applyLock();}
    else el('gateNote').textContent=(x.d&&x.d.error)||'That code did not match. Try again.';})
  .catch(function(){el('verifyBtn').disabled=false;el('gateNote').textContent='Could not reach the verification service. Try again in a minute.';});
 });
 el('copyBtn').addEventListener('click',function(){
  el('summaryText').value=summary();el('summaryText').select();
- if(navigator.clipboard)navigator.clipboard.writeText(el('summaryText').value);
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(el('summaryText').value).catch(function(){try{document.execCommand('copy')}catch(e){}});
  el('copyBtn').textContent='Copied';
 });
 function calcLink(){return 'https://lobsangsolutions.com/missed-call-calculator?niche='+currentNiche;}
@@ -456,7 +456,7 @@ el('shareTextBtn').addEventListener('click',function(){
 el('copyLinkBtn').addEventListener('click',function(){
  var link=calcLink();
  if(navigator.clipboard&&navigator.clipboard.writeText){
-  navigator.clipboard.writeText(link).then(function(){el('copyLinkBtn').textContent='Link copied';el('shareNote').textContent=link;});
+  navigator.clipboard.writeText(link).then(function(){el('copyLinkBtn').textContent='Link copied';el('shareNote').textContent=link;}).catch(function(){el('shareNote').textContent=link;});
  }else{
   el('summaryText').value=link;el('summaryText').select();
   try{document.execCommand('copy');el('copyLinkBtn').textContent='Link copied';}catch(e){}
@@ -492,10 +492,21 @@ applyLock();
 
 document.body.classList.add(DEMO?'demo':'public');
 var stepEls=[el('stepStart'),el('quizStep')].concat([].slice.call(document.querySelectorAll('.sec'))).concat([el('gate')]);
-var curStep=0;
-function showStep(n){
+var curStep=0,stepPos=0,stepInit=false;
+function showStep(n,fromHistory){
+ var prev=curStep;
  curStep=Math.max(0,Math.min(stepEls.length-1,n));
  if(DEMO)return;
+ /* Browser Back/Forward move between steps instead of leaving the
+    calculator mid-quiz. pushState is best-effort: in a sandboxed
+    frame it can throw, and then steps simply work in-page. */
+ if(!fromHistory){
+  try{
+   if(!stepInit)history.replaceState({calcStep:curStep},'','#step='+(curStep+1));
+   else if(curStep!==prev){history.pushState({calcStep:curStep},'','#step='+(curStep+1));stepPos++;}
+  }catch(e){}
+ }
+ stepInit=true;
  stepEls.forEach(function(s,i){s.classList.toggle('step-hidden',i!==curStep)});
  el('pilotBox')&&el('pilotBox').classList.toggle('step-hidden',curStep!==stepEls.length-1);
  el('progressText').textContent='Step '+(curStep+1)+' of '+stepEls.length+(curStep===stepEls.length-1?' - your result':'');
@@ -505,8 +516,20 @@ function showStep(n){
  el('stepNext').textContent=curStep===stepEls.length-2?'See my result':'Next';
  window.scrollTo({top:0,behavior:'smooth'});
 }
-el('stepBack').addEventListener('click',function(e){e.preventDefault();if(curStep>0)showStep(curStep-1)});
+el('stepBack').addEventListener('click',function(e){e.preventDefault();if(curStep<=0)return;
+ if(stepPos>0)history.back();else showStep(curStep-1);});
 el('stepNext').addEventListener('click',function(e){e.preventDefault();if(curStep<stepEls.length-1)showStep(curStep+1)});
+function stepFromHistory(e){
+ if(DEMO)return;
+ var t=(e&&e.state&&typeof e.state.calcStep==='number')?e.state.calcStep
+  :parseInt((location.hash.match(/^#step=(\d+)$/)||[])[1],10)-1;
+ if(!(t>=0))t=0;
+ if(t===curStep)return;
+ stepPos=Math.max(0,stepPos+(t-curStep));
+ showStep(t,true);
+}
+window.addEventListener('popstate',stepFromHistory);
+window.addEventListener('hashchange',stepFromHistory);
 
 /* Opening quiz + Pareto 80/20 ranking */
 var SVC={missed:'Missed-call text back',reviews:'Review automation',voice:'After-hours voice assistant',quotes:'Quote follow up and old leads',speed:'Speed to lead and website chat',crm:'Database Reactivation'};
@@ -520,13 +543,13 @@ function quizVal(k){var r=document.querySelector('input[name="q-'+k+'"]:checked'
 function coveredKeys(){return Object.keys(SVC).filter(function(k){return quizVal(k)==='covered'})}
 function ranked(){
  var parts=window.__calcParts||{},cov=coveredKeys();
- var rows=Object.keys(SVC).filter(function(k){return el('inc-'+k).checked&&cov.indexOf(k)<0&&parts[k]>0})
+ var rows=Object.keys(SVC).filter(function(k){return el('inc-'+k).checked&&parts[k]>0})
   .map(function(k){return{k:k,label:SVC[k],amt:parts[k]}}).sort(function(a,b){return b.amt-a.amt});
  var tot=rows.reduce(function(a,r){return a+r.amt},0),cum=0;
  rows.forEach(function(r){r.pct=tot?r.amt/tot*100:0;cum+=r.pct;r.cum=cum});
- return{rows:rows,tot:tot,covered:cov};
+ return{rows:rows,tot:tot,covered:cov.filter(function(k){return !el('inc-'+k).checked})};
 }
-function adsNums(){return{spend:parseFloat(el('adsSpend').value)||0,leads:parseFloat(el('adsLeads').value)||0,missed:parseFloat(el('adsMissed').value)||0,cap:el('adsCapture').value}}
+function adsNums(){var a={spend:Math.max(0,parseFloat(el('adsSpend').value)||0),leads:Math.max(0,parseFloat(el('adsLeads').value)||0),missed:Math.max(0,parseFloat(el('adsMissed').value)||0),cap:el('adsCapture').value};if(a.leads>0)a.missed=Math.min(a.missed,a.leads);return a}
 function adsLine(){
  var a=adsNums();if(!a.spend&&!a.leads&&!a.missed)return '';
  var cpl=a.leads?a.spend/a.leads:0,waste=cpl*a.missed;
@@ -538,7 +561,7 @@ window.__paretoLines=function(){
   lines.push('Start here (low-hanging fruit): '+t.label+', '+money(t.amt)+' / mo, '+Math.round(t.pct)+'% of your total leak.');
   lines.push('80/20 ranking: '+r.rows.map(function(x){return x.label+' '+Math.round(x.pct)+'% (cumulative '+Math.round(x.cum)+'%)'}).join('; ')+'.');
   var n80=0;for(var i=0;i<r.rows.length;i++){n80++;if(r.rows[i].cum>=80)break}
-  lines.push('The top '+n80+' of '+r.rows.length+' leaks make about 80% of the money. Fix those first.');
+  lines.push('The top '+n80+' of '+r.rows.length+' leaks make about '+Math.round(r.rows[n80-1].cum)+'% of the money. Fix those first.');
  }
  if(r.covered.length)lines.push('Already covered, lower priority: '+r.covered.map(function(k){return SVC[k]}).join(', ')+'.');
  var al=adsLine();if(al)lines.push(al);
@@ -565,7 +588,7 @@ window.__renderPareto=function(){
    +'<div class="pcum">'+Math.round(x.pct)+'% of total, cumulative '+Math.round(x.cum)+'%</div></div>';
  });
  var n80=0;for(var i=0;i<r.rows.length;i++){n80++;if(r.rows[i].cum>=80)break}
- h+='<p class="small">The top '+n80+' of '+r.rows.length+' leaks make about 80% of the money.</p>';
+ h+='<p class="small">The top '+n80+' of '+r.rows.length+' leaks make about '+Math.round(r.rows[n80-1].cum)+'% of the money.</p>';
  if(r.covered.length)h+='<p class="small">Already covered, lower priority: '+r.covered.map(function(k){return esc(SVC[k])}).join(', ')+'.</p>';
  box.innerHTML=h;
 };
@@ -590,7 +613,8 @@ document.querySelectorAll('#quizStep input,#quizStep select').forEach(function(n
 
 var _niche=(location.search.match(/[?&]niche=([a-z]+)/)||[])[1];
 applyPreset({roofing:'home',hvac:'home',plumbing:'home',home:'home',dental:'dental',clinic:'dental',salon:'salon',medspa:'salon',restaurant:'restaurant'}[_niche]||'home');
-showStep(0);
+var _step0=parseInt((location.hash.match(/^#step=(\d+)$/)||[])[1],10)-1;
+showStep(_step0>=0?_step0:0);
 })();
 </script>
 <!-- Lobsang EN/ES language toggle: auto-detect, ?lang=es/en, remembered choice -->
@@ -798,8 +822,8 @@ var D={
 var PATTERNS=[
 [/^Start here \(low-hanging fruit\): (.+), (.+?) \/ mo, (\d+)% of your total leak\.$/,"Empiece aquí (lo más fácil y rentable): $1, $2 / mes, $3% de su fuga total."],
 [/^80\/20 ranking: (.+)\.$/,"Clasificación 80/20: $1."],
-[/^The top (\d+) of (\d+) leaks make about 80% of the money\. Fix those first\.$/,"Las $1 mayores de $2 fugas hacen cerca del 80% del dinero. Arregle esas primero."],
-[/^The top (\d+) of (\d+) leaks make about 80% of the money\.$/,"Las $1 mayores de $2 fugas hacen cerca del 80% del dinero."],
+[/^The top (\d+) of (\d+) leaks make about (\d+)% of the money\. Fix those first\.$/,"Las $1 mayores de $2 fugas hacen cerca del $3% del dinero. Arregle esas primero."],
+[/^The top (\d+) of (\d+) leaks make about (\d+)% of the money\.$/,"Las $1 mayores de $2 fugas hacen cerca del $3% del dinero."],
 [/^Already covered, lower priority: (.+)\.$/,"Ya cubierto, menor prioridad: $1."],
 [/^(\d+)% of total, cumulative (\d+)%$/,"$1% del total, acumulado $2%"],
 [/^Ads: (.+?) a month, ([\d,.]+) leads, about (.+?) per lead\. You estimate ([\d,.]+) missed a month, about (.+?) a month of ad spend leaking\.$/,"Anuncios: $1 al mes, $2 clientes, cerca de $3 por cliente. Usted estima $4 perdidos al mes, cerca de $5 al mes de gasto en anuncios que se pierde."],
@@ -910,7 +934,17 @@ function patchShare(){
   b.addEventListener('click',function(e){e.preventDefault();e.stopImmediatePropagation();apply(document.body);pair[1]()},true);
  });
  var copy=document.getElementById('copyBtn');
- if(copy)copy.addEventListener('click',function(){apply(document.body)},true);
+ if(copy)copy.addEventListener('click',function(e){
+  /* The English handler rewrites the summary before copying, so
+     intercept first and copy the translated text instead. */
+  e.preventDefault();e.stopImmediatePropagation();apply(document.body);
+  var ta=document.getElementById('summaryText');if(!ta)return;
+  ta.select();
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+   navigator.clipboard.writeText(ta.value).catch(function(){try{document.execCommand('copy')}catch(err){}});
+  else try{document.execCommand('copy')}catch(err){}
+  copy.textContent='Copied';apply(document.body);
+ },true);
 }
 function init(){
  makeToggle();enterpriseNote();apply(document.body);patchShare();
