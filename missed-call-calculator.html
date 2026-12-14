@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '2970169813349265');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=2970169813349265&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="See what missed calls cost your shop each month and year, and what your assistant could recover. Free 30 day pilot, then $495 a month.">
+<link rel="canonical" href="https://lobsangsolutions.com/missed-call-calculator.html">
+<title>Missed Call Calculator | Lobsang Solutions LLC</title>
+<style>
+  :root { --navy:#0A2540; --blue:#188bf6; --white:#ffffff; --ink:#1a2b3c; --muted:#5a6b7c; --line:#e3eaf2; --soft:#f2f7fc; --good:#0b7a43; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { -webkit-text-size-adjust:100%; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:var(--ink); background:var(--white); line-height:1.6; }
+  .wrap { max-width:980px; margin:0 auto; }
+  header { background:var(--navy); padding:18px 20px; }
+  header .logo { display:block; width:200px; max-width:65vw; height:auto; }
+  main { max-width:980px; margin:0 auto; padding:36px 20px 56px; }
+  h1 { color:var(--navy); font-size:34px; line-height:1.2; margin-bottom:12px; }
+  .lede { font-size:18px; color:var(--muted); max-width:720px; margin-bottom:28px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:start; }
+  @media (max-width:760px) { .grid { grid-template-columns:1fr; } h1 { font-size:28px; } }
+  .card { border:1px solid var(--line); border-radius:12px; padding:24px; background:var(--white); }
+  .card h2 { color:var(--navy); font-size:20px; margin-bottom:18px; }
+  .field { margin-bottom:24px; }
+  .field:last-child { margin-bottom:4px; }
+  .field label { display:flex; justify-content:space-between; align-items:center; gap:12px; font-weight:700; color:var(--navy); margin-bottom:8px; }
+  .field label span { font-weight:400; color:var(--muted); font-size:14px; }
+  .num { display:flex; align-items:center; gap:4px; font-weight:700; color:var(--blue); font-size:18px; white-space:nowrap; }
+  .num input { width:88px; padding:7px 8px; border:1px solid var(--line); border-radius:6px; font-size:17px; font-weight:700; color:var(--navy); text-align:right; }
+  input[type=range] { width:100%; accent-color:var(--blue); height:28px; cursor:pointer; }
+  .scale { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); }
+  .results { background:var(--navy); color:var(--white); border:none; }
+  .results h2 { color:var(--white); }
+  .big { font-size:42px; font-weight:800; line-height:1.1; color:var(--white); }
+  .biglabel { color:#bcd7f2; font-size:15px; margin-bottom:20px; }
+  .row { display:flex; justify-content:space-between; gap:16px; padding:11px 0; border-top:1px solid rgba(255,255,255,.18); font-size:16px; }
+  .row b { white-space:nowrap; }
+  .row .hint { display:block; font-size:13px; color:#bcd7f2; font-weight:400; }
+  .net { color:#7ee2ae; }
+  .btn { display:block; text-align:center; margin-top:22px; padding:15px 22px; background:var(--blue); color:var(--white); text-decoration:none; border-radius:8px; font-weight:800; font-size:18px; }
+  .btn:hover { background:#0f74d6; }
+  .note { font-size:14px; color:var(--muted); margin-top:22px; max-width:760px; }
+  .pilot { background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:20px 24px; margin-top:24px; font-size:17px; }
+  .pilot b { color:var(--navy); }
+  footer { background:var(--navy); color:var(--white); padding:22px 20px 26px; text-align:center; }
+  footer .fname { font-weight:700; font-size:16px; }
+  footer .fmeta { font-size:14px; opacity:.85; margin-top:4px; }
+  footer a { color:var(--white); }
+  footer .flinks { font-size:14px; margin-top:10px; }
+  footer .flinks a { margin:0 8px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a href="/"><img class="logo" src="/assets/logo-white.svg" alt="Lobsang Solutions"></a>
+  </div>
+</header>
+<main>
+  <h1>What are missed calls costing your shop?</h1>
+  <p class="lede">Move the sliders to match your shop. Your phone rang while you were on a job. This is what that call was worth, and what your assistant could win back by answering and texting back within a minute.</p>
+
+  <div class="grid">
+    <section class="card" aria-label="Your numbers">
+      <h2>Your shop</h2>
+
+      <div class="field">
+        <label for="missedRange">Missed calls per week
+          <span class="num"><input id="missedNum" type="number" min="0" max="100" step="1" value="5" inputmode="numeric"></span>
+        </label>
+        <input id="missedRange" type="range" min="0" max="30" step="1" value="5">
+        <div class="scale"><span>0</span><span>30</span></div>
+      </div>
+
+      <div class="field">
+        <label for="valueRange">Average job value
+          <span class="num">$<input id="valueNum" type="number" min="0" max="100000" step="50" value="1500" inputmode="numeric"></span>
+        </label>
+        <input id="valueRange" type="range" min="100" max="10000" step="50" value="1500">
+        <div class="scale"><span>$100</span><span>$10,000</span></div>
+      </div>
+
+      <div class="field">
+        <label for="closeRange">Calls you book when you answer <span>close rate</span>
+          <span class="num"><input id="closeNum" type="number" min="0" max="100" step="1" value="30" inputmode="numeric">%</span>
+        </label>
+        <input id="closeRange" type="range" min="0" max="100" step="1" value="30">
+        <div class="scale"><span>0%</span><span>100%</span></div>
+      </div>
+
+      <div class="field">
+        <label for="recoverRange">Missed calls your assistant recovers
+          <span class="num"><input id="recoverNum" type="number" min="0" max="100" step="1" value="50" inputmode="numeric">%</span>
+        </label>
+        <input id="recoverRange" type="range" min="0" max="100" step="1" value="50">
+        <div class="scale"><span>0%</span><span>100%</span></div>
+      </div>
+    </section>
+
+    <section class="card results" aria-label="Your results" aria-live="polite">
+      <h2>What it adds up to</h2>
+      <div class="big" id="lostYear">$0</div>
+      <p class="biglabel">in booked jobs walking away every year</p>
+
+      <div class="row"><span>Missed calls</span><b><span id="missedMonth">0</span> / month &middot; <span id="missedYear">0</span> / year</b></div>
+      <div class="row"><span>Jobs lost to missed calls</span><b><span id="lostJobsMonth">0</span> / month</b></div>
+      <div class="row"><span>Revenue lost</span><b><span id="lostMonth">$0</span> / month</b></div>
+      <div class="row"><span>Revenue your assistant recovers<span class="hint"><span id="recoveredJobsMonth">0</span> extra jobs a month</span></span><b id="recoveredMonth">$0 / month</b></div>
+      <div class="row"><span>Your assistant<span class="hint">Free 30 day pilot, then $495 a month</span></span><b>$495 / month</b></div>
+      <div class="row"><span><b>Net gain</b><span class="hint">Recovered revenue minus $495</span></span><b class="net" id="netMonth">$0 / month</b></div>
+      <div class="row"><span>Net gain, first year<span class="hint">Pilot month is free</span></span><b class="net" id="netYear">$0</b></div>
+      <div class="row"><span>Jobs to break even</span><b id="breakEven">0 jobs a month</b></div>
+
+      <a class="btn" href="https://lobsangsolutions.com/discovery-call">Book my free pilot call</a>
+    </section>
+  </div>
+
+  <div class="pilot"><b>Free 30 day pilot. $0 setup.</b> Your assistant answers every call, even while your crew is on a job, and texts the customer back within a minute with a link to book. After the pilot it is $495 a month. Judge it by booked jobs, not promises.</div>
+
+  <p class="note">This is an estimate based on the numbers you enter. A month counts as 52 weeks divided by 12. Not every missed call is a new customer, which is why the close rate and recovery rate are yours to set. Prefer to talk first? Call us at <a href="tel:+17372710776">+1 (737) 271-0776</a>.</p>
+</main>
+<footer>
+  <div class="wrap">
+    <p class="fname">Lobsang Solutions LLC</p>
+    <p class="fmeta">1005 Congress Avenue, Suite 925, Austin, TX</p>
+    <p class="fmeta"><a href="tel:+17372710776">+1 (737) 271-0776</a> &middot; <a href="mailto:contact@lobsangsolutions.com">contact@lobsangsolutions.com</a></p>
+    <p class="flinks"><a href="/">Home</a><a href="/privacy-policy.html">Privacy Policy</a><a href="/terms-of-service.html">Terms of Service</a></p>
+  </div>
+</footer>
+<script>
+(function () {
+  var PRICE = 495;
+  var fields = [
+    { range: 'missedRange', num: 'missedNum' },
+    { range: 'valueRange', num: 'valueNum' },
+    { range: 'closeRange', num: 'closeNum' },
+    { range: 'recoverRange', num: 'recoverNum' }
+  ];
+  function el(id) { return document.getElementById(id); }
+  function money(n) {
+    var sign = n < 0 ? '-' : '';
+    return sign + '$' + Math.round(Math.abs(n)).toLocaleString('en-US');
+  }
+  function count(n) {
+    return (Math.round(n * 10) / 10).toLocaleString('en-US', { maximumFractionDigits: 1 });
+  }
+  function val(id) {
+    var n = parseFloat(el(id).value);
+    return isFinite(n) && n > 0 ? n : 0;
+  }
+  function calc() {
+    var missedWeek = val('missedNum');
+    var jobValue = val('valueNum');
+    var closeRate = Math.min(val('closeNum'), 100) / 100;
+    var recoverRate = Math.min(val('recoverNum'), 100) / 100;
+
+    var missedMonth = missedWeek * 52 / 12;
+    var missedYear = missedWeek * 52;
+    var lostJobsMonth = missedMonth * closeRate;
+    var lostMonth = lostJobsMonth * jobValue;
+    var lostYear = lostMonth * 12;
+    var recoveredJobsMonth = lostJobsMonth * recoverRate;
+    var recoveredMonth = lostMonth * recoverRate;
+    var netMonth = recoveredMonth - PRICE;
+    var netYear = recoveredMonth * 12 - PRICE * 11;
+    var breakEven = jobValue > 0 ? PRICE / jobValue : 0;
+
+    el('missedMonth').textContent = count(missedMonth);
+    el('missedYear').textContent = count(missedYear);
+    el('lostJobsMonth').textContent = count(lostJobsMonth);
+    el('lostMonth').textContent = money(lostMonth);
+    el('lostYear').textContent = money(lostYear);
+    el('recoveredJobsMonth').textContent = count(recoveredJobsMonth);
+    el('recoveredMonth').textContent = money(recoveredMonth) + ' / month';
+    el('netMonth').textContent = money(netMonth) + ' / month';
+    el('netYear').textContent = money(netYear);
+    el('breakEven').textContent = jobValue > 0
+      ? count(breakEven) + (breakEven === 1 ? ' job a month' : ' jobs a month')
+      : 'Set a job value';
+  }
+  fields.forEach(function (f) {
+    el(f.range).addEventListener('input', function () {
+      el(f.num).value = el(f.range).value;
+      calc();
+    });
+    el(f.num).addEventListener('input', function () {
+      var n = parseFloat(el(f.num).value);
+      if (isFinite(n)) {
+        var r = el(f.range);
+        r.value = Math.max(parseFloat(r.min), Math.min(parseFloat(r.max), n));
+      }
+      calc();
+    });
+  });
+  calc();
+})();
+</script>
+</body>
+</html>
