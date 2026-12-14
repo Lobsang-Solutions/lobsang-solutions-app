@@ -74,6 +74,11 @@ footer .flinks{font-size:14px;margin-top:10px}footer .flinks a{margin:0 8px}
 .gate button:hover{background:#0f74d6}.gate .small{margin-top:10px}
 #copyBox{display:none;margin-top:14px}#copyBox textarea{width:100%;height:150px;padding:12px;border:1px solid var(--line);border-radius:8px;font-size:15px}
 #copyBtn{background:var(--navy)}
+.shareRow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.shareRow button{flex:1 1 30%;min-width:120px;margin:0;padding:12px 8px;font-size:15px}
+#shareEmailBtn{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+#shareTextBtn{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+#copyLinkBtn{background:#fff;color:var(--navy);border:2px solid var(--navy)}
 </style>
 </head>
 <body>
@@ -157,7 +162,14 @@ footer .flinks{font-size:14px;margin-top:10px}footer .flinks a{margin:0 8px}
 <div id="codeRow" style="display:none;margin-top:12px"><input id="gateCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 digit code from your email" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;font-size:18px;letter-spacing:4px;text-align:center">
 <button type="button" id="verifyBtn">Verify and unlock my breakdown</button></div>
 <p class="small" id="gateNote">We use your email only to send the code and follow up on your numbers. No spam.</p>
-<div id="copyBox"><textarea id="summaryText" readonly></textarea><button type="button" id="copyBtn">Copy summary</button></div>
+<div id="copyBox"><textarea id="summaryText" readonly></textarea><button type="button" id="copyBtn">Copy summary</button>
+<div class="shareRow" aria-label="Share your results">
+<button type="button" id="shareBtn" style="display:none">Share</button>
+<button type="button" id="shareEmailBtn">Share by email</button>
+<button type="button" id="shareTextBtn">Share by text</button>
+<button type="button" id="copyLinkBtn">Copy link</button>
+</div>
+<p class="small" id="shareNote">Send your numbers to a partner, manager or yourself.</p></div>
 </div>
 <div class="pilot"><b>Free 30 day pilot. $0 setup.</b> Your assistant answers every call, texts customers back within a minute, asks happy customers for reviews, and follows up on quotes. After the pilot it is $495 a month. Judge it by booked jobs, not promises.</div>
 <p class="note">These are estimates based on the numbers you enter, not a promise of results. Defaults are set low on purpose. A month counts as 52 weeks divided by 12. After hours and speed to lead start unticked so the total does not double count the same job twice. Prefer to talk first? Call us at <a href="tel:+17372710776">+1 (737) 271-0776</a>.</p>
@@ -320,6 +332,39 @@ el('copyBtn').addEventListener('click',function(){
  el('summaryText').value=summary();el('summaryText').select();
  if(navigator.clipboard)navigator.clipboard.writeText(el('summaryText').value);
  el('copyBtn').textContent='Copied';
+});
+function calcLink(){return 'https://lobsangsolutions.com/missed-call-calculator?niche='+currentNiche;}
+function shareSummary(){
+ calc();
+ var lines=['Revenue leak estimate ('+PRESETS[currentNiche].label+')',
+ 'Could win back: '+el('totMonth').textContent+' ('+el('totYear').textContent+' a year)',
+ 'Net after $495 a month: '+el('netMonth').textContent];
+ [['Missed calls','t-missed'],['Review automation','t-reviews'],['After hours voice','t-voice'],['Quote follow up','t-quotes'],['Speed to lead','t-speed'],['Database Reactivation','t-crm']].forEach(function(r){if(el(r[1]).textContent!=='off')lines.push(r[0]+': '+el(r[1]).textContent)});
+ lines.push('Free 30 day pilot, then $495 a month.');
+ lines.push('See the calculator: '+calcLink());
+ lines.push('Book a free pilot call: https://lobsangsolutions.com/discovery-call');
+ return lines.join('\n');
+}
+if(navigator.share)el('shareBtn').style.display='';
+el('shareBtn').addEventListener('click',function(){
+ navigator.share({title:'Revenue leak estimate',text:shareSummary(),url:calcLink()})
+ .catch(function(){});
+});
+el('shareEmailBtn').addEventListener('click',function(){
+ location.href='mailto:?subject='+encodeURIComponent('Revenue leak estimate for our business')+'&body='+encodeURIComponent('Hi,\n\nHere is what the revenue leak calculator showed:\n\n'+shareSummary()+'\n');
+});
+el('shareTextBtn').addEventListener('click',function(){
+ location.href='sms:?&body='+encodeURIComponent(shareSummary());
+});
+el('copyLinkBtn').addEventListener('click',function(){
+ var link=calcLink();
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(link).then(function(){el('copyLinkBtn').textContent='Link copied';el('shareNote').textContent=link;});
+ }else{
+  el('summaryText').value=link;el('summaryText').select();
+  try{document.execCommand('copy');el('copyLinkBtn').textContent='Link copied';}catch(e){}
+  el('shareNote').textContent=link;
+ }
 });
 var _calc=calc;calc=function(){_calc();if(unlocked)el('summaryText').value=summary();};
 applyLock();
