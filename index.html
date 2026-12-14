@@ -1930,5 +1930,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   .cta-card{gap:14px}
 }
 </style>
+<style>
+/* Sticky footer: no white space under footer on short desktop pages. */
+html{min-height:100%}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+body>main{flex:1 0 auto;width:100%}
+body>footer{margin-top:auto;flex-shrink:0}
+</style>
 </body>
 </html>
