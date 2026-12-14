@@ -279,7 +279,7 @@
   .door-tag{align-self:flex-start;background:var(--navy);color:#fff;font-weight:800;font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;padding:6px 12px;border-radius:999px;margin-bottom:16px}
   .door h3{font-size:26px;font-weight:800;letter-spacing:-.01em;margin:0 0 10px;line-height:1.25}
   .door .door-lede{color:var(--muted);font-size:16.5px;margin:0 0 22px}
-  .door .btn{margin-top:auto;align-self:flex-start}
+  .door .btn{align-self:flex-start}.door-actions{margin-top:auto;display:flex;flex-direction:column;align-items:flex-start;gap:12px}.door-actions .btn{margin-top:0}
   .door .btn svg{width:19px;height:19px}
   .area-note{font-size:14.5px;font-weight:600;color:var(--muted);background:#f6f9fc;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:0 0 24px}
   .area-note strong{color:var(--navy)}
@@ -591,8 +591,8 @@ src="https://www.facebook.com/tr?id=2970169813349265&ev=PageView&noscript=1"
       <div class="wrap">
         <div class="section-head" style="text-align:center;margin-left:auto;margin-right:auto">
           <p class="kicker">Our services</p>
-          <h2>Missed-call help for local businesses. IT staffing for Texas teams.</h2>
-          <p>Two services, two pages. Pick the one that fits you.</p>
+          <h2>Two problems. Two clear paths.</h2>
+          <p>Local businesses losing jobs to missed calls, or government and enterprise teams needing engineers. Pick your path.</p>
         </div>
         <div class="doors">
 
@@ -603,8 +603,11 @@ src="https://www.facebook.com/tr?id=2970169813349265&ev=PageView&noscript=1"
               <h3>Every call answered, even when you cannot pick up</h3>
               <p class="door-lede">For shops and crews who lose jobs when the phone rings on a job. Your assistant answers in your business name, texts the caller back, and books the job.</p>
               <p class="area-note"><strong>Serving Austin, Travis County and beyond.</strong></p>
-              <a class="btn btn-blue" href="#/local">Go to the local business page <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-              <a class="btn btn-outline" href="/missed-call-calculator" style="margin-top:12px">See what missed calls cost you</a>
+              <div class="door-actions">
+                <a class="btn btn-blue" href="https://api.leadconnectorhq.com/widget/booking/2Yr9PIOoUICb0g0ESBBB" target="_blank" rel="noopener">Book a missed-call audit</a>
+                <a class="btn btn-outline" href="/missed-call-calculator">See what missed calls cost you</a>
+                <a href="#/local" style="font-weight:800">See the local business page</a>
+              </div>
             </div>
           </article>
 
@@ -615,12 +618,15 @@ src="https://www.facebook.com/tr?id=2970169813349265&ev=PageView&noscript=1"
               <h3>Engineers for the roles you need filled</h3>
               <p class="door-lede">IT staffing from someone who has done the work. Engineers, web developers, and front-end developers for government and enterprise teams.</p>
               <p class="area-note"><strong>Serving all of Texas and nationwide,</strong> including clients out of state.</p>
-              <a class="btn btn-blue" href="#/enterprise">Go to the government &amp; enterprise page <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+              <div class="door-actions">
+                <a class="btn btn-blue" href="https://api.leadconnectorhq.com/widget/booking/rvHMrcj5QZsVc9W12LCz" target="_blank" rel="noopener">Book a staffing discovery call</a>
+                <a href="#/enterprise" style="font-weight:800">See the government &amp; enterprise page</a>
+              </div>
             </div>
           </article>
 
         </div>
-        <p class="chooser-help">Not sure which door is yours? Call us at <a href="tel:+17372710776">+1 (737) 271-0776</a> and we will point you the right way.</p>
+        <p class="chooser-help">Not sure where you fit? Call <a href="tel:+17372710776">+1 (737) 271-0776</a> and we will point you the right way.</p>
       </div>
     </section>
 
@@ -1060,9 +1066,9 @@ src="https://www.facebook.com/tr?id=2970169813349265&ev=PageView&noscript=1"
         <p class="kicker">About</p>
         <h2>About Lobsang Solutions</h2>
         <blockquote>
-          <p style="margin:0 0 16px">We are based in Austin, Texas, in the Capital Area, at 1005 Congress Avenue, Suite 925. We serve two distinct groups of clients, based on their needs.</p>
-          <p style="margin:0 0 16px">For our local businesses in Austin, Travis County and beyond, we provide a tried and tested revenue generation system. Your assistant answers in the business name, texts callers back in under a minute, and books jobs on the calendar, and handles everything in between, with your permission.</p>
-          <p style="margin:0">For government and enterprise teams, we provide IT staffing across Texas and nationwide: architects and engineers across cloud, AI, forward-deployed and production roles, at senior, manager and executive levels, along with web developers and front-end developers.</p>
+          <p style="margin:0 0 16px">Based in Austin, Texas. Two separate services for two kinds of clients.</p>
+          <p style="margin:0 0 16px"><strong>Local businesses:</strong> your assistant answers in your business name, texts callers back in under a minute, and books jobs. Austin, Travis County and beyond.</p>
+          <p style="margin:0"><strong>Government and enterprise:</strong> IT staffing across Texas and nationwide. Architects and engineers, web and front-end developers.</p>
         </blockquote>
         <p class="sign">Lobsang Solutions LLC · Austin, Texas</p>
       </div>
@@ -1101,7 +1107,7 @@ src="https://www.facebook.com/tr?id=2970169813349265&ev=PageView&noscript=1"
           <h3>Ready to talk?</h3>
           <p>Book a short call and tell us what you need. Local shops can start with a free missed-call audit. Staffing teams can start with a conversation about the role.</p>
           <a class="btn btn-blue" href="https://api.leadconnectorhq.com/widget/booking/2Yr9PIOoUICb0g0ESBBB" target="_blank" rel="noopener">Book a missed-call audit</a>
-          <a class="btn btn-blue" href="https://api.leadconnectorhq.com/widget/booking/rvHMrcj5QZsVc9W12LCz" target="_blank" rel="noopener">Book a staffing call</a>
+          <a class="btn btn-blue" href="https://api.leadconnectorhq.com/widget/booking/rvHMrcj5QZsVc9W12LCz" target="_blank" rel="noopener">Book a staffing discovery call</a>
           <p class="or">or call <a href="tel:+17372710776">+1 (737) 271-0776</a></p>
         </div>
       </div>
