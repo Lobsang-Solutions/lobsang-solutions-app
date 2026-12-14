@@ -1568,8 +1568,13 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
    also hit the mobile-nav wrap, laying its links out in a horizontal row
    wider than the phone. The dropdown is a vertical stack again. */
 html,body{overflow-x:clip;max-width:100%}
-header .mobile-nav .wrap{display:block}
-.mobile-nav a{width:100%;box-sizing:border-box}
+header .mobile-nav .wrap{display:block !important}
+.mobile-nav.open{display:block}
+.mobile-nav a{display:flex !important;width:100%;box-sizing:border-box}
+.cta-card{gap:14px}
+.cta-card p{margin-bottom:10px}
+.cta-card .btn{margin-top:0;width:100%}
+.cta-card .or{margin-top:2px}
 main,section,footer,header{max-width:100%}
 img,video,iframe{max-width:100%}
 .header-inner{min-width:0}
