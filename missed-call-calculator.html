@@ -112,6 +112,19 @@ body.public .step-hidden{display:none!important}
 .stepnav button{padding:14px 26px;border-radius:8px;border:2px solid var(--blue);background:#fff;color:var(--navy);font-weight:800;font-size:17px;cursor:pointer}
 .stepnav button.next{background:var(--blue);color:#fff}
 .stepnav button:disabled{opacity:.4;cursor:default}
+.quiz{max-width:820px;margin:0 auto 18px}.quiz fieldset{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 12px}.quiz legend{font-weight:800;color:var(--navy);padding:0 6px}
+.qopts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.qopts label{border:2px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:700}.qopts input{accent-color:var(--blue)}
+.qopts label:has(input:checked){border-color:var(--blue);background:#eaf4fe;color:var(--navy)}
+.quiz .qnum{display:grid;grid-template-columns:1fr 1fr;gap:12px}.quiz .qnum label{font-weight:700}.quiz .qnum input,.quiz select{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;font-size:16px;margin-top:6px}
+@media(max-width:560px){.quiz .qnum{grid-template-columns:1fr}}
+.coveredBadge{display:none;background:#e8f5e9;color:#1b5e20;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:800;margin-left:8px}
+.sec.covered .coveredBadge{display:inline-block}.sec.covered{opacity:.75}
+.pareto{margin-top:18px;border-top:2px solid var(--line);padding-top:14px}.pareto h3{color:var(--navy);margin:0 0 6px}
+.recBox{background:#eaf4fe;border:2px solid var(--blue);border-radius:10px;padding:14px;margin:10px 0}.recBox b{color:var(--navy)}
+.pbar{margin:10px 0}.pbar .plab{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:700}
+.ptrack{height:16px;background:var(--soft);border-radius:999px;overflow:hidden}.pfill{height:100%;background:var(--blue)}
+.pbar.top .pfill{background:#0a7d42}.pbar .pcum{font-size:13px;color:#5a6b7c}
+.adsInsight{background:#fff8e1;border:1px solid #f0d48a;border-radius:10px;padding:12px 14px;margin-top:12px;font-weight:700}
 </style>
 </head>
 <body>
@@ -119,24 +132,32 @@ body.public .step-hidden{display:none!important}
 <main>
 <h1>Where is your shop leaking revenue?</h1>
 <p class="lede">Six places good shops lose jobs without noticing. Move the sliders to match your shop, tick the ones that fit, and see the total. Your assistant plugs the leaks for you, starting with a free 30 day pilot.</p>
-<div class="progressWrap" id="progressWrap"><p class="progressText" id="progressText">Step 1 of 8</p><div class="progressBar"><div class="progressFill" id="progressFill"></div></div></div>
+<div class="progressWrap" id="progressWrap"><p class="progressText" id="progressText">Step 1 of 9</p><div class="progressBar"><div class="progressFill" id="progressFill"></div></div></div>
 <div id="stepStart"><p class="progressText">Pick your type of business</p><div class="presets" role="group" aria-label="Pick your type of business">
 <button type="button" data-preset="home" class="on">Roofing / HVAC / Plumbing</button>
 <button type="button" data-preset="dental">Dental / Clinics</button>
 <button type="button" data-preset="salon">Salon / Med Spa</button>
 <button type="button" data-preset="restaurant">Restaurant</button>
 </div>
-</div><nav class="tabs"><a href="#missed">Missed calls</a><a href="#reviews">Reviews</a><a href="#voice">After hours</a><a href="#quotes">Quote follow up</a><a href="#speed">Speed to lead</a><a href="#crm">Database Reactivation</a></nav>
+</div><section class="card quiz" id="quizStep"><h2>Quick check: where is your biggest leak?</h2>
+<p class="small">Answer fast. If you already have a system and it works well, we mark it covered and push it down the list. The result ranks every leak by size, so you start with the low-hanging fruit.</p>
+<fieldset><legend>Do you already have missed-call text back?</legend><div class="qopts"><label><input type="radio" name="q-missed" value="no"> No</label><label><input type="radio" name="q-missed" value="weak"> Yes, but not working well</label><label><input type="radio" name="q-missed" value="covered"> Yes, and it works well</label></div></fieldset><fieldset><legend>Do you already have after-hours answering?</legend><div class="qopts"><label><input type="radio" name="q-voice" value="no"> No</label><label><input type="radio" name="q-voice" value="weak"> Yes, but not working well</label><label><input type="radio" name="q-voice" value="covered"> Yes, and it works well</label></div></fieldset><fieldset><legend>Do reviews get asked for automatically?</legend><div class="qopts"><label><input type="radio" name="q-reviews" value="no"> No</label><label><input type="radio" name="q-reviews" value="weak"> Yes, but not working well</label><label><input type="radio" name="q-reviews" value="covered"> Yes, and it works well</label></div></fieldset><fieldset><legend>Do quotes and old leads get steady follow up?</legend><div class="qopts"><label><input type="radio" name="q-quotes" value="no"> No</label><label><input type="radio" name="q-quotes" value="weak"> Yes, but not working well</label><label><input type="radio" name="q-quotes" value="covered"> Yes, and it works well</label></div></fieldset><fieldset><legend>Have you worked your old customers and leads list (database reactivation)?</legend><div class="qopts"><label><input type="radio" name="q-crm" value="no"> No</label><label><input type="radio" name="q-crm" value="weak"> Yes, but not working well</label><label><input type="radio" name="q-crm" value="covered"> Yes, and it works well</label></div></fieldset><fieldset><legend>Do new website and Google leads get a reply in under a minute?</legend><div class="qopts"><label><input type="radio" name="q-speed" value="no"> No</label><label><input type="radio" name="q-speed" value="weak"> Yes, but not working well</label><label><input type="radio" name="q-speed" value="covered"> Yes, and it works well</label></div></fieldset><fieldset><legend>Your ads and leads</legend><div class="qnum">
+<label>Ad spend per month ($)<input id="adsSpend" type="number" min="0" step="50" value="0" inputmode="numeric"></label>
+<label>Leads per month from ads and Google<input id="adsLeads" type="number" min="0" step="1" value="0" inputmode="numeric"></label>
+<label>How many of those leads do you think you miss each month?<input id="adsMissed" type="number" min="0" step="1" value="0" inputmode="numeric"></label>
+<label>Are leads captured, followed up and booked, or falling through?<select id="adsCapture"><option value="">Pick one</option><option value="well">We capture and follow up well</option><option value="some">Some fall through</option><option value="many">Many fall through, no real follow up or booking system</option><option value="none">We do not run ads</option></select></label>
+</div><div class="adsInsight" id="adsInsight" style="display:none"></div></fieldset></section>
+<nav class="tabs"><a href="#missed">Missed calls</a><a href="#reviews">Reviews</a><a href="#voice">After hours</a><a href="#quotes">Quote follow up</a><a href="#speed">Speed to lead</a><a href="#crm">Database Reactivation</a></nav>
 <div class="layout"><div>
 <section class="card sec" id="missed">
-<div class="sechead"><h2>1. Missed calls</h2><label class="inc"><input type="checkbox" id="inc-missed" checked> Include in total</label></div>
+<div class="sechead"><h2>1. Missed calls<span class="coveredBadge">Covered, lower priority</span></h2><label class="inc"><input type="checkbox" id="inc-missed" checked> Include in total</label></div>
 <div class="field"><label for="missedRange">Missed calls per week<span class="num"><input id="missedNum" type="number" min="0" step="1" value="5" inputmode="numeric"></span></label>
 <input id="missedRange" type="range" min="0" max="30" step="1" value="5"><div class="scale"><span>0</span><span>30</span></div></div><div class="field"><label for="valueRange">Average job value<span class="num">$<input id="valueNum" type="number" min="0" step="50" value="1500" inputmode="numeric"></span></label>
 <input id="valueRange" type="range" min="100" max="10000" step="50" value="1500"><div class="scale"><span>$100</span><span>$10,000</span></div></div><div class="field"><label for="closeRange">Calls you book when you answer<span class="num"><input id="closeNum" type="number" min="0" step="1" value="30" inputmode="numeric">%</span></label>
 <input id="closeRange" type="range" min="0" max="100" step="1" value="30"><div class="scale"><span>0%</span><span>100%</span></div></div><div class="field"><label for="recoverRange">Missed calls your assistant recovers<span class="num"><input id="recoverNum" type="number" min="0" step="1" value="50" inputmode="numeric">%</span></label>
 <input id="recoverRange" type="range" min="0" max="100" step="1" value="50"><div class="scale"><span>0%</span><span>100%</span></div></div>
 <div class="sresult"><div class="srow"><span>Missed calls</span><b id="missedCount">-</b></div><div class="srow"><span>Jobs lost</span><b id="missedJobs">-</b></div><div class="srow"><span>Revenue leaking</span><b id="missedLeak">-</b></div><div class="srow"><span>Your assistant recovers</span><b id="missedGain">-</b></div></div></section><section class="card sec" id="reviews">
-<div class="sechead"><h2>2. Review automation</h2><label class="inc"><input type="checkbox" id="inc-reviews" checked> Include in total</label></div>
+<div class="sechead"><h2>2. Review automation<span class="coveredBadge">Covered, lower priority</span></h2><label class="inc"><input type="checkbox" id="inc-reviews" checked> Include in total</label></div>
 <div class="field"><label for="revJobsRange">Jobs finished per month<span class="num"><input id="revJobsNum" type="number" min="0" step="1" value="40" inputmode="numeric"></span></label>
 <input id="revJobsRange" type="range" min="0" max="200" step="1" value="40"><div class="scale"><span>0</span><span>200</span></div></div><div class="field"><label for="revNowRange">Customers who review you now<span class="num"><input id="revNowNum" type="number" min="0" step="1" value="5" inputmode="numeric">%</span></label>
 <input id="revNowRange" type="range" min="0" max="100" step="1" value="5"><div class="scale"><span>0%</span><span>100%</span></div></div><div class="field"><label for="revTargetRange">Target with review texts sent for you<span class="num"><input id="revTargetNum" type="number" min="0" step="1" value="20" inputmode="numeric">%</span></label>
@@ -145,21 +166,21 @@ body.public .step-hidden{display:none!important}
 <input id="revCallsRange" type="range" min="0" max="30" step="1" value="3"><div class="scale"><span>0</span><span>30</span></div></div><div class="field"><label for="revCloseRange">Extra calls you book<span class="num"><input id="revCloseNum" type="number" min="0" step="1" value="30" inputmode="numeric">%</span></label>
 <input id="revCloseRange" type="range" min="0" max="100" step="1" value="30"><div class="scale"><span>0%</span><span>100%</span></div></div>
 <div class="sresult"><div class="srow"><span>New reviews now</span><b id="revNowCount">-</b></div><div class="srow"><span>New reviews with automation</span><b id="revTargetCount">-</b></div><div class="srow"><span>Extra jobs (estimate)</span><b id="revExtraJobs">-</b></div><div class="srow"><span>Extra revenue (estimate)</span><b id="revGain">-</b></div></div><p class="small">Estimate only. More recent reviews help you get picked on Google, but the extra calls number is yours to set. Keep it low and judge the pilot by real calls.</p></section><section class="card sec" id="voice">
-<div class="sechead"><h2>3. After hours voice assistant</h2><label class="inc"><input type="checkbox" id="inc-voice"> Include in total</label></div>
+<div class="sechead"><h2>3. After hours voice assistant<span class="coveredBadge">Covered, lower priority</span></h2><label class="inc"><input type="checkbox" id="inc-voice"> Include in total</label></div>
 <div class="field"><label for="ahCallsRange">After hours calls per week<span class="num"><input id="ahCallsNum" type="number" min="0" step="1" value="2" inputmode="numeric"></span></label>
 <input id="ahCallsRange" type="range" min="0" max="30" step="1" value="2"><div class="scale"><span>0</span><span>30</span></div></div><div class="field"><label for="ahValueRange">Average job value<span class="num">$<input id="ahValueNum" type="number" min="0" step="50" value="1500" inputmode="numeric"></span></label>
 <input id="ahValueRange" type="range" min="100" max="10000" step="50" value="1500"><div class="scale"><span>$100</span><span>$10,000</span></div></div><div class="field"><label for="ahCloseRange">Calls you book when you answer<span class="num"><input id="ahCloseNum" type="number" min="0" step="1" value="30" inputmode="numeric">%</span></label>
 <input id="ahCloseRange" type="range" min="0" max="100" step="1" value="30"><div class="scale"><span>0%</span><span>100%</span></div></div><div class="field"><label for="ahRecoverRange">After hours calls your assistant saves<span class="num"><input id="ahRecoverNum" type="number" min="0" step="1" value="50" inputmode="numeric">%</span></label>
 <input id="ahRecoverRange" type="range" min="0" max="100" step="1" value="50"><div class="scale"><span>0%</span><span>100%</span></div></div>
 <div class="sresult"><div class="srow"><span>After hours calls</span><b id="ahCount">-</b></div><div class="srow"><span>Jobs at risk</span><b id="ahJobs">-</b></div><div class="srow"><span>Revenue leaking</span><b id="ahLeak">-</b></div><div class="srow"><span>Your assistant recovers</span><b id="ahGain">-</b></div></div><p class="small">Off in the total by default so it does not double count missed calls above. Turn it on if these are separate calls.</p></section><section class="card sec" id="quotes">
-<div class="sechead"><h2>4. Quote follow up and old leads</h2><label class="inc"><input type="checkbox" id="inc-quotes" checked> Include in total</label></div>
+<div class="sechead"><h2>4. Quote follow up and old leads<span class="coveredBadge">Covered, lower priority</span></h2><label class="inc"><input type="checkbox" id="inc-quotes" checked> Include in total</label></div>
 <div class="field"><label for="qCountRange">Open quotes sent per month<span class="num"><input id="qCountNum" type="number" min="0" step="1" value="20" inputmode="numeric"></span></label>
 <input id="qCountRange" type="range" min="0" max="100" step="1" value="20"><div class="scale"><span>0</span><span>100</span></div></div><div class="field"><label for="qValueRange">Average quote value<span class="num">$<input id="qValueNum" type="number" min="0" step="100" value="3000" inputmode="numeric"></span></label>
 <input id="qValueRange" type="range" min="100" max="20000" step="100" value="3000"><div class="scale"><span>$100</span><span>$20,000</span></div></div><div class="field"><label for="qCloseRange">Quotes you win now<span class="num"><input id="qCloseNum" type="number" min="0" step="1" value="25" inputmode="numeric">%</span></label>
 <input id="qCloseRange" type="range" min="0" max="100" step="1" value="25"><div class="scale"><span>0%</span><span>100%</span></div></div><div class="field"><label for="qLiftRange">Extra wins with steady follow up (points)<span class="num"><input id="qLiftNum" type="number" min="0" step="1" value="3" inputmode="numeric">+ pts</span></label>
 <input id="qLiftRange" type="range" min="0" max="30" step="1" value="3"><div class="scale"><span>0+ pts</span><span>30+ pts</span></div></div>
 <div class="sresult"><div class="srow"><span>Quotes won now</span><b id="qWonNow">-</b></div><div class="srow"><span>Extra jobs won (estimate)</span><b id="qExtraJobs">-</b></div><div class="srow"><span>Extra revenue (estimate)</span><b id="qGain">-</b></div></div><p class="small">Estimate only. Follow up texts and emails go out for you until the customer says yes or no. Old quotes and old leads can be worked the same way.</p></section><section class="card sec" id="speed">
-<div class="sechead"><h2>5. Speed to lead and website chat</h2><label class="inc"><input type="checkbox" id="inc-speed"> Include in total</label></div>
+<div class="sechead"><h2>5. Speed to lead and website chat<span class="coveredBadge">Covered, lower priority</span></h2><label class="inc"><input type="checkbox" id="inc-speed"> Include in total</label></div>
 <div class="field"><label for="webLeadsRange">Website and Google leads per month<span class="num"><input id="webLeadsNum" type="number" min="0" step="1" value="20" inputmode="numeric"></span></label>
 <input id="webLeadsRange" type="range" min="0" max="200" step="1" value="20"><div class="scale"><span>0</span><span>200</span></div></div><div class="field"><label for="webHoursRange">Your usual reply time (hours)<span class="num"><input id="webHoursNum" type="number" min="0" step="1" value="4" inputmode="numeric"></span></label>
 <input id="webHoursRange" type="range" min="0" max="48" step="1" value="4"><div class="scale"><span>0</span><span>48</span></div></div><div class="field"><label for="webValueRange">Average job value<span class="num">$<input id="webValueNum" type="number" min="0" step="50" value="1500" inputmode="numeric"></span></label>
@@ -167,7 +188,7 @@ body.public .step-hidden{display:none!important}
 <input id="webCloseRange" type="range" min="0" max="100" step="1" value="20"><div class="scale"><span>0%</span><span>100%</span></div></div><div class="field"><label for="webLiftRange">Extra wins by replying in under a minute (points)<span class="num"><input id="webLiftNum" type="number" min="0" step="1" value="5" inputmode="numeric">+ pts</span></label>
 <input id="webLiftRange" type="range" min="0" max="30" step="1" value="5"><div class="scale"><span>0+ pts</span><span>30+ pts</span></div></div>
 <div class="sresult"><div class="srow"><span>Jobs won now</span><b id="webWonNow">-</b></div><div class="srow"><span>Extra jobs won (estimate)</span><b id="webExtraJobs">-</b></div><div class="srow"><span>Extra revenue (estimate)</span><b id="webGain">-</b></div></div><p class="small">Estimate only. The first shop to reply usually gets the job. Your assistant replies right away, day or night, and books the call.</p></section><section class="card sec" id="crm">
-<div class="sechead"><h2>6. Database Reactivation</h2><label class="inc"><input type="checkbox" id="inc-crm"> Include in total</label></div>
+<div class="sechead"><h2>6. Database Reactivation<span class="coveredBadge">Covered, lower priority</span></h2><label class="inc"><input type="checkbox" id="inc-crm"> Include in total</label></div>
 <div class="field"><label for="crmOldRange">Old customers and leads in your database<span class="num"><input id="crmOldNum" type="number" min="0" step="50" value="500" inputmode="numeric"></span></label>
 <input id="crmOldRange" type="range" min="0" max="5000" step="50" value="500"><div class="scale"><span>0</span><span>5,000</span></div></div><div class="field"><label for="crmReachRange">Still reachable by text or email<span class="num"><input id="crmReachNum" type="number" min="0" step="1" value="60" inputmode="numeric">%</span></label>
 <input id="crmReachRange" type="range" min="0" max="100" step="1" value="60"><div class="scale"><span>0%</span><span>100%</span></div></div><div class="field"><label for="crmReplyRange">Who reply to a friendly offer<span class="num"><input id="crmReplyNum" type="number" min="0" step="1" value="10" inputmode="numeric">%</span></label>
@@ -215,7 +236,7 @@ body.public .step-hidden{display:none!important}
 <div class="row"><span>Your assistant<span class="hint">Free 30 day pilot, then $495 a month</span></span><b>$495 / mo</b></div>
 <div class="row"><span><b>Net gain</b><span class="hint">Won back minus $495</span></span><b class="net" id="netMonth">$0 / mo</b></div>
 <div class="row"><span>Net gain, first year<span class="hint">Pilot month is free</span></span><b class="net" id="netYear">$0</b></div>
-</div><a class="btn" href="https://lobsangsolutions.com/discovery-call">Book my free pilot call</a>
+</div><div class="pareto" id="paretoBox"></div><a class="btn" href="https://lobsangsolutions.com/discovery-call">Book my free pilot call</a>
 </aside></div>
 <div class="stepnav" id="stepNav"><button type="button" id="stepBack">Back</button><button type="button" class="next" id="stepNext">Next</button></div>
 </main>
@@ -270,6 +291,7 @@ function calc(){
  el('totYear').textContent=money(tot*12);
  el('netMonth').textContent=money(tot-PRICE)+' / mo';
  el('netYear').textContent=money(tot*12-PRICE*11);
+ window.__calcParts=parts;window.__calcTot=tot;if(window.__renderPareto)window.__renderPareto();
 }
 ids.forEach(function(id){
  el(id+'Range').addEventListener('input',function(){el(id+'Num').value=el(id+'Range').value;calc()});
@@ -304,6 +326,7 @@ function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g
 function summary(){
  var lines=['Revenue leak estimate, Lobsang Solutions'+(bizName()?' for '+bizName():''),'Could win back: '+el('totMonth').textContent+' ('+el('totYear').textContent+' a year)','Net after $495 a month: '+el('netMonth').textContent];
  [['Missed calls','t-missed'],['Review automation','t-reviews'],['After hours voice','t-voice'],['Quote follow up','t-quotes'],['Speed to lead','t-speed'],['Database Reactivation','t-crm']].forEach(function(r){lines.push(r[0]+': '+el(r[1]).textContent)});
+ if(window.__paretoLines)window.__paretoLines().forEach(function(l){lines.push(l)});
  lines.push('Business type: '+PRESETS[currentNiche].label);
  var inp=[];ids.forEach(function(id){inp.push(id+'='+el(id+'Num').value)});lines.push('Calculator answers: '+inp.join(', '));
  ['missed','reviews','voice','quotes','speed','crm'].forEach(function(k){lines.push('Included '+k+': '+(el('inc-'+k).checked?'yes':'no'))});
@@ -362,6 +385,7 @@ function shareSummary(){
  'Could win back: '+el('totMonth').textContent+' ('+el('totYear').textContent+' a year)',
  'Net after $495 a month: '+el('netMonth').textContent];
  [['Missed calls','t-missed'],['Review automation','t-reviews'],['After hours voice','t-voice'],['Quote follow up','t-quotes'],['Speed to lead','t-speed'],['Database Reactivation','t-crm']].forEach(function(r){if(el(r[1]).textContent!=='off')lines.push(r[0]+': '+el(r[1]).textContent)});
+ if(window.__paretoLines)window.__paretoLines().forEach(function(l){lines.push(l)});
  lines.push('Free 30 day pilot, then $495 a month.');
  lines.push('See the calculator: '+calcLink());
  lines.push('Book a free pilot call: https://lobsangsolutions.com/discovery-call');
@@ -402,6 +426,7 @@ function buildPrint(){
  +'<tr><td>Your assistant (free 30 day pilot, then $495 a month)</td><td>$495 / mo</td></tr>'
  +'<tr class="pnet"><td><b>Net gain</b></td><td>'+esc(el('netMonth').textContent)+'</td></tr>'
  +'<tr class="pnet"><td>Net gain, first year (pilot month free)</td><td>'+esc(el('netYear').textContent)+'</td></tr></table>'
+ +(window.__paretoHtml?window.__paretoHtml():'')
  +'<div class="poffer"><b>Free 30 day pilot. $0 setup.</b> Your assistant answers every call, texts customers back within a minute, asks happy customers for reviews, and follows up on quotes. After the pilot it is $495 a month. Judge it by booked jobs, not promises.</div>'
  +'<a class="pbook" href="https://lobsangsolutions.com/discovery-call">Book my free pilot call</a>'
  +'<p class="purl"><a href="https://lobsangsolutions.com/discovery-call">https://lobsangsolutions.com/discovery-call</a> &middot; +1 (737) 271-0776</p>'
@@ -415,7 +440,7 @@ var _calc=calc;calc=function(){_calc();if(unlocked)el('summaryText').value=summa
 applyLock();
 
 document.body.classList.add(DEMO?'demo':'public');
-var stepEls=[el('stepStart')].concat([].slice.call(document.querySelectorAll('.sec'))).concat([el('gate')]);
+var stepEls=[el('stepStart'),el('quizStep')].concat([].slice.call(document.querySelectorAll('.sec'))).concat([el('gate')]);
 var curStep=0;
 function showStep(n){
  curStep=Math.max(0,Math.min(stepEls.length-1,n));
@@ -431,6 +456,87 @@ function showStep(n){
 }
 el('stepBack').addEventListener('click',function(){showStep(curStep-1)});
 el('stepNext').addEventListener('click',function(){showStep(curStep+1)});
+
+/* Opening quiz + Pareto 80/20 ranking */
+var SVC={missed:'Missed-call text back',reviews:'Review automation',voice:'After-hours voice assistant',quotes:'Quote follow up and old leads',speed:'Speed to lead and website chat',crm:'Database Reactivation'};
+var WHY={missed:'Every missed call is a job handed to the next shop. Text back in under a minute is the fastest fix.',
+reviews:'More recent reviews win the Google click before price is even compared.',
+voice:'After-hours callers book with whoever answers. Your assistant answers all night.',
+quotes:'Quotes you already sent are paid-for work sitting open. Steady follow up closes more of them.',
+speed:'The first shop to reply usually gets the job. Under a minute beats hours later.',
+crm:'Old customers already trust you. One friendly offer brings jobs back with no ad spend.'};
+function quizVal(k){var r=document.querySelector('input[name="q-'+k+'"]:checked');return r?r.value:''}
+function coveredKeys(){return Object.keys(SVC).filter(function(k){return quizVal(k)==='covered'})}
+function ranked(){
+ var parts=window.__calcParts||{},cov=coveredKeys();
+ var rows=Object.keys(SVC).filter(function(k){return el('inc-'+k).checked&&cov.indexOf(k)<0&&parts[k]>0})
+  .map(function(k){return{k:k,label:SVC[k],amt:parts[k]}}).sort(function(a,b){return b.amt-a.amt});
+ var tot=rows.reduce(function(a,r){return a+r.amt},0),cum=0;
+ rows.forEach(function(r){r.pct=tot?r.amt/tot*100:0;cum+=r.pct;r.cum=cum});
+ return{rows:rows,tot:tot,covered:cov};
+}
+function adsNums(){return{spend:parseFloat(el('adsSpend').value)||0,leads:parseFloat(el('adsLeads').value)||0,missed:parseFloat(el('adsMissed').value)||0,cap:el('adsCapture').value}}
+function adsLine(){
+ var a=adsNums();if(!a.spend&&!a.leads&&!a.missed)return '';
+ var cpl=a.leads?a.spend/a.leads:0,waste=cpl*a.missed;
+ return 'Ads: '+money(a.spend)+' a month, '+cnt(a.leads)+' leads'+(cpl?', about '+money(cpl)+' per lead':'')+'. You estimate '+cnt(a.missed)+' missed a month'+(waste?', about '+money(waste)+' a month of ad spend leaking':'')+'.';
+}
+window.__paretoLines=function(){
+ var r=ranked(),lines=[];
+ if(r.rows.length){var t=r.rows[0];
+  lines.push('Start here (low-hanging fruit): '+t.label+', '+money(t.amt)+' / mo, '+Math.round(t.pct)+'% of your total leak.');
+  lines.push('80/20 ranking: '+r.rows.map(function(x){return x.label+' '+Math.round(x.pct)+'% (cumulative '+Math.round(x.cum)+'%)'}).join('; ')+'.');
+  var n80=0;for(var i=0;i<r.rows.length;i++){n80++;if(r.rows[i].cum>=80)break}
+  lines.push('The top '+n80+' of '+r.rows.length+' leaks make about 80% of the money. Fix those first.');
+ }
+ if(r.covered.length)lines.push('Already covered, lower priority: '+r.covered.map(function(k){return SVC[k]}).join(', ')+'.');
+ var al=adsLine();if(al)lines.push(al);
+ return lines;
+};
+window.__paretoHtml=function(){
+ var r=ranked();if(!r.rows.length)return '';
+ var t=r.rows[0],h='<div class="poffer"><b>Start here (low-hanging fruit): '+esc(t.label)+'</b>, '+money(t.amt)+' / mo, '+Math.round(t.pct)+'% of your total leak. '+esc(WHY[t.k])+'<br><b>80/20 ranking:</b> ';
+ h+=r.rows.map(function(x){return esc(x.label)+' '+Math.round(x.pct)+'% (cumulative '+Math.round(x.cum)+'%)'}).join('; ')+'.';
+ if(r.covered.length)h+='<br>Already covered, lower priority: '+r.covered.map(function(k){return esc(SVC[k])}).join(', ')+'.';
+ var al=adsLine();if(al)h+='<br>'+esc(al);
+ return h+'</div>';
+};
+window.__renderPareto=function(){
+ var box=el('paretoBox');if(!box)return;
+ var r=ranked();
+ if(!r.rows.length){box.innerHTML='<h3>80/20: your biggest leak first</h3><p class="small">Tick a section on and the ranking shows here.</p>';return}
+ var t=r.rows[0],max=t.amt;
+ var h='<h3>80/20: your biggest leak first</h3><p class="small">A few leaks make most of the money. Fix the top one first, then work down.</p>';
+ h+='<div class="recBox"><b>Start here (low-hanging fruit): '+esc(t.label)+'</b><br>'+money(t.amt)+' / mo, '+Math.round(t.pct)+'% of your total leak. '+esc(WHY[t.k])+'</div>';
+ r.rows.forEach(function(x,i){
+  h+='<div class="pbar'+(i===0?' top':'')+'"><div class="plab"><span>'+(i+1)+'. '+esc(x.label)+'</span><span>'+money(x.amt)+' / mo</span></div>'
+   +'<div class="ptrack"><div class="pfill" style="width:'+Math.max(3,x.amt/max*100)+'%"></div></div>'
+   +'<div class="pcum">'+Math.round(x.pct)+'% of total, cumulative '+Math.round(x.cum)+'%</div></div>';
+ });
+ var n80=0;for(var i=0;i<r.rows.length;i++){n80++;if(r.rows[i].cum>=80)break}
+ h+='<p class="small">The top '+n80+' of '+r.rows.length+' leaks make about 80% of the money.</p>';
+ if(r.covered.length)h+='<p class="small">Already covered, lower priority: '+r.covered.map(function(k){return esc(SVC[k])}).join(', ')+'.</p>';
+ box.innerHTML=h;
+};
+function applyQuiz(){
+ Object.keys(SVC).forEach(function(k){
+  var val=quizVal(k),sec=el(k);
+  if(sec)sec.classList.toggle('covered',val==='covered');
+  if(val==='covered')el('inc-'+k).checked=false;
+  else if(val==='weak')el('inc-'+k).checked=true;
+  else if(val==='no'&&(k==='missed'||k==='reviews'||k==='quotes'||k==='crm'))el('inc-'+k).checked=true;
+ });
+ var a=adsNums();
+ if(a.leads>0){el('webLeadsNum').value=a.leads;var wr=el('webLeadsRange');wr.value=Math.max(parseFloat(wr.min),Math.min(parseFloat(wr.max),a.leads));}
+ if(a.cap==='many'||a.cap==='some')el('inc-speed').checked=true;
+ if(a.cap==='well'&&quizVal('speed')!=='weak')el('inc-speed').checked=false;
+ var al=adsLine(),ai=el('adsInsight');
+ if(al){ai.style.display='block';ai.textContent=al+(a.cap==='many'?' Leads are falling through, so speed to lead and booking move up your list.':'');}
+ else ai.style.display='none';
+ calc();
+}
+document.querySelectorAll('#quizStep input,#quizStep select').forEach(function(n){n.addEventListener('change',applyQuiz);n.addEventListener('input',applyQuiz)});
+
 var _niche=(location.search.match(/[?&]niche=([a-z]+)/)||[])[1];
 applyPreset({roofing:'home',hvac:'home',plumbing:'home',home:'home',dental:'dental',clinic:'dental',salon:'salon',medspa:'salon',restaurant:'restaurant'}[_niche]||'home');
 showStep(0);
@@ -616,9 +722,52 @@ var D={
 "After hours voice assistant":"Su asistente de voz fuera de horario","Speed to lead and website chat":"Respuesta rápida y chat del sitio web",
 "Your assistant (free 30 day pilot, then $495 a month)":"Su asistente (prueba gratuita de 30 días, luego $495 al mes)",
 "Net gain, first year (pilot month free)":"Ganancia neta, primer año (mes de prueba gratis)",
-"Estimates based on the numbers entered, not a promise of results.":"Estimados según los números escritos, no una promesa de resultados."
+"Estimates based on the numbers entered, not a promise of results.":"Estimados según los números escritos, no una promesa de resultados.",
+"Quick check: where is your biggest leak?":"Revisión rápida: ¿dónde está su mayor fuga?",
+"Answer fast. If you already have a system and it works well, we mark it covered and push it down the list. The result ranks every leak by size, so you start with the low-hanging fruit.":"Responda rápido. Si ya tiene un sistema y funciona bien, lo marcamos como cubierto y baja en la lista. El resultado ordena cada fuga por tamaño, para empezar con lo más fácil y rentable.",
+"Do you already have missed-call text back?":"¿Ya tiene respuesta por mensaje a llamadas perdidas?",
+"Do you already have after-hours answering?":"¿Ya tiene quien conteste fuera de horario?",
+"Do reviews get asked for automatically?":"¿Se piden las reseñas automáticamente?",
+"Do quotes and old leads get steady follow up?":"¿Las cotizaciones y clientes anteriores reciben seguimiento constante?",
+"Have you worked your old customers and leads list (database reactivation)?":"¿Ya trabajó su lista de clientes y contactos anteriores (reactivación de su base de datos)?",
+"Do new website and Google leads get a reply in under a minute?":"¿Los clientes nuevos del sitio web y Google reciben respuesta en menos de un minuto?",
+"No":"No","Yes, but not working well":"Sí, pero no funciona bien","Yes, and it works well":"Sí, y funciona bien",
+"Your ads and leads":"Sus anuncios y clientes potenciales","Ad spend per month ($)":"Gasto en anuncios por mes ($)",
+"Leads per month from ads and Google":"Clientes potenciales por mes de anuncios y Google",
+"How many of those leads do you think you miss each month?":"¿Cuántos de esos clientes cree que pierde cada mes?",
+"Are leads captured, followed up and booked, or falling through?":"¿Los clientes se capturan, reciben seguimiento y reservan, o se están perdiendo?",
+"Pick one":"Elija una opción","We capture and follow up well":"Capturamos y damos seguimiento bien",
+"Some fall through":"Algunos se pierden","Many fall through, no real follow up or booking system":"Muchos se pierden, sin seguimiento ni sistema de reservas real",
+"We do not run ads":"No usamos anuncios","Covered, lower priority":"Cubierto, menor prioridad",
+"80/20: your biggest leak first":"80/20: su mayor fuga primero",
+"A few leaks make most of the money. Fix the top one first, then work down.":"Unas pocas fugas hacen la mayor parte del dinero. Arregle primero la mayor y luego siga bajando.",
+"Tick a section on and the ranking shows here.":"Active una sección y la clasificación aparece aquí.",
+"Missed-call text back":"Respuesta por mensaje a llamadas perdidas",
+"Every missed call is a job handed to the next shop. Text back in under a minute is the fastest fix.":"Cada llamada perdida es un trabajo entregado al siguiente negocio. Responder por mensaje en menos de un minuto es la solución más rápida.",
+"More recent reviews win the Google click before price is even compared.":"Más reseñas recientes ganan el clic en Google antes de comparar precios.",
+"After-hours callers book with whoever answers. Your assistant answers all night.":"Quien llama fuera de horario reserva con quien conteste. Su asistente contesta toda la noche.",
+"Quotes you already sent are paid-for work sitting open. Steady follow up closes more of them.":"Las cotizaciones ya enviadas son trabajo pagado esperando. El seguimiento constante cierra más de ellas.",
+"The first shop to reply usually gets the job. Under a minute beats hours later.":"El primer negocio que responde suele quedarse con el trabajo. Menos de un minuto gana a horas después.",
+"Old customers already trust you. One friendly offer brings jobs back with no ad spend.":"Los clientes anteriores ya confían en usted. Una oferta amable trae trabajos de vuelta sin gastar en anuncios.",
+"Leads are falling through, so speed to lead and booking move up your list.":"Los clientes se están perdiendo, así que la respuesta rápida y las reservas suben en su lista."
 };
 var PATTERNS=[
+[/^Start here \(low-hanging fruit\): (.+), (.+?) \/ mo, (\d+)% of your total leak\.$/,"Empiece aquí (lo más fácil y rentable): $1, $2 / mes, $3% de su fuga total."],
+[/^80\/20 ranking: (.+)\.$/,"Clasificación 80/20: $1."],
+[/^The top (\d+) of (\d+) leaks make about 80% of the money\. Fix those first\.$/,"Las $1 mayores de $2 fugas hacen cerca del 80% del dinero. Arregle esas primero."],
+[/^The top (\d+) of (\d+) leaks make about 80% of the money\.$/,"Las $1 mayores de $2 fugas hacen cerca del 80% del dinero."],
+[/^Already covered, lower priority: (.+)\.$/,"Ya cubierto, menor prioridad: $1."],
+[/^(\d+)% of total, cumulative (\d+)%$/,"$1% del total, acumulado $2%"],
+[/^Ads: (.+?) a month, ([\d,.]+) leads, about (.+?) per lead\. You estimate ([\d,.]+) missed a month, about (.+?) a month of ad spend leaking\.$/,"Anuncios: $1 al mes, $2 clientes, cerca de $3 por cliente. Usted estima $4 perdidos al mes, cerca de $5 al mes de gasto en anuncios que se pierde."],
+[/^Ads: (.+?) a month, ([\d,.]+) leads\. You estimate ([\d,.]+) missed a month\.$/,"Anuncios: $1 al mes, $2 clientes. Usted estima $3 perdidos al mes."],
+[/Missed-call text back/g,"Respuesta por mensaje a llamadas perdidas"],
+[/Quote follow up and old leads/g,"Seguimiento de cotizaciones y clientes anteriores"],
+[/After-hours voice assistant/g,"Su asistente de voz fuera de horario"],
+[/Speed to lead and website chat/g,"Respuesta rápida y chat del sitio web"],
+[/Review automation/g,"Reseñas automáticas"],
+[/Database Reactivation/g,"Reactivación de su base de datos"],
+[/cumulative/g,"acumulado"],
+
 [/^Step (\d+) of (\d+) - your result$/,"Paso $1 de $2 - su resultado"],
 [/^Step (\d+) of (\d+)$/,"Paso $1 de $2"],
 [/^Code sent to (.+)\. Enter it above\. It expires in 10 minutes\.$/,"Código enviado a $1. Escríbalo arriba. Vence en 10 minutos."],
@@ -652,7 +801,7 @@ function tr(s){
  if(t.indexOf('\n')>-1){return lead+t.split('\n').map(function(l){return tr(l)}).join('\n')+tail}
  for(var i=0;i<PATTERNS.length;i++)out=out.replace(PATTERNS[i][0],PATTERNS[i][1]);
  // section labels inside summary lines
- var labels={"Missed calls:":"Llamadas perdidas:","Review automation:":"Reseñas automáticas:","After hours voice:":"Voz fuera de horario:","Quote follow up:":"Seguimiento de cotizaciones:","Speed to lead:":"Respuesta rápida:","Database Reactivation:":"Reactivación de su base de datos:"};
+ var labels={"Missed calls:":"Llamadas perdidas:","Review automation:":"Reseñas automáticas:","After hours voice:":"Voz fuera de horario:","Quote follow up:":"Seguimiento de cotizaciones:","Speed to lead:":"Respuesta rápida:","Database Reactivation:":"Reactivación de su base de datos:","Start here (low-hanging fruit):":"Empiece aquí (lo más fácil y rentable):","80/20 ranking:":"Clasificación 80/20:","Already covered, lower priority:":"Ya cubierto, menor prioridad:"};
  for(var k in labels)if(out.indexOf(k)===0)out=labels[k]+out.slice(k.length);
  return lead+out+tail;
 }
