@@ -436,5 +436,300 @@ applyPreset({roofing:'home',hvac:'home',plumbing:'home',home:'home',dental:'dent
 showStep(0);
 })();
 </script>
+<!-- Lobsang EN/ES language toggle: auto-detect, ?lang=es/en, remembered choice -->
+<style>
+.lang-toggle{display:inline-flex;align-items:center;gap:2px;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:3px;margin-left:10px;vertical-align:middle;background:rgba(255,255,255,.06)}
+.lang-toggle button{border:0;background:transparent;color:#fff;font-weight:800;font-size:13px;padding:6px 10px;border-radius:999px;cursor:pointer;line-height:1}
+.lang-toggle button.on{background:#188bf6;color:#fff}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.lang-note{background:#f2f7fc;border:1px solid #e3eaf2;border-radius:10px;padding:12px 16px;margin:18px auto;max-width:1080px;color:#0A2540;font-size:15px}
+</style>
+<script>
+(function(){
+"use strict";
+var qs=new URLSearchParams(location.search);
+var saved=null;try{saved=localStorage.getItem('lobsang-lang')}catch(e){}
+var lang=(qs.get('lang')||saved||((navigator.language||'en').toLowerCase().indexOf('es')===0?'es':'en')).toLowerCase();
+if(lang!=='es')lang='en';
+try{localStorage.setItem('lobsang-lang',lang)}catch(e){}
+document.documentElement.lang=lang;
+window.__lobsangLang=lang;
+
+var D={
+/* nav / homepage chooser */
+"Home":"Inicio","For Local Businesses":"Para negocios locales","For Government & Enterprise":"Para gobierno y empresas",
+"About":"Nosotros","Contact":"Contacto","Book a call":"Reservar una llamada","Call +1 (737) 271-0776":"Llamar al +1 (737) 271-0776",
+"Open menu":"Abrir menú","Close menu":"Cerrar menú","Main":"Principal","Lobsang Solutions home":"Inicio de Lobsang Solutions",
+"Never miss a call.":"Nunca pierda una llamada.","Never miss the right person for the job.":"Nunca pierda a la persona indicada para el trabajo.",
+"Our services":"Nuestros servicios","Two problems. Two clear paths.":"Dos problemas. Dos caminos claros.",
+"Local businesses losing jobs to missed calls, or government and enterprise teams needing engineers. Pick your path.":"Negocios locales que pierden trabajos por llamadas perdidas, o equipos de gobierno y empresas que necesitan ingenieros. Elija su camino.",
+"Every call answered, even when you cannot pick up":"Cada llamada contestada, aunque usted no pueda atender",
+"For shops and crews who lose jobs when the phone rings on a job. Your assistant answers in your business name, texts the caller back, and books the job.":"Para negocios y equipos que pierden trabajos cuando el teléfono suena durante un trabajo. Su asistente contesta con el nombre de su negocio, responde por mensaje de texto y reserva el trabajo.",
+"Serving Austin, Travis County and beyond.":"Servimos Austin, el condado de Travis y más allá.",
+"Book a missed-call audit":"Reservar una revisión de llamadas perdidas","See what missed calls cost you":"Vea cuánto le cuestan las llamadas perdidas",
+"See the local business page":"Ver la página para negocios locales",
+"Engineers for the roles you need filled":"Ingenieros para los puestos que necesita cubrir",
+"Book a staffing discovery call":"Reservar una llamada sobre personal",
+"See the government & enterprise page":"Ver la página de gobierno y empresas",
+"Not sure where you fit? Call":"¿No sabe qué opción es para usted? Llame al","and we will point you the right way.":"y le indicaremos el camino correcto.",
+"In short":"En resumen","What is Lobsang Solutions LLC?":"¿Qué es Lobsang Solutions LLC?",
+/* local page */
+"Back to homepage":"Volver al inicio","Never lose the job.":"Nunca pierda el trabajo.",
+"You are on a job, under a sink, or up on a roof. Your phone rings and you cannot get to it. That caller does not wait. They call the next shop. Your assistant makes sure they reach you first. It is a missed-call answering and text-back service built for Austin shops and crews.":"Usted está en un trabajo, bajo un lavabo o sobre un techo. Su teléfono suena y no puede atender. Ese cliente no espera. Llama al siguiente negocio. Su asistente se asegura de que le llegue a usted primero. Es un servicio que contesta llamadas perdidas y responde por mensaje de texto, creado para negocios y equipos de Austin.",
+"Book a free missed-call audit":"Reservar una revisión gratuita de llamadas perdidas",
+"Texts back in under a minute":"Responde por texto en menos de un minuto","Books straight onto your calendar":"Reserva directo en su calendario",
+"Serving Austin, Travis County and beyond":"Servimos Austin, el condado de Travis y más allá",
+"While you are on the job":"Mientras usted está en el trabajo","Your assistant answers in":"Su asistente contesta con",
+"your business name":"el nombre de su negocio",", texts the caller back, and books the job for you.":", responde al cliente por mensaje de texto y reserva el trabajo por usted.",
+"Text sent in under a minute":"Mensaje enviado en menos de un minuto","Job booked":"Trabajo reservado","Your missed-call assistant":"Su asistente de llamadas perdidas",
+"Your assistant picks up the calls you miss, in your business name, and turns them into booked jobs on your calendar. You name your assistant, and your customers hear your shop, not a call center.":"Su asistente atiende las llamadas que usted pierde, con el nombre de su negocio, y las convierte en trabajos reservados en su calendario. Usted le pone nombre a su asistente, y sus clientes escuchan a su negocio, no a un centro de llamadas.",
+"Answers in your business name.":"Contesta con el nombre de su negocio.","Callers hear your shop, not a call center.":"Los clientes escuchan a su negocio, no a un centro de llamadas.",
+"Texts back in under a minute.":"Responde por texto en menos de un minuto.","A missed call turns into a conversation right away.":"Una llamada perdida se convierte en conversación de inmediato.",
+"Books straight onto your calendar.":"Reserva directo en su calendario.","The job is scheduled before you are back in the truck.":"El trabajo queda agendado antes de que usted vuelva a la camioneta.",
+"For local businesses":"Para negocios locales","How it works":"Cómo funciona",
+"Three steps. No new apps for your customers to learn, and no extra work for you.":"Tres pasos. Sin aplicaciones nuevas para sus clientes y sin trabajo extra para usted.",
+"A call comes in":"Entra una llamada","A customer calls while you are busy, after hours, or on another job. The call would normally go to voicemail.":"Un cliente llama mientras usted está ocupado, fuera de horario o en otro trabajo. Normalmente la llamada iría al buzón de voz.",
+"Your assistant answers":"Su asistente contesta","Your assistant answers in your business name and texts the caller back in under a minute, so they do not move on to the next shop.":"Su asistente contesta con el nombre de su negocio y responde por mensaje de texto en menos de un minuto, para que el cliente no se vaya con otro negocio.",
+"The job gets booked":"El trabajo queda reservado","The appointment goes straight onto your calendar. You see the booking and show up. That is it.":"La cita va directo a su calendario. Usted ve la reserva y llega al trabajo. Así de simple.",
+"About this service":"Sobre este servicio","About Lobsang Solutions for local businesses":"Sobre Lobsang Solutions para negocios locales",
+"Lobsang Solutions LLC is based in Austin, Texas.":"Lobsang Solutions LLC está en Austin, Texas.",
+"This page is for local businesses. We set up and run a missed-call assistant for shops and crews in Austin, Travis County and beyond, so a call that comes in while you are on a job still turns into booked work. We also build websites for local businesses, and set up one simple system to keep track of your customers, calls, texts, and bookings. That system is often called a CRM. Everything sits in one place.":"Esta página es para negocios locales. Instalamos y operamos un asistente de llamadas perdidas para negocios y equipos en Austin, el condado de Travis y más allá, para que una llamada durante un trabajo se convierta en trabajo reservado. También hacemos sitios web para negocios locales y un sistema simple para llevar sus clientes, llamadas, mensajes y reservas. Ese sistema suele llamarse CRM. Todo queda en un solo lugar.",
+"Questions and answers":"Preguntas y respuestas","Frequently asked questions":"Preguntas frecuentes","Short answers about the missed-call assistant, in plain terms.":"Respuestas cortas sobre el asistente de llamadas perdidas, en palabras simples.",
+"What does Lobsang Solutions do for local businesses?":"¿Qué hace Lobsang Solutions para negocios locales?",
+"Lobsang Solutions sets up a missed-call assistant for local businesses in Austin, Travis County and beyond. When you cannot pick up, the assistant answers in your business name, texts the caller back, and books the job on your calendar.":"Lobsang Solutions instala un asistente de llamadas perdidas para negocios locales en Austin, el condado de Travis y más allá. Cuando usted no puede atender, su asistente contesta con el nombre de su negocio, responde por mensaje de texto y reserva el trabajo en su calendario.",
+"Who is the missed-call assistant for?":"¿Para quién es el asistente de llamadas perdidas?",
+"Shops and crews who lose work when the phone rings while they are on a job. That includes plumbers, HVAC, electrical, and roofing companies, and other local businesses that book work by phone.":"Negocios y equipos que pierden trabajo cuando el teléfono suena durante un trabajo. Incluye plomería, aire acondicionado, electricidad y techos, y otros negocios locales que reservan trabajo por teléfono.",
+"How does the missed-call assistant work?":"¿Cómo funciona el asistente de llamadas perdidas?",
+"A customer calls while you are busy, after hours, or on another job. Your assistant answers in your business name and texts the caller back. The appointment is booked straight onto your calendar, and you see the booking.":"Un cliente llama mientras usted está ocupado, fuera de horario o en otro trabajo. Su asistente contesta con el nombre de su negocio y responde por mensaje de texto. La cita se reserva directo en su calendario y usted ve la reserva.",
+"How fast does the assistant text a caller back?":"¿Qué tan rápido responde su asistente por mensaje de texto?",
+"In under a minute. A missed call turns into a text conversation right away, before the caller moves on to the next shop.":"En menos de un minuto. Una llamada perdida se convierte en conversación por texto de inmediato, antes de que el cliente se vaya con otro negocio.",
+"How does pricing work?":"¿Cómo es el precio?",
+"It starts with a free missed-call audit. Pricing depends on your call volume and what you need the assistant to do. We state the price in plain terms before any work starts, and the audit itself is free.":"Empieza con una revisión gratuita de llamadas perdidas. El precio depende de su volumen de llamadas y de lo que necesite que haga su asistente. Le decimos el precio claramente antes de empezar, y la revisión es gratuita.",
+"How do I get started?":"¿Cómo empiezo?",
+"Book a free missed-call audit or call +1 (737) 271-0776. The audit is a short call about how your calls are handled today and where jobs are slipping away.":"Reserve una revisión gratuita de llamadas perdidas o llame al +1 (737) 271-0776. La revisión es una llamada corta sobre cómo se atienden hoy sus llamadas y dónde se están perdiendo trabajos.",
+"What do callers hear when the assistant answers?":"¿Qué escuchan los clientes cuando contesta su asistente?",
+"They hear your business name. You name your assistant, and callers deal with your shop, not a call center.":"Escuchan el nombre de su negocio. Usted le pone nombre a su asistente, y los clientes tratan con su negocio, no con un centro de llamadas.",
+"Does the assistant answer after hours?":"¿Su asistente contesta fuera de horario?",
+"Yes. It covers calls that come in while you are busy, on another job, or closed for the day.":"Sí. Cubre llamadas mientras usted está ocupado, en otro trabajo o con el negocio cerrado.",
+"Do I need to change my phone number?":"¿Necesito cambiar mi número de teléfono?",
+"No. The assistant works with the business number you already use.":"No. Su asistente funciona con el número que ya usa su negocio.",
+"What happens after a job is booked?":"¿Qué pasa después de reservar un trabajo?",
+"The appointment sits on your calendar and you can see it right away. You show up for the job. That is it.":"La cita queda en su calendario y usted la ve de inmediato. Usted llega al trabajo. Así de simple.",
+"Do you build websites for local businesses?":"¿Hacen sitios web para negocios locales?",
+"Yes. We build clean, professional websites for local businesses. The site says what you do, where you work, and how to reach you, with tap-to-call and online booking built in.":"Sí. Hacemos sitios web limpios y profesionales para negocios locales. El sitio dice qué hace, dónde trabaja y cómo contactarlo, con botón para llamar y reservas en línea.",
+"I already have a website. Can you fix it or rebuild it?":"Ya tengo un sitio web. ¿Pueden arreglarlo o rehacerlo?",
+"Yes. We can rebuild a site that is out of date, or build a new one. We talk through what you have now on the first call and say plainly what we would change.":"Sí. Podemos rehacer un sitio desactualizado o hacer uno nuevo. En la primera llamada hablamos de lo que tiene hoy y le decimos claramente qué cambiaríamos.",
+"How much does a website cost?":"¿Cuánto cuesta un sitio web?",
+"It depends on the size of the site and what it needs to do. We quote the full price before any work starts.":"Depende del tamaño del sitio y de lo que necesite. Le cotizamos el precio completo antes de empezar.",
+"What is a CRM, in plain terms?":"¿Qué es un CRM, en palabras simples?",
+"It is one place where your customer details, calls, texts, and bookings are kept, so nothing is lost in a notebook or a phone. When a call comes in, a text goes out, or a job is booked, it is recorded there.":"Es un solo lugar donde quedan los datos de sus clientes, llamadas, mensajes y reservas, para que nada se pierda en una libreta o un teléfono. Cuando entra una llamada, sale un mensaje o se reserva un trabajo, queda registrado ahí.",
+"How do the website, the CRM, and the assistant fit together?":"¿Cómo se conectan el sitio web, el CRM y su asistente?",
+"The website brings people to you and lets them call or book. The assistant answers the calls you miss and books the job. The CRM keeps the record of every customer, call, text, and booking in one place.":"El sitio web trae clientes y les permite llamar o reservar. Su asistente contesta las llamadas que usted pierde y reserva el trabajo. El CRM guarda el registro de cada cliente, llamada, mensaje y reserva en un solo lugar.",
+"How long does setup take?":"¿Cuánto tarda la instalación?",
+"It depends on what you need set up. We go over the timing on the audit call, before any work starts.":"Depende de lo que necesite instalar. Hablamos de los tiempos en la llamada de revisión, antes de empezar.",
+"Which areas do you serve?":"¿Qué zonas atienden?",
+"Austin, Travis County and beyond. If you are outside that area, call us and ask.":"Austin, el condado de Travis y más allá. Si está fuera de esa zona, llámenos y pregunte.",
+"What kinds of businesses do you work with?":"¿Con qué tipos de negocios trabajan?",
+"Local businesses that book work by phone. Home services are the most common: plumbing, HVAC, electrical, and roofing. Other local shops and crews are welcome too.":"Negocios locales que reservan trabajo por teléfono. Los servicios para el hogar son los más comunes: plomería, aire acondicionado, electricidad y techos. Otros negocios y equipos locales también son bienvenidos.",
+"How do I contact Lobsang Solutions?":"¿Cómo contacto a Lobsang Solutions?",
+"Find out how many calls you are missing":"Descubra cuántas llamadas está perdiendo",
+"Book a free missed-call audit. We look at how your calls are handled today and show you where jobs are slipping away. You pick a time on our online calendar, and the booking lands right in our system.":"Reserve una revisión gratuita de llamadas perdidas. Revisamos cómo se atienden hoy sus llamadas y le mostramos dónde se pierden trabajos. Usted elige un horario en nuestro calendario en línea y la reserva llega directo a nuestro sistema.",
+"or call":"o llame al",
+/* about / contact / footer */
+"About Lobsang Solutions":"Sobre Lobsang Solutions","Based in Austin, Texas. Two separate services for two kinds of clients.":"En Austin, Texas. Dos servicios separados para dos tipos de clientes.",
+"Local businesses:":"Negocios locales:","your assistant answers in your business name, texts callers back in under a minute, and books jobs. Austin, Travis County and beyond.":"su asistente contesta con el nombre de su negocio, responde por texto en menos de un minuto y reserva trabajos. Austin, el condado de Travis y más allá.",
+"Government and enterprise:":"Gobierno y empresas:","IT staffing across Texas and nationwide. Architects and engineers, web and front-end developers.":"Personal de tecnología en Texas y todo el país. Arquitectos e ingenieros, desarrolladores web y front-end.",
+"Get in touch":"Contáctenos","Call, email, or book a time. You will reach us directly.":"Llame, escriba o reserve un horario. Nos contactará directamente.",
+"Phone":"Teléfono","Email":"Correo","Office":"Oficina","Service area":"Zona de servicio",
+"Local: Austin, Travis County and beyond · Staffing: Texas & nationwide":"Local: Austin, el condado de Travis y más allá · Personal: Texas y todo el país",
+"Ready to talk?":"¿Listo para hablar?","Book a short call and tell us what you need. Local shops can start with a free missed-call audit. Staffing teams can start with a conversation about the role.":"Reserve una llamada corta y díganos qué necesita. Los negocios locales pueden empezar con una revisión gratuita de llamadas perdidas. Los equipos que buscan personal pueden empezar con una conversación sobre el puesto.",
+"Privacy Policy":"Política de privacidad","Terms of Service":"Términos del servicio",
+/* enterprise headings only */
+"Never miss":"Nunca pierda","the right person for the job.":"a la persona indicada para el trabajo.",
+"Talk to us about staffing":"Hable con nosotros sobre personal","Roles we staff":"Puestos que cubrimos","IT Staffing":"Personal de tecnología",
+"Staffing from someone who has done the job":"Personal seleccionado por alguien que ha hecho el trabajo",
+/* calculator */
+"Revenue Leak Calculator | Lobsang Solutions LLC":"Calculadora de ingresos perdidos | Lobsang Solutions LLC",
+"Where is your shop leaking revenue?":"¿Dónde está perdiendo ingresos su negocio?",
+"Six places good shops lose jobs without noticing. Move the sliders to match your shop, tick the ones that fit, and see the total. Your assistant plugs the leaks for you, starting with a free 30 day pilot.":"Seis lugares donde buenos negocios pierden trabajos sin darse cuenta. Mueva los controles según su negocio, marque los que apliquen y vea el total. Su asistente tapa esas fugas por usted, empezando con una prueba gratuita de 30 días.",
+"Pick your type of business":"Elija su tipo de negocio","Roofing / HVAC / Plumbing":"Techos / Aire acondicionado / Plomería",
+"Dental / Clinics":"Dental / Clínicas","Salon / Med Spa":"Salón / Med Spa","Restaurant":"Restaurante",
+"Missed calls":"Llamadas perdidas","Reviews":"Reseñas","After hours":"Fuera de horario","Quote follow up":"Seguimiento de cotizaciones",
+"Speed to lead":"Respuesta rápida a clientes","Database Reactivation":"Reactivación de su base de datos","Include in total":"Incluir en el total",
+"1. Missed calls":"1. Llamadas perdidas","Missed calls per week":"Llamadas perdidas por semana","Average job value":"Valor promedio del trabajo",
+"Calls you book when you answer":"Llamadas que reserva cuando contesta","Missed calls your assistant recovers":"Llamadas perdidas que recupera su asistente",
+"Jobs lost":"Trabajos perdidos","Revenue leaking":"Ingresos que se pierden","Your assistant recovers":"Su asistente recupera",
+"2. Review automation":"2. Reseñas automáticas","Jobs finished per month":"Trabajos terminados por mes",
+"Customers who review you now":"Clientes que hoy dejan una reseña","Target with review texts sent for you":"Meta con mensajes de reseña enviados por usted",
+"Extra calls a month from stronger reviews (estimate)":"Llamadas extra al mes por mejores reseñas (estimado)","Extra calls you book":"Llamadas extra que reserva",
+"New reviews now":"Reseñas nuevas hoy","New reviews with automation":"Reseñas nuevas con automatización","Extra jobs (estimate)":"Trabajos extra (estimado)",
+"Extra revenue (estimate)":"Ingresos extra (estimado)",
+"Estimate only. More recent reviews help you get picked on Google, but the extra calls number is yours to set. Keep it low and judge the pilot by real calls.":"Solo es un estimado. Más reseñas recientes ayudan a que lo elijan en Google, pero el número de llamadas extra lo pone usted. Manténgalo bajo y juzgue la prueba por las llamadas reales.",
+"3. After hours voice assistant":"3. Su asistente de voz fuera de horario","After hours calls per week":"Llamadas fuera de horario por semana",
+"After hours calls your assistant saves":"Llamadas fuera de horario que salva su asistente","After hours calls":"Llamadas fuera de horario","Jobs at risk":"Trabajos en riesgo",
+"Off in the total by default so it does not double count missed calls above. Turn it on if these are separate calls.":"Está apagado en el total para no contar dos veces las llamadas perdidas de arriba. Actívelo si son llamadas separadas.",
+"4. Quote follow up and old leads":"4. Seguimiento de cotizaciones y clientes anteriores","Open quotes sent per month":"Cotizaciones abiertas enviadas por mes",
+"Average quote value":"Valor promedio de la cotización","Quotes you win now":"Cotizaciones que gana hoy",
+"Extra wins with steady follow up (points)":"Trabajos extra con seguimiento constante (puntos)","Quotes won now":"Cotizaciones ganadas hoy",
+"Extra jobs won (estimate)":"Trabajos extra ganados (estimado)",
+"Estimate only. Follow up texts and emails go out for you until the customer says yes or no. Old quotes and old leads can be worked the same way.":"Solo es un estimado. Los mensajes y correos de seguimiento salen por usted hasta que el cliente diga sí o no. Las cotizaciones y clientes anteriores se pueden trabajar igual.",
+"5. Speed to lead and website chat":"5. Respuesta rápida y chat del sitio web","Website and Google leads per month":"Clientes potenciales del sitio web y Google por mes",
+"Your usual reply time (hours)":"Su tiempo normal de respuesta (horas)","Leads you win now":"Clientes que gana hoy",
+"Extra wins by replying in under a minute (points)":"Trabajos extra al responder en menos de un minuto (puntos)","Jobs won now":"Trabajos ganados hoy",
+"Estimate only. The first shop to reply usually gets the job. Your assistant replies right away, day or night, and books the call.":"Solo es un estimado. El primer negocio que responde suele quedarse con el trabajo. Su asistente responde de inmediato, de día o de noche, y reserva la llamada.",
+"6. Database Reactivation":"6. Reactivación de su base de datos","Old customers and leads in your database":"Clientes y contactos anteriores en su base de datos",
+"Still reachable by text or email":"Aún alcanzables por mensaje o correo","Who reply to a friendly offer":"Que responden a una oferta amable",
+"Replies that book a job":"Respuestas que reservan un trabajo","Booked customers who repeat monthly":"Clientes reservados que repiten cada mes",
+"Jobs booked from your database (estimate)":"Trabajos reservados de su base de datos (estimado)","One time revenue (estimate)":"Ingreso único (estimado)",
+"Monthly revenue if they repeat (estimate)":"Ingreso mensual si repiten (estimado)","Counted in total, per month":"Contado en el total, por mes",
+"Estimate only. One friendly text or email offer to people who already know you. No ad spend. In the total, the one time revenue is spread over 12 months and repeat revenue is added monthly, so nothing is counted twice.":"Solo es un estimado. Una oferta amable por mensaje o correo a personas que ya lo conocen. Sin gasto en anuncios. En el total, el ingreso único se reparte en 12 meses y el ingreso repetido se suma cada mes, para no contar nada dos veces.",
+"See your full breakdown":"Vea su detalle completo",
+"Your result is ready. Enter your name, business name and email, and we email you a 6 digit code. Enter the code to unlock the full breakdown by section. Phone is optional.":"Su resultado está listo. Escriba su nombre, nombre de su negocio y correo, y le enviaremos un código de 6 dígitos. Escriba el código para desbloquear el detalle completo por sección. El teléfono es opcional.",
+"Your name":"Su nombre","Business name":"Nombre de su negocio","Your email":"Su correo","Phone (optional)":"Teléfono (opcional)",
+"Email me a code to unlock":"Enviarme un código para desbloquear","6 digit code from your email":"Código de 6 dígitos de su correo",
+"Verify and unlock my breakdown":"Verificar y desbloquear mi detalle",
+"We use your email only to send the code and follow up on your numbers. No spam.":"Usamos su correo solo para enviar el código y dar seguimiento a sus números. Sin spam.",
+"Copy summary":"Copiar resumen","Share":"Compartir","Share by email":"Compartir por correo","Share by text":"Compartir por mensaje","Copy link":"Copiar enlace",
+"Download PDF result":"Descargar resultado en PDF",
+"Send your numbers to a partner, manager or yourself. Download PDF opens a clean one page result. Choose Save as PDF in the print window.":"Envíe sus números a un socio, gerente o a usted mismo. Descargar PDF abre un resultado limpio de una página. Elija Guardar como PDF en la ventana de impresión.",
+"Free 30 day pilot. $0 setup.":"Prueba gratuita de 30 días. $0 de instalación.",
+"Your assistant answers every call, texts customers back within a minute, asks happy customers for reviews, and follows up on quotes. After the pilot it is $495 a month. Judge it by booked jobs, not promises.":"Su asistente contesta cada llamada, responde a los clientes por mensaje en menos de un minuto, pide reseñas a clientes contentos y da seguimiento a cotizaciones. Después de la prueba cuesta $495 al mes. Júzguelo por trabajos reservados, no por promesas.",
+"These are estimates based on the numbers you enter, not a promise of results. Defaults are set low on purpose. A month counts as 52 weeks divided by 12. After hours and speed to lead start unticked so the total does not double count the same job twice. Prefer to talk first? Call us at":"Son estimados según los números que usted escriba, no una promesa de resultados. Los valores iniciales son bajos a propósito. Un mes cuenta como 52 semanas entre 12. Fuera de horario y respuesta rápida empiezan sin marcar para no contar el mismo trabajo dos veces. ¿Prefiere hablar primero? Llámenos al",
+"Your total leak":"Su pérdida total","Business name (for your PDF)":"Nombre de su negocio (para su PDF)",
+"a year your assistant could help win back, from the sections ticked on":"al año que su asistente podría ayudarle a recuperar, de las secciones marcadas",
+"Review automation":"Reseñas automáticas","After hours voice":"Voz fuera de horario",
+"Could win back":"Podría recuperar","Your assistant":"Su asistente","Free 30 day pilot, then $495 a month":"Prueba gratuita de 30 días, luego $495 al mes",
+"Net gain":"Ganancia neta","Won back minus $495":"Recuperado menos $495","Net gain, first year":"Ganancia neta, primer año","Pilot month is free":"El mes de prueba es gratis",
+"Book my free pilot call":"Reservar mi llamada gratuita de prueba","Back":"Atrás","Next":"Siguiente","See my result":"Ver mi resultado",
+"Home":"Inicio","off":"apagado","Copied":"Copiado","Link copied":"Enlace copiado",
+"Please add your name, business name and a valid email. Phone is optional.":"Agregue su nombre, nombre de su negocio y un correo válido. El teléfono es opcional.",
+"Sending your code...":"Enviando su código...","Checking your code...":"Revisando su código...",
+"Enter the 6 digit code from your email.":"Escriba el código de 6 dígitos de su correo.",
+"Could not send the code. Check the email and try again.":"No se pudo enviar el código. Revise el correo e inténtelo de nuevo.",
+"Could not reach the verification service. Try again in a minute.":"No se pudo contactar el servicio de verificación. Inténtelo en un minuto.",
+"That code did not match. Try again.":"Ese código no coincide. Inténtelo de nuevo.",
+"Demo mode. Breakdown unlocked.":"Modo de demostración. Detalle desbloqueado.",
+"Unlocked. Copy your summary below, or book your free pilot call.":"Desbloqueado. Copie su resumen abajo o reserve su llamada gratuita de prueba.",
+"Code verification is being set up. For now this opens your email app with your numbers filled in. Press send there and your breakdown unlocks. Nothing is captured until you send that email.":"La verificación por código se está configurando. Por ahora esto abre su correo con sus números ya escritos. Pulse enviar ahí y su detalle se desbloquea. Nada se guarda hasta que envíe ese correo.",
+/* PDF / summary */
+"Revenue leak estimate":"Estimado de ingresos perdidos","a year your assistant could help win back":"al año que su asistente podría ayudarle a recuperar",
+"After hours voice assistant":"Su asistente de voz fuera de horario","Speed to lead and website chat":"Respuesta rápida y chat del sitio web",
+"Your assistant (free 30 day pilot, then $495 a month)":"Su asistente (prueba gratuita de 30 días, luego $495 al mes)",
+"Net gain, first year (pilot month free)":"Ganancia neta, primer año (mes de prueba gratis)",
+"Estimates based on the numbers entered, not a promise of results.":"Estimados según los números escritos, no una promesa de resultados."
+};
+var PATTERNS=[
+[/^Step (\d+) of (\d+) - your result$/,"Paso $1 de $2 - su resultado"],
+[/^Step (\d+) of (\d+)$/,"Paso $1 de $2"],
+[/^Code sent to (.+)\. Enter it above\. It expires in 10 minutes\.$/,"Código enviado a $1. Escríbalo arriba. Vence en 10 minutos."],
+[/^Revenue leak estimate for (.+)$/,"Estimado de ingresos perdidos para $1"],
+[/^Revenue leak estimate, Lobsang Solutions for (.+)$/,"Estimado de ingresos perdidos, Lobsang Solutions para $1"],
+[/^Revenue leak estimate, Lobsang Solutions$/,"Estimado de ingresos perdidos, Lobsang Solutions"],
+[/^Could win back: (.+)$/,"Podría recuperar: $1"],
+[/^Net after \$495 a month: (.+)$/,"Neto después de $495 al mes: $1"],
+[/^Business type: (.+)$/,"Tipo de negocio: $1"],
+[/^Calculator answers: (.+)$/,"Respuestas de la calculadora: $1"],
+[/^Included (\w+): yes$/,"Incluido $1: sí"],[/^Included (\w+): no$/,"Incluido $1: no"],
+[/^Free 30 day pilot, then \$495 a month\. Book: (.+)$/,"Prueba gratuita de 30 días, luego $495 al mes. Reserve: $1"],
+[/^See the calculator: (.+)$/,"Vea la calculadora: $1"],
+[/^Book a free pilot call: (.+)$/,"Reserve una llamada gratuita de prueba: $1"],
+[/^Free 30 day pilot, then \$495 a month\.$/,"Prueba gratuita de 30 días, luego $495 al mes."],
+[/Roofing, HVAC and plumbing/g,"Techos, aire acondicionado y plomería"],
+[/Dental and clinics/g,"Dental y clínicas"],[/Salon and med spa/g,"Salón y med spa"],
+[/(\$[\d,]+) \/ mo\b/g,"$1 / mes"],[/([\d,.]+) \/ month/g,"$1 / mes"],[/([\d,.]+) \/ year/g,"$1 / año"],
+[/(\$[\d,]+) \/ month/g,"$1 / mes"],[/(\$[\d,]+) \/ year/g,"$1 / año"],
+[/\+ pts/g,'+ puntos'],[/^([\d,.]+) jobs$/,"$1 trabajos"],
+[/\bJanuary\b/g,"enero"],[/\bFebruary\b/g,"febrero"],[/\bMarch\b/g,"marzo"],[/\bApril\b/g,"abril"],[/\bMay\b/g,"mayo"],[/\bJune\b/g,"junio"],
+[/\bJuly\b/g,"julio"],[/\bAugust\b/g,"agosto"],[/\bSeptember\b/g,"septiembre"],[/\bOctober\b/g,"octubre"],[/\bNovember\b/g,"noviembre"],[/\bDecember\b/g,"diciembre"]
+];
+function tr(s){
+ if(lang!=='es'||!s)return s;
+ var t=s.trim();if(!t)return s;
+ var lead=s.slice(0,s.indexOf(t)),tail=s.slice(s.indexOf(t)+t.length);
+ if(D[t])return lead+D[t]+tail;
+ var out=t;
+ // line-by-line for summary textarea
+ if(t.indexOf('\n')>-1){return lead+t.split('\n').map(function(l){return tr(l)}).join('\n')+tail}
+ for(var i=0;i<PATTERNS.length;i++)out=out.replace(PATTERNS[i][0],PATTERNS[i][1]);
+ // section labels inside summary lines
+ var labels={"Missed calls:":"Llamadas perdidas:","Review automation:":"Reseñas automáticas:","After hours voice:":"Voz fuera de horario:","Quote follow up:":"Seguimiento de cotizaciones:","Speed to lead:":"Respuesta rápida:","Database Reactivation:":"Reactivación de su base de datos:"};
+ for(var k in labels)if(out.indexOf(k)===0)out=labels[k]+out.slice(k.length);
+ return lead+out+tail;
+}
+var applying=false;
+function apply(root){
+ if(lang!=='es'||applying)return;applying=true;
+ try{
+  var walker=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+   var p=n.parentNode;if(!p)return NodeFilter.FILTER_REJECT;
+   var tag=p.nodeName;if(tag==='SCRIPT'||tag==='STYLE'||tag==='TEXTAREA')return NodeFilter.FILTER_REJECT;
+   return NodeFilter.FILTER_ACCEPT;}});
+  var nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+  nodes.forEach(function(n){var v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v});
+  (root||document).querySelectorAll&& (root||document).querySelectorAll('[placeholder],[aria-label],[title],[alt]').forEach(function(el){
+   ['placeholder','aria-label','title','alt'].forEach(function(a){if(el.hasAttribute&&el.hasAttribute(a)){var v=tr(el.getAttribute(a));if(v!==el.getAttribute(a))el.setAttribute(a,v)}});
+  });
+  document.title=tr(document.title);
+  var ta=document.getElementById('summaryText');
+  if(ta&&ta.value){var v2=tr(ta.value);if(v2!==ta.value)ta.value=v2;}
+  document.querySelectorAll('a[href*="missed-call-calculator"]').forEach(function(a){
+   try{var u=new URL(a.href,location.href);if(!u.searchParams.get('lang')){u.searchParams.set('lang','es');a.href=u.toString()}}catch(e){}
+  });
+ }finally{applying=false}
+}
+function makeToggle(){
+ var host=document.querySelector('header .header-actions')||document.querySelector('header .wrap')||document.querySelector('header');
+ if(!host||document.querySelector('.lang-toggle'))return;
+ var d=document.createElement('div');d.className='lang-toggle';d.setAttribute('role','group');d.setAttribute('aria-label','Language / Idioma');
+ d.innerHTML='<button type="button" data-lang="en">EN</button><button type="button" data-lang="es">ES</button>';
+ d.querySelectorAll('button').forEach(function(b){
+  if(b.getAttribute('data-lang')===lang)b.className='on';
+  b.addEventListener('click',function(){
+   var next=b.getAttribute('data-lang');if(next===lang)return;
+   try{localStorage.setItem('lobsang-lang',next)}catch(e){}
+   var u=new URL(location.href);u.searchParams.set('lang',next);location.href=u.toString();
+  });
+ });
+ var menu=document.getElementById('menuBtn');
+ if(menu&&menu.parentNode===host)host.insertBefore(d,menu);else host.appendChild(d);
+}
+function enterpriseNote(){
+ if(lang!=='es')return;
+ var v=document.getElementById('view-enterprise');
+ if(v&&!v.querySelector('.lang-note')){
+  var n=document.createElement('p');n.className='lang-note';
+  n.textContent='Nota: esta sección de gobierno y empresas está en inglés. La página para negocios locales y la calculadora están en español.';
+  v.insertBefore(n,v.firstChild);
+ }
+}
+function shareTextEs(){
+ var ta=document.getElementById('summaryText');
+ if(ta&&ta.value)return tr(ta.value);
+ return '';
+}
+function patchShare(){
+ if(lang!=='es')return;
+ [['shareEmailBtn',function(){location.href='mailto:?subject='+encodeURIComponent('Estimado de ingresos perdidos de nuestro negocio')+'&body='+encodeURIComponent('Hola,\n\nEsto mostró la calculadora de ingresos perdidos:\n\n'+shareTextEs()+'\n')}],
+  ['shareTextBtn',function(){location.href='sms:?&body='+encodeURIComponent(shareTextEs())}],
+  ['shareBtn',function(){if(navigator.share)navigator.share({title:'Estimado de ingresos perdidos',text:shareTextEs()}).catch(function(){})}]]
+ .forEach(function(pair){
+  var b=document.getElementById(pair[0]);if(!b)return;
+  b.addEventListener('click',function(e){e.preventDefault();e.stopImmediatePropagation();apply(document.body);pair[1]()},true);
+ });
+ var copy=document.getElementById('copyBtn');
+ if(copy)copy.addEventListener('click',function(){apply(document.body)},true);
+}
+function init(){
+ makeToggle();enterpriseNote();apply(document.body);patchShare();
+ if(lang==='es'){
+  var mo=new MutationObserver(function(){apply(document.body)});
+  mo.observe(document.body,{childList:true,subtree:true,characterData:true});
+  window.addEventListener('beforeprint',function(){apply(document.body)});
+  setInterval(function(){var ta=document.getElementById('summaryText');if(ta&&ta.value){var v=tr(ta.value);if(v!==ta.value)ta.value=v}},700);
+ }
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
 </body>
 </html>
