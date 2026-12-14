@@ -617,6 +617,12 @@ html{min-height:100%}
 body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 body>main{flex:1 0 auto;width:100%}
 body>footer{margin-top:auto;flex-shrink:0}
+/* A11y P1: AA blue for text backgrounds, visible focus */
+.btn-blue,.chat-fab,.lang-toggle button.on{background:#0f6fd0}
+.btn-blue:hover{background:#0b5cab}
+:focus-visible{outline:3px solid #0f6fd0;outline-offset:2px}
+header :focus-visible,footer :focus-visible{outline-color:#7cc0ff}
+.lang-toggle button{min-width:44px}
 </style>
 </head>
 <body>
@@ -1243,6 +1249,14 @@ body>footer{margin-top:auto;flex-shrink:0}
         btn.setAttribute('aria-expanded', open ? 'true' : 'false');
         btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
       });
+      document.addEventListener('keydown', function(e){
+        if((e.key === 'Escape' || e.keyCode === 27) && nav.classList.contains('open')){
+          nav.classList.remove('open');
+          btn.setAttribute('aria-expanded','false');
+          btn.setAttribute('aria-label','Open menu');
+          btn.focus();
+        }
+      });
       nav.addEventListener('click', function(e){
         if(e.target.tagName === 'A'){
           nav.classList.remove('open');
@@ -1317,8 +1331,10 @@ body>footer{margin-top:auto;flex-shrink:0}
       for(var i = 0; i < links.length; i++){
         if(links[i].getAttribute('data-route') === activeName){
           links[i].classList.add('active');
+          links[i].setAttribute('aria-current','page');
         } else {
           links[i].classList.remove('active');
+          links[i].removeAttribute('aria-current');
         }
       }
     }
@@ -1495,12 +1511,17 @@ body>footer{margin-top:auto;flex-shrink:0}
       panel.hidden = !open;
       fab.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
-    if(closeBtn){
-      closeBtn.addEventListener('click', function(){
-        panel.hidden = true;
-        fab.setAttribute('aria-expanded','false');
-      });
+    function closePanel(restore){
+      panel.hidden = true;
+      fab.setAttribute('aria-expanded','false');
+      if(restore) fab.focus();
     }
+    if(closeBtn){
+      closeBtn.addEventListener('click', function(){ closePanel(true); });
+    }
+    document.addEventListener('keydown', function(e){
+      if((e.key === 'Escape' || e.keyCode === 27) && !panel.hidden) closePanel(true);
+    });
     panel.addEventListener('click', function(e){
       var node = e.target;
       while(node && node !== panel){
@@ -1543,13 +1564,27 @@ body>footer{margin-top:auto;flex-shrink:0}
     var timer = null;
     var handedOff = false;
 
+    var lastFocus = null;
     function openSheet(){
       if(copyMsg) copyMsg.hidden = true;
+      if(sheet.hidden) lastFocus = document.activeElement;
       sheet.hidden = false;
       var closeBtn = sheet.querySelector('.cs-close');
       if(closeBtn) closeBtn.focus();
     }
-    function closeSheet(){ sheet.hidden = true; }
+    function closeSheet(){
+      if(sheet.hidden) return;
+      sheet.hidden = true;
+      if(lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+    sheet.addEventListener('keydown', function(e){
+      if(e.key !== 'Tab' && e.keyCode !== 9) return;
+      var items = sheet.querySelectorAll('a[href],button:not([disabled])');
+      if(!items.length) return;
+      var first = items[0], last = items[items.length - 1];
+      if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+      else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+    });
     function cancelWatch(){
       handedOff = true;
       if(timer){ clearTimeout(timer); timer = null; }
@@ -1891,6 +1926,7 @@ function makeToggle(){
  d.innerHTML='<button type="button" data-lang="en">EN</button><button type="button" data-lang="es">ES</button>';
  d.querySelectorAll('button').forEach(function(b){
   if(b.getAttribute('data-lang')===lang)b.className='on';
+  b.setAttribute('aria-pressed',b.getAttribute('data-lang')===lang?'true':'false');
   b.addEventListener('click',function(){
    var next=b.getAttribute('data-lang');if(next===lang)return;
    try{localStorage.setItem('lobsang-lang',next)}catch(e){}
@@ -1907,6 +1943,7 @@ function enterpriseNote(){
  if(v&&!v.querySelector('.lang-note')){
   var n=document.createElement('p');n.className='lang-note';
   n.textContent='Nota: esta sección de gobierno y empresas está en inglés. La página para negocios locales y la calculadora están en español.';
+  v.setAttribute('lang','en');
   v.insertBefore(n,v.firstChild);
  }
 }

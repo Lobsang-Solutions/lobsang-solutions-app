@@ -190,6 +190,14 @@ body>footer{margin-top:auto;flex-shrink:0}
 .presets button{min-height:44px}
 footer .flinks a,footer .fmeta a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px}
 header .wrap>a{display:inline-flex;align-items:center;min-height:44px}
+/* A11y P1: AA blue for text backgrounds, visible focus, sr-only */
+.btn,.gate button,#pdfBtn,.stepnav button.next,.presets button.on,.lang-toggle button.on,.tabs a:hover{background:#0f6fd0}
+.btn:hover,.gate button:hover{background:#0b5cab}
+.inc,.num{color:#0f6fd0}
+:focus-visible{outline:3px solid #0f6fd0;outline-offset:2px}
+header :focus-visible,footer :focus-visible,.total :focus-visible{outline-color:#7cc0ff}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+[aria-invalid="true"]{border-color:#b3261e!important;outline:2px solid #b3261e}
 </style>
 </head>
 <body>
@@ -197,12 +205,12 @@ header .wrap>a{display:inline-flex;align-items:center;min-height:44px}
 <main>
 <h1>Where is your shop leaking revenue?</h1>
 <p class="lede">Six places good shops lose jobs without noticing. Move the sliders to match your shop, tick the ones that fit, and see the total. Your assistant plugs the leaks for you, starting with a free 30 day pilot.</p>
-<div class="progressWrap" id="progressWrap"><p class="progressText" id="progressText">Step 1 of 9</p><div class="progressBar"><div class="progressFill" id="progressFill"></div></div></div>
+<div class="progressWrap" id="progressWrap"><p class="progressText" id="progressText" aria-live="polite">Step 1 of 9</p><div class="progressBar" id="progressBar" role="progressbar" aria-label="Calculator progress" aria-valuemin="1" aria-valuemax="9" aria-valuenow="1" aria-valuetext="Step 1 of 9"><div class="progressFill" id="progressFill"></div></div></div>
 <div id="stepStart"><p class="progressText">Pick your type of business</p><div class="presets" role="group" aria-label="Pick your type of business">
-<button type="button" data-preset="home" class="on">Roofing / HVAC / Plumbing</button>
-<button type="button" data-preset="dental">Dental / Clinics</button>
-<button type="button" data-preset="salon">Salon / Med Spa</button>
-<button type="button" data-preset="restaurant">Restaurant</button>
+<button type="button" data-preset="home" class="on" aria-pressed="true">Roofing / HVAC / Plumbing</button>
+<button type="button" data-preset="dental" aria-pressed="false">Dental / Clinics</button>
+<button type="button" data-preset="salon" aria-pressed="false">Salon / Med Spa</button>
+<button type="button" data-preset="restaurant" aria-pressed="false">Restaurant</button>
 </div>
 </div><section class="card quiz" id="quizStep"><h2>Quick check: where is your biggest leak?</h2>
 <p class="small">Answer fast. If you already have a system and it works well, we mark it covered and push it down the list. The result ranks every leak by size, so you start with the low-hanging fruit.</p>
@@ -266,16 +274,16 @@ header .wrap>a{display:inline-flex;align-items:center;min-height:44px}
 <h2>See your full breakdown</h2>
 <p id="gateIntro">Your result is ready. Enter your name, business name and email. This opens your email app with your numbers filled in. Press send there and your full breakdown unlocks here. Phone is optional.</p>
 <div class="grow">
-<input id="gateName" type="text" placeholder="Your name" autocomplete="name">
-<input id="gateBusiness" type="text" placeholder="Business name" autocomplete="organization">
-<input id="gateEmail" type="email" placeholder="Your email" autocomplete="email">
-<input id="gatePhone" type="tel" placeholder="Phone (optional)" autocomplete="tel">
+<input id="gateName" type="text" aria-label="Your name" placeholder="Your name" autocomplete="name">
+<input id="gateBusiness" type="text" aria-label="Business name" placeholder="Business name" autocomplete="organization">
+<input id="gateEmail" type="email" aria-label="Your email" placeholder="Your email" autocomplete="email">
+<input id="gatePhone" type="tel" aria-label="Phone (optional)" placeholder="Phone (optional)" autocomplete="tel">
 </div>
 <button type="button" id="gateBtn">Open my email app and unlock</button>
-<div id="codeRow" style="display:none;margin-top:12px"><input id="gateCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 digit code from your email" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;font-size:18px;letter-spacing:4px;text-align:center">
+<div id="codeRow" style="display:none;margin-top:12px"><input id="gateCode" type="text" aria-label="6 digit code from your email" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 digit code from your email" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;font-size:18px;letter-spacing:4px;text-align:center">
 <button type="button" id="verifyBtn">Verify and unlock my breakdown</button></div>
-<p class="small" id="gateNote">We use your email only to send the code and follow up on your numbers. No spam.</p>
-<div id="copyBox"><textarea id="summaryText" readonly></textarea><button type="button" id="copyBtn">Copy summary</button>
+<p class="small" id="gateNote" role="alert">We use your email only to send the code and follow up on your numbers. No spam.</p>
+<div id="copyBox"><textarea id="summaryText" aria-label="Your results summary" readonly></textarea><button type="button" id="copyBtn">Copy summary</button>
 <div class="shareRow" aria-label="Share your results">
 <button type="button" id="shareBtn" style="display:none">Share</button>
 <button type="button" id="shareEmailBtn">Share by email</button>
@@ -287,9 +295,9 @@ header .wrap>a{display:inline-flex;align-items:center;min-height:44px}
 </div>
 <div class="pilot" id="pilotBox"><b>Free 30 day pilot. $0 setup.</b> Your assistant answers every call, texts customers back within a minute, asks happy customers for reviews, and follows up on quotes. After the pilot it is $495 a month. Judge it by booked jobs, not promises.</div>
 <p class="note">These are estimates based on the numbers you enter, not a promise of results. Defaults are set low on purpose. A month counts as 52 weeks divided by 12. After hours and speed to lead start unticked so the total does not double count the same job twice. Prefer to talk first? Call us at <a href="tel:+17372710776">+1 (737) 271-0776</a>.</p>
-</div><aside class="card total" aria-label="Total" aria-live="polite">
+</div><aside class="card total" aria-label="Total"><span class="sr-only" id="totLive" aria-live="polite"></span>
 <h2>Your total leak</h2>
-<input class="bizName" id="printBusiness" type="text" placeholder="Business name (for your PDF)" autocomplete="organization">
+<input class="bizName" id="printBusiness" type="text" aria-label="Business name (for your PDF)" placeholder="Business name (for your PDF)" autocomplete="organization">
 <div class="big" id="totYear">$0</div><p class="biglabel">a year your assistant could help win back, from the sections ticked on</p>
 <div class="breakdown"><div class="row"><span>Missed calls</span><b id="t-missed">$0 / mo</b></div>
 <div class="row"><span>Review automation</span><b id="t-reviews">$0 / mo</b></div>
@@ -356,9 +364,16 @@ function calc(){
  el('totYear').textContent=money(tot*12);
  el('netMonth').textContent=money(tot-PRICE)+' / mo';
  el('netYear').textContent=money(tot*12-PRICE*11);
+ ids.forEach(function(id){var unit=/^(close|recover|revNow|revTarget|revClose|ahClose|ahRecover|qClose|webClose|crmReach|crmReply|crmBook|crmRepeat)$/.test(id)?' percent'
+   :/^(qLift|webLift)$/.test(id)?' points':/Value$|^value$/.test(id)?' dollars':'';
+  el(id+'Range').setAttribute('aria-valuetext',el(id+'Num').value+unit);});
  window.__calcParts=parts;window.__calcTot=tot;if(window.__renderPareto)window.__renderPareto();
 }
 ids.forEach(function(id){
+ var lab=el(id+'Range').closest?el(id+'Range').closest('.field'):null;
+ var name=lab?lab.querySelector('label').childNodes[0].textContent.trim():id;
+ el(id+'Range').setAttribute('aria-label',name);
+ el(id+'Num').setAttribute('aria-label',name+' (number)');
  el(id+'Range').addEventListener('input',function(){el(id+'Num').value=el(id+'Range').value;calc()});
  el(id+'Num').addEventListener('input',function(){var n=parseFloat(el(id+'Num').value);if(isFinite(n)){var r=el(id+'Range');r.value=Math.max(parseFloat(r.min),Math.min(parseFloat(r.max),n))}calc()});
 });
@@ -379,7 +394,7 @@ function applyPreset(key){
  for(var id in pr.vals){el(id+'Num').value=pr.vals[id];var r=el(id+'Range');r.value=Math.max(parseFloat(r.min),Math.min(parseFloat(r.max),pr.vals[id]));}
  for(var k in pr.inc)el('inc-'+k).checked=!!pr.inc[k];
  var btns=document.querySelectorAll('.presets button');
- btns.forEach(function(b){b.classList.toggle('on',b.getAttribute('data-preset')===key)});
+ btns.forEach(function(b){var on=b.getAttribute('data-preset')===key;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')});
  calc();
 }
 document.querySelectorAll('.presets button').forEach(function(b){b.addEventListener('click',function(){applyPreset(b.getAttribute('data-preset'))})});
@@ -410,7 +425,12 @@ function gateVals(){return{name:el('gateName').value.trim(),business:el('gateBus
 function monthlyLeak(){var n=parseFloat(el('totMonth').textContent.replace(/[^0-9.]/g,''));return isFinite(n)?n:0;}
 el('gateBtn').addEventListener('click',function(){
  var g=gateVals();
- if(!g.name||!g.business||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(g.email)){el('gateNote').textContent='Please add your name, business name and a valid email. Phone is optional.';return;}
+ if(!g.name||!g.business||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(g.email)){
+  el('gateNote').textContent='Please add your name, business name and a valid email. Phone is optional.';
+  [['gateName',g.name],['gateBusiness',g.business],['gateEmail',/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(g.email)?g.email:'']].forEach(function(p){
+   if(p[1])el(p[0]).removeAttribute('aria-invalid');else el(p[0]).setAttribute('aria-invalid','true');});
+  var bad=document.querySelector('#gate [aria-invalid="true"]');if(bad)bad.focus();return;}
+ ['gateName','gateBusiness','gateEmail'].forEach(function(id){el(id).removeAttribute('aria-invalid')});
  calc();
  if(!VERIFY_API){
   var body='Hi Tenzin,\n\nI used the revenue leak calculator.\n\nName: '+g.name+'\nBusiness: '+g.business+'\nEmail: '+g.email+(g.phone?'\nPhone: '+g.phone:'')+'\n\n'+summary()+'\n';
@@ -429,7 +449,7 @@ el('gateBtn').addEventListener('click',function(){
 });
 el('verifyBtn').addEventListener('click',function(){
  var g=gateVals(),code=el('gateCode').value.trim();
- if(!/^\d{6}$/.test(code)){el('gateNote').textContent='Enter the 6 digit code from your email.';return;}
+ if(!/^\d{6}$/.test(code)){el('gateNote').textContent='Enter the 6 digit code from your email.';el('gateCode').setAttribute('aria-invalid','true');el('gateCode').focus();return;}el('gateCode').removeAttribute('aria-invalid');
  el('verifyBtn').disabled=true;el('gateNote').textContent='Checking your code...';
  fetch(VERIFY_API+'/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:g.email,code:code})})
  .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d}})})
@@ -529,10 +549,13 @@ function showStep(n,fromHistory){
  el('pilotBox')&&el('pilotBox').classList.toggle('step-hidden',curStep!==stepEls.length-1);
  el('progressText').textContent='Step '+(curStep+1)+' of '+stepEls.length+(curStep===stepEls.length-1?' - your result':'');
  el('progressFill').style.width=((curStep+1)/stepEls.length*100)+'%';
+ var pb=el('progressBar');if(pb){pb.setAttribute('aria-valuenow',curStep+1);pb.setAttribute('aria-valuetext','Step '+(curStep+1)+' of '+stepEls.length);}
  el('stepBack').disabled=curStep===0;el('stepBack').setAttribute('aria-disabled',curStep===0?'true':'false');document.body.setAttribute('data-calc-step',curStep+1);
  el('stepNext').style.display=curStep===stepEls.length-1?'none':'';
  el('stepNext').textContent=curStep===stepEls.length-2?'See my result':'Next';
  window.scrollTo({top:0,behavior:'smooth'});
+ if(prev!==curStep||fromHistory){var h=stepEls[curStep].querySelector?stepEls[curStep].querySelector('h2,.progressText'):null;
+  if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true});}}
 }
 el('stepBack').addEventListener('click',function(e){e.preventDefault();if(curStep<=0)return;
  if(stepPos>0)history.back();else showStep(curStep-1);});
@@ -645,6 +668,7 @@ function saveState(){
 }
 window.__saveCalcState=saveState;
 document.addEventListener('input',saveState);
+document.addEventListener('change',function(){var t=el('totLive');if(t)t.textContent='Could win back '+el('totMonth').textContent;});
 document.addEventListener('change',saveState);
 function restoreState(){
  var st=null;try{st=JSON.parse(sessionStorage.getItem('calcState')||'null')}catch(e){}
@@ -816,7 +840,7 @@ var D={
 "See your full breakdown":"Vea su detalle completo",
 "Your result is ready. Enter your name, business name and email, and we email you a 6 digit code. Enter the code to unlock the full breakdown by section. Phone is optional.":"Su resultado está listo. Escriba su nombre, nombre de su negocio y correo, y le enviaremos un código de 6 dígitos. Escriba el código para desbloquear el detalle completo por sección. El teléfono es opcional.",
 "Your name":"Su nombre","Business name":"Nombre de su negocio","Your email":"Su correo","Phone (optional)":"Teléfono (opcional)",
-"Email me a code to unlock":"Enviarme un código para desbloquear","Open my email app and unlock":"Abrir mi correo y desbloquear","Your result is ready. Enter your name, business name and email. This opens your email app with your numbers filled in. Press send there and your full breakdown unlocks here. Phone is optional.":"Su resultado está listo. Escriba su nombre, el nombre de su negocio y su correo. Esto abre su aplicación de correo con sus números ya escritos. Presione enviar allí y su detalle completo se desbloquea aquí. El teléfono es opcional.","6 digit code from your email":"Código de 6 dígitos de su correo",
+"Email me a code to unlock":"Enviarme un código para desbloquear","Open my email app and unlock":"Abrir mi correo y desbloquear","Calculator progress":"Progreso de la calculadora","Your results summary":"Resumen de sus resultados","Business name (for your PDF)":"Nombre del negocio (para su PDF)","Your result is ready. Enter your name, business name and email. This opens your email app with your numbers filled in. Press send there and your full breakdown unlocks here. Phone is optional.":"Su resultado está listo. Escriba su nombre, el nombre de su negocio y su correo. Esto abre su aplicación de correo con sus números ya escritos. Presione enviar allí y su detalle completo se desbloquea aquí. El teléfono es opcional.","6 digit code from your email":"Código de 6 dígitos de su correo",
 "Verify and unlock my breakdown":"Verificar y desbloquear mi detalle",
 "We use your email only to send the code and follow up on your numbers. No spam.":"Usamos su correo solo para enviar el código y dar seguimiento a sus números. Sin spam.",
 "Copy summary":"Copiar resumen","Share":"Compartir","Share by email":"Compartir por correo","Share by text":"Compartir por mensaje","Copy link":"Copiar enlace",
@@ -957,6 +981,7 @@ function makeToggle(){
  d.innerHTML='<button type="button" data-lang="en">EN</button><button type="button" data-lang="es">ES</button>';
  d.querySelectorAll('button').forEach(function(b){
   if(b.getAttribute('data-lang')===lang)b.className='on';
+  b.setAttribute('aria-pressed',b.getAttribute('data-lang')===lang?'true':'false');
   b.addEventListener('click',function(){
    var next=b.getAttribute('data-lang');if(next===lang)return;
    try{localStorage.setItem('lobsang-lang',next)}catch(e){}
@@ -973,6 +998,7 @@ function enterpriseNote(){
  if(v&&!v.querySelector('.lang-note')){
   var n=document.createElement('p');n.className='lang-note';
   n.textContent='Nota: esta sección de gobierno y empresas está en inglés. La página para negocios locales y la calculadora están en español.';
+  v.setAttribute('lang','en');
   v.insertBefore(n,v.firstChild);
  }
 }
