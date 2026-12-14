@@ -529,6 +529,95 @@ fbq('track', 'PageView');
 src="https://www.facebook.com/tr?id=2970169813349265&ev=PageView&noscript=1"
 /></noscript>
 <!-- End Meta Pixel Code -->
+<style>
+.lang-toggle{display:inline-flex;align-items:center;gap:2px;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:3px;margin-left:10px;vertical-align:middle;background:rgba(255,255,255,.06)}
+.lang-toggle button{border:0;background:transparent;color:#fff;font-weight:800;font-size:13px;padding:6px 10px;border-radius:999px;cursor:pointer;line-height:1}
+.lang-toggle button.on{background:#188bf6;color:#fff}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}
+/* Header alignment + no sideways scroll.
+   Root cause of the broken mobile menu: the header .wrap flex rule above
+   also hit the mobile-nav wrap, laying its links out in a horizontal row
+   wider than the phone. The dropdown is a vertical stack again. */
+html,body{overflow-x:clip;max-width:100%}
+header .mobile-nav .wrap{display:block !important}
+.mobile-nav.open{display:block}
+.mobile-nav a{display:flex !important;width:100%;box-sizing:border-box}
+.cta-card{gap:14px}
+.cta-card p{margin-bottom:10px}
+.cta-card .btn{margin-top:0;width:100%}
+.cta-card .or{margin-top:2px}
+main,section,footer,header{max-width:100%}
+img,video,iframe{max-width:100%}
+.header-inner{min-width:0}
+.brand{min-width:0}
+@media (min-width:521px){
+  .header-actions{gap:12px}
+  .header-actions .btn{height:44px;white-space:nowrap}
+  .lang-toggle{height:44px;box-sizing:border-box;margin-left:0;flex:0 0 auto}
+  .lang-toggle button{display:inline-flex;align-items:center;justify-content:center;height:100%;min-width:40px;padding:0 10px;font-family:inherit}
+}
+@media (min-width:521px) and (max-width:760px){
+  .brand img{height:42px}
+  .header-actions{gap:10px}
+  .header-actions .btn-small{padding:10px 14px;font-size:14px}
+  .lang-toggle button{min-width:36px;padding:0 8px}
+}
+.door .btn-outline{color:var(--navy);border-color:#c9d6e6;background:#f2f7fc}
+.door .btn-outline:hover{border-color:var(--blue);background:#e8f2fc}
+@media (max-width:760px){
+  .doors{gap:22px}
+  .door-actions{gap:14px;width:100%}
+}
+@media (max-width:520px){
+  .door-actions .btn{width:100%}
+  .header-inner{gap:12px}
+  .header-actions{gap:10px;flex:0 0 auto}
+  .brand img{max-width:38vw;height:auto;max-height:44px}
+  .lang-toggle{height:44px;box-sizing:border-box;margin-left:0;flex:0 0 auto}
+  .lang-toggle button{display:inline-flex;align-items:center;justify-content:center;height:100%;min-width:36px;padding:0 8px;font-family:inherit}
+  .door,.hero-card,.cta-band,.contact-card,.cta-card{max-width:100%}
+}
+/* Desktop menu stays one horizontal row; vertical stack is only the
+   hamburger dropdown at/below 1120px. Nav text never wraps/stacks. */
+nav.main{flex-wrap:nowrap}
+nav.main a{white-space:nowrap}
+@media (min-width:1121px){
+  nav.main{display:flex !important;flex-direction:row;align-items:center}
+  .menu-btn{display:none !important}
+  .mobile-nav{display:none !important}
+}
+@media (max-width:1400px){
+  .header-phone{display:none}
+  nav.main a{padding:10px 8px;font-size:14px}
+  .brand img{height:46px}
+}
+@media (max-width:1120px){
+  nav.main{display:none !important}
+  .menu-btn{display:inline-flex}
+  .mobile-nav.open{display:block}
+  header .mobile-nav .wrap{display:block !important}
+  .mobile-nav a{display:flex !important;width:100%}
+}
+.lang-note{background:#f2f7fc;border:1px solid #e3eaf2;border-radius:10px;padding:12px 16px;margin:18px auto;max-width:1080px;color:#0A2540;font-size:15px}
+</style>
+<style>
+/* Mobile main CTAs: full container width, stacked vertically with gap.
+   Desktop unchanged; header/language toggle untouched (main scope only). */
+@media (max-width:760px){
+  main .btn{width:100%;max-width:100%}
+  .hero-ctas{flex-direction:column;align-items:stretch;gap:14px}
+  .door-actions{align-items:stretch;gap:14px;width:100%}
+  .cta-band .cta-side{width:100%;align-items:stretch;gap:14px}
+  .cta-card{gap:14px}
+}
+</style>
+<style>
+/* Sticky footer: no white space under footer on short desktop pages. */
+html{min-height:100%}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+body>main{flex:1 0 auto;width:100%}
+body>footer{margin-top:auto;flex-shrink:0}
+</style>
 </head>
 <body>
 
@@ -1561,77 +1650,6 @@ src="https://www.facebook.com/tr?id=2970169813349265&ev=PageView&noscript=1"
      switch in-page, so the widget persists across navigation. -->
 <script src="https://widgets.leadconnectorhq.com/loader.js" data-resources-url="https://widgets.leadconnectorhq.com/chat-widget/loader.js" data-widget-id="69268aae36936d7b94b620aa"></script>
 <!-- Lobsang EN/ES language toggle: auto-detect, ?lang=es/en, remembered choice -->
-<style>
-.lang-toggle{display:inline-flex;align-items:center;gap:2px;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:3px;margin-left:10px;vertical-align:middle;background:rgba(255,255,255,.06)}
-.lang-toggle button{border:0;background:transparent;color:#fff;font-weight:800;font-size:13px;padding:6px 10px;border-radius:999px;cursor:pointer;line-height:1}
-.lang-toggle button.on{background:#188bf6;color:#fff}
-header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}
-/* Header alignment + no sideways scroll.
-   Root cause of the broken mobile menu: the header .wrap flex rule above
-   also hit the mobile-nav wrap, laying its links out in a horizontal row
-   wider than the phone. The dropdown is a vertical stack again. */
-html,body{overflow-x:clip;max-width:100%}
-header .mobile-nav .wrap{display:block !important}
-.mobile-nav.open{display:block}
-.mobile-nav a{display:flex !important;width:100%;box-sizing:border-box}
-.cta-card{gap:14px}
-.cta-card p{margin-bottom:10px}
-.cta-card .btn{margin-top:0;width:100%}
-.cta-card .or{margin-top:2px}
-main,section,footer,header{max-width:100%}
-img,video,iframe{max-width:100%}
-.header-inner{min-width:0}
-.brand{min-width:0}
-@media (min-width:521px){
-  .header-actions{gap:12px}
-  .header-actions .btn{height:44px;white-space:nowrap}
-  .lang-toggle{height:44px;box-sizing:border-box;margin-left:0;flex:0 0 auto}
-  .lang-toggle button{display:inline-flex;align-items:center;justify-content:center;height:100%;min-width:40px;padding:0 10px;font-family:inherit}
-}
-@media (min-width:521px) and (max-width:760px){
-  .brand img{height:42px}
-  .header-actions{gap:10px}
-  .header-actions .btn-small{padding:10px 14px;font-size:14px}
-  .lang-toggle button{min-width:36px;padding:0 8px}
-}
-.door .btn-outline{color:var(--navy);border-color:#c9d6e6;background:#f2f7fc}
-.door .btn-outline:hover{border-color:var(--blue);background:#e8f2fc}
-@media (max-width:760px){
-  .doors{gap:22px}
-  .door-actions{gap:14px;width:100%}
-}
-@media (max-width:520px){
-  .door-actions .btn{width:100%}
-  .header-inner{gap:12px}
-  .header-actions{gap:10px;flex:0 0 auto}
-  .brand img{max-width:38vw;height:auto;max-height:44px}
-  .lang-toggle{height:44px;box-sizing:border-box;margin-left:0;flex:0 0 auto}
-  .lang-toggle button{display:inline-flex;align-items:center;justify-content:center;height:100%;min-width:36px;padding:0 8px;font-family:inherit}
-  .door,.hero-card,.cta-band,.contact-card,.cta-card{max-width:100%}
-}
-/* Desktop menu stays one horizontal row; vertical stack is only the
-   hamburger dropdown at/below 1120px. Nav text never wraps/stacks. */
-nav.main{flex-wrap:nowrap}
-nav.main a{white-space:nowrap}
-@media (min-width:1121px){
-  nav.main{display:flex !important;flex-direction:row;align-items:center}
-  .menu-btn{display:none !important}
-  .mobile-nav{display:none !important}
-}
-@media (max-width:1400px){
-  .header-phone{display:none}
-  nav.main a{padding:10px 8px;font-size:14px}
-  .brand img{height:46px}
-}
-@media (max-width:1120px){
-  nav.main{display:none !important}
-  .menu-btn{display:inline-flex}
-  .mobile-nav.open{display:block}
-  header .mobile-nav .wrap{display:block !important}
-  .mobile-nav a{display:flex !important;width:100%}
-}
-.lang-note{background:#f2f7fc;border:1px solid #e3eaf2;border-radius:10px;padding:12px 16px;margin:18px auto;max-width:1080px;color:#0A2540;font-size:15px}
-</style>
 <script>
 (function(){
 "use strict";
@@ -1919,23 +1937,5 @@ function init(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
-<style>
-/* Mobile main CTAs: full container width, stacked vertically with gap.
-   Desktop unchanged; header/language toggle untouched (main scope only). */
-@media (max-width:760px){
-  main .btn{width:100%;max-width:100%}
-  .hero-ctas{flex-direction:column;align-items:stretch;gap:14px}
-  .door-actions{align-items:stretch;gap:14px;width:100%}
-  .cta-band .cta-side{width:100%;align-items:stretch;gap:14px}
-  .cta-card{gap:14px}
-}
-</style>
-<style>
-/* Sticky footer: no white space under footer on short desktop pages. */
-html{min-height:100%}
-body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
-body>main{flex:1 0 auto;width:100%}
-body>footer{margin-top:auto;flex-shrink:0}
-</style>
 </body>
 </html>
