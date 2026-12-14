@@ -65,6 +65,15 @@ footer .flinks{font-size:14px;margin-top:10px}footer .flinks a{margin:0 8px}
 .quiz{background:var(--navy);color:#fff;border-radius:12px;padding:20px 24px;margin-bottom:24px}
 .quiz h2{color:#fff;font-size:20px;margin-bottom:8px}.quiz p{color:#bcd7f2;margin-bottom:10px}
 .quiz ol{margin-left:22px}.quiz li{margin-bottom:6px;font-size:17px}
+.locked .sresult,.locked .breakdown{filter:blur(6px);pointer-events:none;user-select:none}
+.gate{background:#fff;border:2px solid var(--blue);border-radius:12px;padding:22px 24px;margin-bottom:24px}
+.gate h2{color:var(--navy);font-size:21px;margin-bottom:8px}.gate p{color:var(--muted);margin-bottom:14px}
+.gate .grow{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:760px){.gate .grow{grid-template-columns:1fr}}
+.gate input{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;font-size:16px}
+.gate button{margin-top:14px;padding:14px 22px;background:var(--blue);color:#fff;border:none;border-radius:8px;font-weight:800;font-size:17px;cursor:pointer;width:100%}
+.gate button:hover{background:#0f74d6}.gate .small{margin-top:10px}
+#copyBox{display:none;margin-top:14px}#copyBox textarea{width:100%;height:150px;padding:12px;border:1px solid var(--line);border-radius:8px;font-size:15px}
+#copyBtn{background:var(--navy)}
 </style>
 </head>
 <body>
@@ -79,7 +88,7 @@ footer .flinks{font-size:14px;margin-top:10px}footer .flinks a{margin:0 8px}
 <button type="button" data-preset="restaurant">Restaurant</button>
 </div>
 <div class="quiz"><h2 id="quizTitle">Quiz</h2><p id="quizMap"></p><p>Ask these out loud, then plug the answers into the sliders below:</p><ol id="quizList"></ol></div>
-<nav class="tabs"><a href="#missed">Missed calls</a><a href="#reviews">Reviews</a><a href="#voice">After hours</a><a href="#quotes">Quote follow up</a><a href="#speed">Speed to lead</a><a href="#crm">CRM</a></nav>
+<nav class="tabs"><a href="#missed">Missed calls</a><a href="#reviews">Reviews</a><a href="#voice">After hours</a><a href="#quotes">Quote follow up</a><a href="#speed">Speed to lead</a><a href="#crm">Database Reactivation</a></nav>
 <div class="layout"><div>
 <section class="card sec" id="missed">
 <div class="sechead"><h2>1. Missed calls</h2><label class="inc"><input type="checkbox" id="inc-missed" checked> Include in total</label></div>
@@ -125,33 +134,45 @@ footer .flinks{font-size:14px;margin-top:10px}footer .flinks a{margin:0 8px}
 <input id="webCloseRange" type="range" min="0" max="100" step="1" value="20"><div class="scale"><span>0%</span><span>100%</span></div></div><div class="field"><label for="webLiftRange">Extra wins by replying in under a minute (points)<span class="num"><input id="webLiftNum" type="number" min="0" step="1" value="5" inputmode="numeric">+ pts</span></label>
 <input id="webLiftRange" type="range" min="0" max="30" step="1" value="5"><div class="scale"><span>0+ pts</span><span>30+ pts</span></div></div>
 <div class="sresult"><div class="srow"><span>Jobs won now</span><b id="webWonNow">-</b></div><div class="srow"><span>Extra jobs won (estimate)</span><b id="webExtraJobs">-</b></div><div class="srow"><span>Extra revenue (estimate)</span><b id="webGain">-</b></div></div><p class="small">Estimate only. The first shop to reply usually gets the job. Your assistant replies right away, day or night, and books the call.</p></section><section class="card sec" id="crm">
-<div class="sechead"><h2>6. CRM: leads slipping and old customers</h2><label class="inc"><input type="checkbox" id="inc-crm"> Include in total</label></div>
-<p class="ask">Ask: &#8220;How many new leads come in a month, and how many slip through because nobody followed up? How many past customers are sitting in your list that you never message?&#8221;</p>
-<div class="field"><label for="crmLeadsRange">New leads per month<span class="num"><input id="crmLeadsNum" type="number" min="0" step="1" value="40" inputmode="numeric"></span></label>
-<input id="crmLeadsRange" type="range" min="0" max="300" step="1" value="40"><div class="scale"><span>0</span><span>300</span></div></div><div class="field"><label for="crmSlipRange">Leads that slip through with no follow up<span class="num"><input id="crmSlipNum" type="number" min="0" step="1" value="20" inputmode="numeric">%</span></label>
-<input id="crmSlipRange" type="range" min="0" max="100" step="1" value="20"><div class="scale"><span>0%</span><span>100%</span></div></div><div class="field"><label for="crmRecoverRange">Slipped leads your assistant saves<span class="num"><input id="crmRecoverNum" type="number" min="0" step="1" value="50" inputmode="numeric">%</span></label>
-<input id="crmRecoverRange" type="range" min="0" max="100" step="1" value="50"><div class="scale"><span>0%</span><span>100%</span></div></div><div class="field"><label for="crmCloseRange">Saved leads you book<span class="num"><input id="crmCloseNum" type="number" min="0" step="1" value="30" inputmode="numeric">%</span></label>
-<input id="crmCloseRange" type="range" min="0" max="100" step="1" value="30"><div class="scale"><span>0%</span><span>100%</span></div></div><div class="field"><label for="crmOldRange">Past customers in your list<span class="num"><input id="crmOldNum" type="number" min="0" step="50" value="500" inputmode="numeric"></span></label>
-<input id="crmOldRange" type="range" min="0" max="5000" step="50" value="500"><div class="scale"><span>0</span><span>5,000</span></div></div><div class="field"><label for="crmReactRange">Past customers brought back per month<span class="num"><input id="crmReactNum" type="number" min="0" step="0.1" value="0.2" inputmode="numeric">%</span></label>
-<input id="crmReactRange" type="range" min="0" max="10" step="0.1" value="0.2"><div class="scale"><span>0%</span><span>10%</span></div></div><div class="field"><label for="crmValueRange">Average job or visit value<span class="num">$<input id="crmValueNum" type="number" min="0" step="50" value="1500" inputmode="numeric"></span></label>
-<input id="crmValueRange" type="range" min="50" max="10000" step="50" value="1500"><div class="scale"><span>$50</span><span>$10,000</span></div></div>
-<div class="sresult"><div class="srow"><span>Extra jobs from saved leads (estimate)</span><b id="crmLeadJobs">-</b></div><div class="srow"><span>Customers brought back (estimate)</span><b id="crmBack">-</b></div><div class="srow"><span>Extra revenue (estimate)</span><b id="crmGain">-</b></div></div><p class="small">Estimate only. Every lead and customer in one place, followed up until they book or say no. Old customers get a friendly offer text instead of sitting in a spreadsheet.</p></section>
+<div class="sechead"><h2>6. Database Reactivation</h2><label class="inc"><input type="checkbox" id="inc-crm"> Include in total</label></div>
+<p class="ask">Ask: &#8220;How many old customers and leads are sitting in your phone, spreadsheet or CRM? When did you last contact them? What is one job worth?&#8221;</p>
+<div class="field"><label for="crmOldRange">Old customers and leads in your database<span class="num"><input id="crmOldNum" type="number" min="0" step="50" value="500" inputmode="numeric"></span></label>
+<input id="crmOldRange" type="range" min="0" max="5000" step="50" value="500"><div class="scale"><span>0</span><span>5,000</span></div></div><div class="field"><label for="crmReachRange">Still reachable by text or email<span class="num"><input id="crmReachNum" type="number" min="0" step="1" value="60" inputmode="numeric">%</span></label>
+<input id="crmReachRange" type="range" min="0" max="100" step="1" value="60"><div class="scale"><span>0%</span><span>100%</span></div></div><div class="field"><label for="crmReplyRange">Who reply to a friendly offer<span class="num"><input id="crmReplyNum" type="number" min="0" step="1" value="10" inputmode="numeric">%</span></label>
+<input id="crmReplyRange" type="range" min="0" max="100" step="1" value="10"><div class="scale"><span>0%</span><span>100%</span></div></div><div class="field"><label for="crmBookRange">Replies that book a job<span class="num"><input id="crmBookNum" type="number" min="0" step="1" value="20" inputmode="numeric">%</span></label>
+<input id="crmBookRange" type="range" min="0" max="100" step="1" value="20"><div class="scale"><span>0%</span><span>100%</span></div></div><div class="field"><label for="crmValueRange">Average job value<span class="num">$<input id="crmValueNum" type="number" min="0" step="50" value="1500" inputmode="numeric"></span></label>
+<input id="crmValueRange" type="range" min="50" max="10000" step="50" value="1500"><div class="scale"><span>$50</span><span>$10,000</span></div></div><div class="field"><label for="crmRepeatRange">Booked customers who repeat monthly<span class="num"><input id="crmRepeatNum" type="number" min="0" step="1" value="10" inputmode="numeric">%</span></label>
+<input id="crmRepeatRange" type="range" min="0" max="100" step="1" value="10"><div class="scale"><span>0%</span><span>100%</span></div></div>
+<div class="sresult"><div class="srow"><span>Jobs booked from your database (estimate)</span><b id="crmBookings">-</b></div><div class="srow"><span>One time revenue (estimate)</span><b id="crmOneTime">-</b></div><div class="srow"><span>Monthly revenue if they repeat (estimate)</span><b id="crmMonthly">-</b></div><div class="srow"><span>Counted in total, per month</span><b id="crmGain">-</b></div></div><p class="small">Estimate only. One friendly text or email offer to people who already know you. No ad spend. In the total, the one time revenue is spread over 12 months and repeat revenue is added monthly, so nothing is counted twice.</p></section>
+<div class="gate" id="gate">
+<h2>See your full breakdown</h2>
+<p>Your total above is free. Enter your name, business name and email to unlock the full breakdown by section and a summary you can copy or send. Phone is optional.</p>
+<div class="grow">
+<input id="gateName" type="text" placeholder="Your name" autocomplete="name">
+<input id="gateBusiness" type="text" placeholder="Business name" autocomplete="organization">
+<input id="gateEmail" type="email" placeholder="Your email" autocomplete="email">
+<input id="gatePhone" type="tel" placeholder="Phone (optional)" autocomplete="tel">
+</div>
+<button type="button" id="gateBtn">Unlock my breakdown</button>
+<p class="small" id="gateNote">This opens your email app with your numbers filled in, addressed to contact@lobsangsolutions.com. Press send there so we can follow up. Nothing is captured until you send that email.</p>
+<div id="copyBox"><textarea id="summaryText" readonly></textarea><button type="button" id="copyBtn">Copy summary</button></div>
+</div>
 <div class="pilot"><b>Free 30 day pilot. $0 setup.</b> Your assistant answers every call, texts customers back within a minute, asks happy customers for reviews, and follows up on quotes. After the pilot it is $495 a month. Judge it by booked jobs, not promises.</div>
 <p class="note">These are estimates based on the numbers you enter, not a promise of results. Defaults are set low on purpose. A month counts as 52 weeks divided by 12. After hours and speed to lead start unticked so the total does not double count the same job twice. Prefer to talk first? Call us at <a href="tel:+17372710776">+1 (737) 271-0776</a>.</p>
 </div><aside class="card total" aria-label="Total" aria-live="polite">
 <h2>Your total leak</h2>
 <div class="big" id="totYear">$0</div><p class="biglabel">a year your assistant could help win back, from the sections ticked on</p>
-<div class="row"><span>Missed calls</span><b id="t-missed">$0 / mo</b></div>
+<div class="breakdown"><div class="row"><span>Missed calls</span><b id="t-missed">$0 / mo</b></div>
 <div class="row"><span>Review automation</span><b id="t-reviews">$0 / mo</b></div>
 <div class="row"><span>After hours voice</span><b id="t-voice">$0 / mo</b></div>
 <div class="row"><span>Quote follow up</span><b id="t-quotes">$0 / mo</b></div>
 <div class="row"><span>Speed to lead</span><b id="t-speed">$0 / mo</b></div>
-<div class="row"><span>CRM and reactivation</span><b id="t-crm">$0 / mo</b></div>
+<div class="row"><span>Database Reactivation</span><b id="t-crm">$0 / mo</b></div>
 <div class="row"><span><b>Could win back</b></span><b id="totMonth">$0 / mo</b></div>
 <div class="row"><span>Your assistant<span class="hint">Free 30 day pilot, then $495 a month</span></span><b>$495 / mo</b></div>
 <div class="row"><span><b>Net gain</b><span class="hint">Won back minus $495</span></span><b class="net" id="netMonth">$0 / mo</b></div>
 <div class="row"><span>Net gain, first year<span class="hint">Pilot month is free</span></span><b class="net" id="netYear">$0</b></div>
-<a class="btn" href="https://lobsangsolutions.com/discovery-call">Book my free pilot call</a>
+</div><a class="btn" href="https://lobsangsolutions.com/discovery-call">Book my free pilot call</a>
 </aside></div>
 </main>
 <footer><div class="wrap">
@@ -168,7 +189,7 @@ function money(n){return (n<0?'-':'')+'$'+Math.round(Math.abs(n)).toLocaleString
 function cnt(n){return (Math.round(n*10)/10).toLocaleString('en-US',{maximumFractionDigits:1})}
 function v(id){var n=parseFloat(el(id+'Num').value);return isFinite(n)&&n>0?n:0}
 function pct(id){return Math.min(v(id),100)/100}
-var ids=['missed','value','close','recover','revJobs','revNow','revTarget','revValue','revCalls','revClose','ahCalls','ahValue','ahClose','ahRecover','qCount','qValue','qClose','qLift','webLeads','webHours','webValue','webClose','webLift','crmLeads','crmSlip','crmRecover','crmClose','crmOld','crmReact','crmValue'];
+var ids=['missed','value','close','recover','revJobs','revNow','revTarget','revValue','revCalls','revClose','ahCalls','ahValue','ahClose','ahRecover','qCount','qValue','qClose','qLift','webLeads','webHours','webValue','webClose','webLift','crmOld','crmReach','crmReply','crmBook','crmValue','crmRepeat'];
 function calc(){
  var mM=v('missed')*WPM,mJobs=mM*pct('close'),mLeak=mJobs*v('value'),mGain=mLeak*pct('recover');
  el('missedCount').textContent=cnt(mM)+' / month, '+cnt(v('missed')*52)+' / year';
@@ -193,10 +214,11 @@ function calc(){
  el('webWonNow').textContent=cnt(wWon)+' / month';
  el('webExtraJobs').textContent=cnt(wExtra)+' / month';
  el('webGain').textContent=money(wGain)+' / month, '+money(wGain*12)+' / year';
- var cJobs=v('crmLeads')*pct('crmSlip')*pct('crmRecover')*pct('crmClose'),cBack=v('crmOld')*Math.min(v('crmReact'),100)/100,cGain=(cJobs+cBack)*v('crmValue');
- el('crmLeadJobs').textContent=cnt(cJobs)+' / month';
- el('crmBack').textContent=cnt(cBack)+' / month';
- el('crmGain').textContent=money(cGain)+' / month, '+money(cGain*12)+' / year';
+ var cBook=v('crmOld')*pct('crmReach')*pct('crmReply')*pct('crmBook'),cOne=cBook*v('crmValue'),cMon=cOne*pct('crmRepeat'),cGain=cOne/12+cMon;
+ el('crmBookings').textContent=cnt(cBook)+' jobs';
+ el('crmOneTime').textContent=money(cOne);
+ el('crmMonthly').textContent=money(cMon)+' / month';
+ el('crmGain').textContent=money(cGain)+' / month';
  var parts={missed:mGain,reviews:rGain,voice:aGain,quotes:qGain,speed:wGain,crm:cGain},tot=0;
  for(var k in parts){var on=el('inc-'+k).checked;el('t-'+k).textContent=on?money(parts[k])+' / mo':'off';if(on)tot+=parts[k];}
  el('totMonth').textContent=money(tot)+' / mo';
@@ -210,25 +232,26 @@ ids.forEach(function(id){
 });
 ['missed','reviews','voice','quotes','speed','crm'].forEach(function(k){el('inc-'+k).addEventListener('change',calc)});
 var PRESETS={
- home:{label:'Roofing, HVAC and plumbing',vals:{missed:5,value:1500,close:30,recover:50,revJobs:40,revNow:5,revTarget:20,revValue:1500,revCalls:3,revClose:30,ahCalls:2,ahValue:1500,ahClose:30,ahRecover:50,qCount:20,qValue:3000,qClose:25,qLift:3,webLeads:20,webHours:4,webValue:1500,webClose:20,webLift:5,crmLeads:40,crmSlip:20,crmRecover:50,crmClose:30,crmOld:500,crmReact:0.2,crmValue:1500},
+ home:{label:'Roofing, HVAC and plumbing',vals:{missed:5,value:1500,close:30,recover:50,revJobs:40,revNow:5,revTarget:20,revValue:1500,revCalls:3,revClose:30,ahCalls:2,ahValue:1500,ahClose:30,ahRecover:50,qCount:20,qValue:3000,qClose:25,qLift:3,webLeads:20,webHours:4,webValue:1500,webClose:20,webLift:5,crmOld:500,crmReach:60,crmReply:10,crmBook:20,crmValue:1500,crmRepeat:10},
  inc:{missed:1,reviews:1,voice:0,quotes:1,speed:0,crm:0},
- quiz:['In a normal week, how many customer calls do you miss while you are on a job?','What is one job worth, and out of 10 calls you answer, how many become jobs?','How many quotes do you send a month, and how many just go quiet?','How many jobs do you finish a month, and how many new Google reviews do you get?','How many past customers are in your list that you never message?'],
+ quiz:['In a normal week, how many customer calls do you miss while you are on a job?','What is one job worth, and out of 10 calls you answer, how many become jobs?','How many quotes do you send a month, and how many just go quiet?','How many jobs do you finish a month, and how many new Google reviews do you get?','How many old customers and leads are sitting in your phone, spreadsheet or CRM, and when did you last contact them?'],
  map:'Missed calls, quote follow up and reviews are usually the big three here. Plug their answers into sections 1, 4 and 2.'},
- dental:{label:'Dental and clinics',vals:{missed:6,value:800,close:50,recover:50,revJobs:200,revNow:5,revTarget:20,revValue:800,revCalls:6,revClose:50,ahCalls:3,ahValue:800,ahClose:50,ahRecover:50,qCount:30,qValue:2000,qClose:40,qLift:5,webLeads:40,webHours:4,webValue:800,webClose:30,webLift:5,crmLeads:60,crmSlip:25,crmRecover:50,crmClose:40,crmOld:2000,crmReact:0.25,crmValue:400},
+ dental:{label:'Dental and clinics',vals:{missed:6,value:800,close:50,recover:50,revJobs:200,revNow:5,revTarget:20,revValue:800,revCalls:6,revClose:50,ahCalls:3,ahValue:800,ahClose:50,ahRecover:50,qCount:30,qValue:2000,qClose:40,qLift:5,webLeads:40,webHours:4,webValue:800,webClose:30,webLift:5,crmOld:2000,crmReach:60,crmReply:8,crmBook:25,crmValue:400,crmRepeat:20},
  inc:{missed:1,reviews:1,voice:0,quotes:1,speed:0,crm:1},
  quiz:['How many new patient calls do you miss in a week, including lunch and after hours?','What is a new patient worth in the first year?','How many no shows do you get a week, and who reminds them?','How many treatment plans go home unsigned each month?','How many patients are overdue for recall right now?'],
- map:'Section 4 is treatment plans that go home unsigned. Section 6 is recall and reactivation of overdue patients. Reminders cut no shows.'},
- salon:{label:'Salon and med spa',vals:{missed:6,value:250,close:60,recover:60,revJobs:200,revNow:5,revTarget:25,revValue:250,revCalls:10,revClose:60,ahCalls:3,ahValue:250,ahClose:60,ahRecover:60,qCount:15,qValue:600,qClose:30,qLift:5,webLeads:50,webHours:3,webValue:250,webClose:40,webLift:8,crmLeads:60,crmSlip:25,crmRecover:50,crmClose:50,crmOld:800,crmReact:1,crmValue:250},
+ map:'Section 4 is treatment plans that go home unsigned. Section 6, Database Reactivation, is recall of overdue patients. Reminders cut no shows.'},
+ salon:{label:'Salon and med spa',vals:{missed:6,value:250,close:60,recover:60,revJobs:200,revNow:5,revTarget:25,revValue:250,revCalls:10,revClose:60,ahCalls:3,ahValue:250,ahClose:60,ahRecover:60,qCount:15,qValue:600,qClose:30,qLift:5,webLeads:50,webHours:3,webValue:250,webClose:40,webLift:8,crmOld:800,crmReach:70,crmReply:12,crmBook:30,crmValue:250,crmRepeat:30},
  inc:{missed:1,reviews:1,voice:1,quotes:0,speed:0,crm:1},
  quiz:['How many booking calls and texts do you miss in a week while you are with a client?','What is one visit worth?','How many no shows and late cancels do you get a week?','How many clients leave without rebooking?','How many past clients have not been back in 90 days?'],
- map:'Section 6 is rebooking and bringing back lapsed clients. Section 4 can be packages and memberships if you sell them.'},
- restaurant:{label:'Restaurant',vals:{missed:4,value:400,close:50,recover:50,revJobs:600,revNow:2,revTarget:10,revValue:120,revCalls:20,revClose:50,ahCalls:5,ahValue:400,ahClose:50,ahRecover:50,qCount:10,qValue:1500,qClose:30,qLift:5,webLeads:30,webHours:4,webValue:400,webClose:30,webLift:5,crmLeads:30,crmSlip:20,crmRecover:50,crmClose:40,crmOld:1000,crmReact:1,crmValue:80},
+ map:'Section 6, Database Reactivation, is rebooking and bringing back lapsed clients. Section 4 can be packages and memberships if you sell them.'},
+ restaurant:{label:'Restaurant',vals:{missed:4,value:400,close:50,recover:50,revJobs:600,revNow:2,revTarget:10,revValue:120,revCalls:20,revClose:50,ahCalls:5,ahValue:400,ahClose:50,ahRecover:50,qCount:10,qValue:1500,qClose:30,qLift:5,webLeads:30,webHours:4,webValue:400,webClose:30,webLift:5,crmOld:1000,crmReach:60,crmReply:10,crmBook:30,crmValue:80,crmRepeat:30},
  inc:{missed:1,reviews:1,voice:1,quotes:1,speed:0,crm:1},
  quiz:['How many reservation and catering calls do you miss in a week, especially at peak times?','What is a catering order or large party worth?','How many new Google reviews do you get a month?','How many catering quotes go quiet each month?','Do you have a list of past guests you could text a slow night offer to?'],
- map:'Section 1 is missed reservations and catering. Section 6 is repeat offers to past guests on slow nights.'}
+ map:'Section 1 is missed reservations and catering. Section 6, Database Reactivation, is repeat offers to past guests on slow nights.'}
 };
+var currentNiche='home';
 function applyPreset(key){
- var pr=PRESETS[key];if(!pr)return;
+ var pr=PRESETS[key];if(!pr)return;currentNiche=key;
  for(var id in pr.vals){el(id+'Num').value=pr.vals[id];var r=el(id+'Range');r.value=Math.max(parseFloat(r.min),Math.min(parseFloat(r.max),pr.vals[id]));}
  for(var k in pr.inc)el('inc-'+k).checked=!!pr.inc[k];
  el('quizTitle').textContent='Quiz: '+pr.label;
@@ -239,6 +262,40 @@ function applyPreset(key){
  calc();
 }
 document.querySelectorAll('.presets button').forEach(function(b){b.addEventListener('click',function(){applyPreset(b.getAttribute('data-preset'))})});
+
+var DEMO=/[?&]demo=1/.test(location.search);
+var unlocked=DEMO||sessionStorage.getItem('calcUnlocked')==='1';
+function summary(){
+ var lines=['Revenue leak estimate, Lobsang Solutions','Could win back: '+el('totMonth').textContent+' ('+el('totYear').textContent+' a year)','Net after $495 a month: '+el('netMonth').textContent];
+ [['Missed calls','t-missed'],['Review automation','t-reviews'],['After hours voice','t-voice'],['Quote follow up','t-quotes'],['Speed to lead','t-speed'],['Database Reactivation','t-crm']].forEach(function(r){lines.push(r[0]+': '+el(r[1]).textContent)});
+ lines.push('Business type: '+PRESETS[currentNiche].label);
+ var inp=[];ids.forEach(function(id){inp.push(id+'='+el(id+'Num').value)});lines.push('Calculator answers: '+inp.join(', '));
+ ['missed','reviews','voice','quotes','speed','crm'].forEach(function(k){lines.push('Included '+k+': '+(el('inc-'+k).checked?'yes':'no'))});
+ lines.push('Free 30 day pilot, then $495 a month. Book: https://lobsangsolutions.com/discovery-call');
+ return lines.join('\n');
+}
+function applyLock(){
+ document.body.classList.toggle('locked',!unlocked);
+ el('gateBtn').style.display=unlocked?'none':'';
+ el('copyBox').style.display=unlocked?'block':'none';
+ if(unlocked){el('summaryText').value=summary();el('gateNote').textContent=DEMO?'Demo mode. Breakdown unlocked.':'Unlocked. Copy your summary below, or book your free pilot call.';}
+}
+el('gateBtn').addEventListener('click',function(){
+ var name=el('gateName').value.trim(),business=el('gateBusiness').value.trim(),email=el('gateEmail').value.trim(),phone=el('gatePhone').value.trim();
+ if(!name||!business||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){el('gateNote').textContent='Please add your name, business name and a valid email. Phone is optional.';return;}
+ calc();
+ var body='Hi Tenzin,\n\nI used the revenue leak calculator.\n\nName: '+name+'\nEmail: '+email+(phone?'\nPhone: '+phone:'')+'\n\n'+summary()+'\n';
+ if(window.fbq)fbq('track','Lead',{content_name:'Revenue Leak Calculator',content_category:currentNiche});
+ location.href='mailto:contact@lobsangsolutions.com?subject='+encodeURIComponent('My revenue leak breakdown')+'&body='+encodeURIComponent(body);
+ unlocked=true;sessionStorage.setItem('calcUnlocked','1');applyLock();
+});
+el('copyBtn').addEventListener('click',function(){
+ el('summaryText').value=summary();el('summaryText').select();
+ if(navigator.clipboard)navigator.clipboard.writeText(el('summaryText').value);
+ el('copyBtn').textContent='Copied';
+});
+var _calc=calc;calc=function(){_calc();if(unlocked)el('summaryText').value=summary();};
+applyLock();
 applyPreset('home');
 
 })();
