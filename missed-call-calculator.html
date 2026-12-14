@@ -59,14 +59,27 @@ input[type=range]{width:100%;accent-color:var(--blue);height:28px;cursor:pointer
 footer{background:var(--navy);color:#fff;padding:22px 20px 26px;text-align:center}
 footer .fname{font-weight:700}footer .fmeta{font-size:14px;opacity:.85;margin-top:4px}footer a{color:#fff}
 footer .flinks{font-size:14px;margin-top:10px}footer .flinks a{margin:0 8px}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.presets button{padding:11px 18px;border:2px solid var(--blue);border-radius:999px;background:#fff;color:var(--navy);font-weight:800;font-size:16px;cursor:pointer}
+.presets button.on{background:var(--blue);color:#fff}
+.quiz{background:var(--navy);color:#fff;border-radius:12px;padding:20px 24px;margin-bottom:24px}
+.quiz h2{color:#fff;font-size:20px;margin-bottom:8px}.quiz p{color:#bcd7f2;margin-bottom:10px}
+.quiz ol{margin-left:22px}.quiz li{margin-bottom:6px;font-size:17px}
 </style>
 </head>
 <body>
 <header><div class="wrap"><a href="/"><img class="logo" src="/assets/logo-white.svg" alt="Lobsang Solutions"></a></div></header>
 <main>
 <h1>Where is your shop leaking revenue?</h1>
-<p class="lede">Five places good shops lose jobs without noticing. Move the sliders to match your shop, tick the ones that fit, and see the total. Your assistant plugs the leaks for you, starting with a free 30 day pilot.</p>
-<nav class="tabs"><a href="#missed">Missed calls</a><a href="#reviews">Reviews</a><a href="#voice">After hours</a><a href="#quotes">Quote follow up</a><a href="#speed">Speed to lead</a></nav>
+<p class="lede">Six places good shops lose jobs without noticing. Move the sliders to match your shop, tick the ones that fit, and see the total. Your assistant plugs the leaks for you, starting with a free 30 day pilot.</p>
+<div class="presets" role="group" aria-label="Pick your type of business">
+<button type="button" data-preset="home" class="on">Roofing / HVAC / Plumbing</button>
+<button type="button" data-preset="dental">Dental / Clinics</button>
+<button type="button" data-preset="salon">Salon / Med Spa</button>
+<button type="button" data-preset="restaurant">Restaurant</button>
+</div>
+<div class="quiz"><h2 id="quizTitle">Quiz</h2><p id="quizMap"></p><p>Ask these out loud, then plug the answers into the sliders below:</p><ol id="quizList"></ol></div>
+<nav class="tabs"><a href="#missed">Missed calls</a><a href="#reviews">Reviews</a><a href="#voice">After hours</a><a href="#quotes">Quote follow up</a><a href="#speed">Speed to lead</a><a href="#crm">CRM</a></nav>
 <div class="layout"><div>
 <section class="card sec" id="missed">
 <div class="sechead"><h2>1. Missed calls</h2><label class="inc"><input type="checkbox" id="inc-missed" checked> Include in total</label></div>
@@ -111,7 +124,18 @@ footer .flinks{font-size:14px;margin-top:10px}footer .flinks a{margin:0 8px}
 <input id="webValueRange" type="range" min="100" max="10000" step="50" value="1500"><div class="scale"><span>$100</span><span>$10,000</span></div></div><div class="field"><label for="webCloseRange">Leads you win now<span class="num"><input id="webCloseNum" type="number" min="0" step="1" value="20" inputmode="numeric">%</span></label>
 <input id="webCloseRange" type="range" min="0" max="100" step="1" value="20"><div class="scale"><span>0%</span><span>100%</span></div></div><div class="field"><label for="webLiftRange">Extra wins by replying in under a minute (points)<span class="num"><input id="webLiftNum" type="number" min="0" step="1" value="5" inputmode="numeric">+ pts</span></label>
 <input id="webLiftRange" type="range" min="0" max="30" step="1" value="5"><div class="scale"><span>0+ pts</span><span>30+ pts</span></div></div>
-<div class="sresult"><div class="srow"><span>Jobs won now</span><b id="webWonNow">-</b></div><div class="srow"><span>Extra jobs won (estimate)</span><b id="webExtraJobs">-</b></div><div class="srow"><span>Extra revenue (estimate)</span><b id="webGain">-</b></div></div><p class="small">Estimate only. The first shop to reply usually gets the job. Your assistant replies right away, day or night, and books the call.</p></section>
+<div class="sresult"><div class="srow"><span>Jobs won now</span><b id="webWonNow">-</b></div><div class="srow"><span>Extra jobs won (estimate)</span><b id="webExtraJobs">-</b></div><div class="srow"><span>Extra revenue (estimate)</span><b id="webGain">-</b></div></div><p class="small">Estimate only. The first shop to reply usually gets the job. Your assistant replies right away, day or night, and books the call.</p></section><section class="card sec" id="crm">
+<div class="sechead"><h2>6. CRM: leads slipping and old customers</h2><label class="inc"><input type="checkbox" id="inc-crm"> Include in total</label></div>
+<p class="ask">Ask: &#8220;How many new leads come in a month, and how many slip through because nobody followed up? How many past customers are sitting in your list that you never message?&#8221;</p>
+<div class="field"><label for="crmLeadsRange">New leads per month<span class="num"><input id="crmLeadsNum" type="number" min="0" step="1" value="40" inputmode="numeric"></span></label>
+<input id="crmLeadsRange" type="range" min="0" max="300" step="1" value="40"><div class="scale"><span>0</span><span>300</span></div></div><div class="field"><label for="crmSlipRange">Leads that slip through with no follow up<span class="num"><input id="crmSlipNum" type="number" min="0" step="1" value="20" inputmode="numeric">%</span></label>
+<input id="crmSlipRange" type="range" min="0" max="100" step="1" value="20"><div class="scale"><span>0%</span><span>100%</span></div></div><div class="field"><label for="crmRecoverRange">Slipped leads your assistant saves<span class="num"><input id="crmRecoverNum" type="number" min="0" step="1" value="50" inputmode="numeric">%</span></label>
+<input id="crmRecoverRange" type="range" min="0" max="100" step="1" value="50"><div class="scale"><span>0%</span><span>100%</span></div></div><div class="field"><label for="crmCloseRange">Saved leads you book<span class="num"><input id="crmCloseNum" type="number" min="0" step="1" value="30" inputmode="numeric">%</span></label>
+<input id="crmCloseRange" type="range" min="0" max="100" step="1" value="30"><div class="scale"><span>0%</span><span>100%</span></div></div><div class="field"><label for="crmOldRange">Past customers in your list<span class="num"><input id="crmOldNum" type="number" min="0" step="50" value="500" inputmode="numeric"></span></label>
+<input id="crmOldRange" type="range" min="0" max="5000" step="50" value="500"><div class="scale"><span>0</span><span>5,000</span></div></div><div class="field"><label for="crmReactRange">Past customers brought back per month<span class="num"><input id="crmReactNum" type="number" min="0" step="0.1" value="0.2" inputmode="numeric">%</span></label>
+<input id="crmReactRange" type="range" min="0" max="10" step="0.1" value="0.2"><div class="scale"><span>0%</span><span>10%</span></div></div><div class="field"><label for="crmValueRange">Average job or visit value<span class="num">$<input id="crmValueNum" type="number" min="0" step="50" value="1500" inputmode="numeric"></span></label>
+<input id="crmValueRange" type="range" min="50" max="10000" step="50" value="1500"><div class="scale"><span>$50</span><span>$10,000</span></div></div>
+<div class="sresult"><div class="srow"><span>Extra jobs from saved leads (estimate)</span><b id="crmLeadJobs">-</b></div><div class="srow"><span>Customers brought back (estimate)</span><b id="crmBack">-</b></div><div class="srow"><span>Extra revenue (estimate)</span><b id="crmGain">-</b></div></div><p class="small">Estimate only. Every lead and customer in one place, followed up until they book or say no. Old customers get a friendly offer text instead of sitting in a spreadsheet.</p></section>
 <div class="pilot"><b>Free 30 day pilot. $0 setup.</b> Your assistant answers every call, texts customers back within a minute, asks happy customers for reviews, and follows up on quotes. After the pilot it is $495 a month. Judge it by booked jobs, not promises.</div>
 <p class="note">These are estimates based on the numbers you enter, not a promise of results. Defaults are set low on purpose. A month counts as 52 weeks divided by 12. After hours and speed to lead start unticked so the total does not double count the same job twice. Prefer to talk first? Call us at <a href="tel:+17372710776">+1 (737) 271-0776</a>.</p>
 </div><aside class="card total" aria-label="Total" aria-live="polite">
@@ -122,6 +146,7 @@ footer .flinks{font-size:14px;margin-top:10px}footer .flinks a{margin:0 8px}
 <div class="row"><span>After hours voice</span><b id="t-voice">$0 / mo</b></div>
 <div class="row"><span>Quote follow up</span><b id="t-quotes">$0 / mo</b></div>
 <div class="row"><span>Speed to lead</span><b id="t-speed">$0 / mo</b></div>
+<div class="row"><span>CRM and reactivation</span><b id="t-crm">$0 / mo</b></div>
 <div class="row"><span><b>Could win back</b></span><b id="totMonth">$0 / mo</b></div>
 <div class="row"><span>Your assistant<span class="hint">Free 30 day pilot, then $495 a month</span></span><b>$495 / mo</b></div>
 <div class="row"><span><b>Net gain</b><span class="hint">Won back minus $495</span></span><b class="net" id="netMonth">$0 / mo</b></div>
@@ -143,7 +168,7 @@ function money(n){return (n<0?'-':'')+'$'+Math.round(Math.abs(n)).toLocaleString
 function cnt(n){return (Math.round(n*10)/10).toLocaleString('en-US',{maximumFractionDigits:1})}
 function v(id){var n=parseFloat(el(id+'Num').value);return isFinite(n)&&n>0?n:0}
 function pct(id){return Math.min(v(id),100)/100}
-var ids=['missed','value','close','recover','revJobs','revNow','revTarget','revValue','revCalls','revClose','ahCalls','ahValue','ahClose','ahRecover','qCount','qValue','qClose','qLift','webLeads','webHours','webValue','webClose','webLift'];
+var ids=['missed','value','close','recover','revJobs','revNow','revTarget','revValue','revCalls','revClose','ahCalls','ahValue','ahClose','ahRecover','qCount','qValue','qClose','qLift','webLeads','webHours','webValue','webClose','webLift','crmLeads','crmSlip','crmRecover','crmClose','crmOld','crmReact','crmValue'];
 function calc(){
  var mM=v('missed')*WPM,mJobs=mM*pct('close'),mLeak=mJobs*v('value'),mGain=mLeak*pct('recover');
  el('missedCount').textContent=cnt(mM)+' / month, '+cnt(v('missed')*52)+' / year';
@@ -168,7 +193,11 @@ function calc(){
  el('webWonNow').textContent=cnt(wWon)+' / month';
  el('webExtraJobs').textContent=cnt(wExtra)+' / month';
  el('webGain').textContent=money(wGain)+' / month, '+money(wGain*12)+' / year';
- var parts={missed:mGain,reviews:rGain,voice:aGain,quotes:qGain,speed:wGain},tot=0;
+ var cJobs=v('crmLeads')*pct('crmSlip')*pct('crmRecover')*pct('crmClose'),cBack=v('crmOld')*Math.min(v('crmReact'),100)/100,cGain=(cJobs+cBack)*v('crmValue');
+ el('crmLeadJobs').textContent=cnt(cJobs)+' / month';
+ el('crmBack').textContent=cnt(cBack)+' / month';
+ el('crmGain').textContent=money(cGain)+' / month, '+money(cGain*12)+' / year';
+ var parts={missed:mGain,reviews:rGain,voice:aGain,quotes:qGain,speed:wGain,crm:cGain},tot=0;
  for(var k in parts){var on=el('inc-'+k).checked;el('t-'+k).textContent=on?money(parts[k])+' / mo':'off';if(on)tot+=parts[k];}
  el('totMonth').textContent=money(tot)+' / mo';
  el('totYear').textContent=money(tot*12);
@@ -179,8 +208,39 @@ ids.forEach(function(id){
  el(id+'Range').addEventListener('input',function(){el(id+'Num').value=el(id+'Range').value;calc()});
  el(id+'Num').addEventListener('input',function(){var n=parseFloat(el(id+'Num').value);if(isFinite(n)){var r=el(id+'Range');r.value=Math.max(parseFloat(r.min),Math.min(parseFloat(r.max),n))}calc()});
 });
-['missed','reviews','voice','quotes','speed'].forEach(function(k){el('inc-'+k).addEventListener('change',calc)});
-calc();
+['missed','reviews','voice','quotes','speed','crm'].forEach(function(k){el('inc-'+k).addEventListener('change',calc)});
+var PRESETS={
+ home:{label:'Roofing, HVAC and plumbing',vals:{missed:5,value:1500,close:30,recover:50,revJobs:40,revNow:5,revTarget:20,revValue:1500,revCalls:3,revClose:30,ahCalls:2,ahValue:1500,ahClose:30,ahRecover:50,qCount:20,qValue:3000,qClose:25,qLift:3,webLeads:20,webHours:4,webValue:1500,webClose:20,webLift:5,crmLeads:40,crmSlip:20,crmRecover:50,crmClose:30,crmOld:500,crmReact:0.2,crmValue:1500},
+ inc:{missed:1,reviews:1,voice:0,quotes:1,speed:0,crm:0},
+ quiz:['In a normal week, how many customer calls do you miss while you are on a job?','What is one job worth, and out of 10 calls you answer, how many become jobs?','How many quotes do you send a month, and how many just go quiet?','How many jobs do you finish a month, and how many new Google reviews do you get?','How many past customers are in your list that you never message?'],
+ map:'Missed calls, quote follow up and reviews are usually the big three here. Plug their answers into sections 1, 4 and 2.'},
+ dental:{label:'Dental and clinics',vals:{missed:6,value:800,close:50,recover:50,revJobs:200,revNow:5,revTarget:20,revValue:800,revCalls:6,revClose:50,ahCalls:3,ahValue:800,ahClose:50,ahRecover:50,qCount:30,qValue:2000,qClose:40,qLift:5,webLeads:40,webHours:4,webValue:800,webClose:30,webLift:5,crmLeads:60,crmSlip:25,crmRecover:50,crmClose:40,crmOld:2000,crmReact:0.25,crmValue:400},
+ inc:{missed:1,reviews:1,voice:0,quotes:1,speed:0,crm:1},
+ quiz:['How many new patient calls do you miss in a week, including lunch and after hours?','What is a new patient worth in the first year?','How many no shows do you get a week, and who reminds them?','How many treatment plans go home unsigned each month?','How many patients are overdue for recall right now?'],
+ map:'Section 4 is treatment plans that go home unsigned. Section 6 is recall and reactivation of overdue patients. Reminders cut no shows.'},
+ salon:{label:'Salon and med spa',vals:{missed:6,value:250,close:60,recover:60,revJobs:200,revNow:5,revTarget:25,revValue:250,revCalls:10,revClose:60,ahCalls:3,ahValue:250,ahClose:60,ahRecover:60,qCount:15,qValue:600,qClose:30,qLift:5,webLeads:50,webHours:3,webValue:250,webClose:40,webLift:8,crmLeads:60,crmSlip:25,crmRecover:50,crmClose:50,crmOld:800,crmReact:1,crmValue:250},
+ inc:{missed:1,reviews:1,voice:1,quotes:0,speed:0,crm:1},
+ quiz:['How many booking calls and texts do you miss in a week while you are with a client?','What is one visit worth?','How many no shows and late cancels do you get a week?','How many clients leave without rebooking?','How many past clients have not been back in 90 days?'],
+ map:'Section 6 is rebooking and bringing back lapsed clients. Section 4 can be packages and memberships if you sell them.'},
+ restaurant:{label:'Restaurant',vals:{missed:4,value:400,close:50,recover:50,revJobs:600,revNow:2,revTarget:10,revValue:120,revCalls:20,revClose:50,ahCalls:5,ahValue:400,ahClose:50,ahRecover:50,qCount:10,qValue:1500,qClose:30,qLift:5,webLeads:30,webHours:4,webValue:400,webClose:30,webLift:5,crmLeads:30,crmSlip:20,crmRecover:50,crmClose:40,crmOld:1000,crmReact:1,crmValue:80},
+ inc:{missed:1,reviews:1,voice:1,quotes:1,speed:0,crm:1},
+ quiz:['How many reservation and catering calls do you miss in a week, especially at peak times?','What is a catering order or large party worth?','How many new Google reviews do you get a month?','How many catering quotes go quiet each month?','Do you have a list of past guests you could text a slow night offer to?'],
+ map:'Section 1 is missed reservations and catering. Section 6 is repeat offers to past guests on slow nights.'}
+};
+function applyPreset(key){
+ var pr=PRESETS[key];if(!pr)return;
+ for(var id in pr.vals){el(id+'Num').value=pr.vals[id];var r=el(id+'Range');r.value=Math.max(parseFloat(r.min),Math.min(parseFloat(r.max),pr.vals[id]));}
+ for(var k in pr.inc)el('inc-'+k).checked=!!pr.inc[k];
+ el('quizTitle').textContent='Quiz: '+pr.label;
+ el('quizMap').textContent=pr.map;
+ el('quizList').innerHTML=pr.quiz.map(function(q){return '<li>'+q+'</li>'}).join('');
+ var btns=document.querySelectorAll('.presets button');
+ btns.forEach(function(b){b.classList.toggle('on',b.getAttribute('data-preset')===key)});
+ calc();
+}
+document.querySelectorAll('.presets button').forEach(function(b){b.addEventListener('click',function(){applyPreset(b.getAttribute('data-preset'))})});
+applyPreset('home');
+
 })();
 </script>
 </body>
