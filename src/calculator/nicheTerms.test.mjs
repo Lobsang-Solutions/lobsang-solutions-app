@@ -30,6 +30,16 @@ check('gate: track rows, break-even and ads line render only when visible', () =
   assert.doesNotMatch(src, /unlocked.*localStorage|localStorage.*unlocked/);
 });
 
+check('gate: ?demo=1 cannot bypass public route, demo only via /calc prop', () => {
+  const src = readFileSync(new URL('../pages/CalculatorPage.tsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(src, /qs\.get\('demo'\)/);
+  assert.doesNotMatch(src, /initial\.demo/);
+  assert.match(src, /const demo = demoProp;/);
+  const routes = readFileSync(new URL('../Routes.tsx', import.meta.url), 'utf8');
+  assert.match(routes, /path="\/calc" element=\{<CalcRoute demo \/>\}/);
+  assert.doesNotMatch(routes, /missed-call-calculator[^>]*demo/);
+});
+
 check('med spa and salon are separate niches with separate defaults', () => {
   assert.equal(NICHE_SLUGS.medspa, 'medspa');
   assert.equal(NICHE_SLUGS.salon, 'salon');

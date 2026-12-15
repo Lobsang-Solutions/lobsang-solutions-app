@@ -41,7 +41,9 @@ import type {
  * Parent integration: route this at /missed-call-calculator (public, gated)
  * and /calc with demo (no gate, everything on one page). Pass lang from the
  * site i18n layer; the header owns the EN/ES toggle (no in-page duplicate).
- * Query params quiz/size/crew/revenue/lang/niche/demo are parsed on mount
+ * Query params quiz/size/crew/revenue/lang/niche are parsed on mount.
+ * Demo is route-controlled only (/calc); ?demo=1 is ignored so the public
+ * route can never bypass the email gate.
  * and win over props for the first render, matching the live page.
  *
  * Answers (tracks, inputs, quiz/branch/ads, size, step) persist in
@@ -428,7 +430,6 @@ const STR = {
 
 interface InitialState {
   lang: CalcLang | null;
-  demo: boolean;
   niche: Niche;
   selected: Track[];
   crew: string;
@@ -442,14 +443,14 @@ interface InitialState {
 
 function parseQuery(): InitialState {
   const out: InitialState = {
-    lang: null, demo: false, niche: 'home', selected: [], crew: '', revenue: '',
+    lang: null, niche: 'home', selected: [], crew: '', revenue: '',
     hasNiche: false, hasSelected: false, hasCrew: false, hasRevenue: false,
   };
   if (typeof window === 'undefined') return out;
   const qs = new URLSearchParams(window.location.search);
   const lang = (qs.get('lang') || '').toLowerCase();
   if (lang === 'es' || lang === 'en') out.lang = lang;
-  out.demo = qs.get('demo') === '1';
+  // Deliberately ignore ?demo: demo mode comes only from the /calc route prop.
   const nicheSlug = NICHE_SLUGS[(qs.get('niche') || '').toLowerCase()];
   if (nicheSlug) { out.niche = nicheSlug; out.hasNiche = true; }
   const quiz = (qs.get('quiz') || '').toLowerCase();
@@ -641,7 +642,7 @@ function bootState(initial: InitialState, demo: boolean): CalcSnapshot {
 
 export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp = false }: CalculatorPageProps) {
   const [initial] = useState<InitialState>(parseQuery);
-  const demo = demoProp || initial.demo;
+  const demo = demoProp; // route-controlled only; never from query string
 
   const [lang, setLang] = useState<CalcLang>(initial.lang || langProp);
   const prevLangProp = useRef(langProp);
