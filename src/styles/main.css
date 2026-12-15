@@ -22,14 +22,19 @@
   [hidden]{display:none !important}
   /* Header */
   header{position:sticky;top:0;z-index:50;background:var(--navy);border-bottom:1px solid rgba(255,255,255,.08)}
-  .header-inner{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:14px 0}
-  .brand{display:flex;align-items:center;text-decoration:none;flex-shrink:0}
-  .brand img{height:54px;width:auto}
-  nav.main{display:flex;align-items:center;gap:6px}
-  nav.main a{color:#d6deeb;text-decoration:none;font-weight:600;font-size:15px;padding:10px 12px;border-radius:10px;min-height:44px;display:inline-flex;align-items:center}
+  .header-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;min-width:0}
+  .brand{display:flex;align-items:center;text-decoration:none;flex-shrink:1;min-width:0}
+  .brand img{height:54px;width:auto;max-width:100%}
+  nav.main{display:flex;align-items:center;gap:2px;flex-shrink:1;min-width:0}
+  nav.main a{color:#d6deeb;text-decoration:none;font-weight:600;font-size:15px;padding:10px 10px;border-radius:10px;min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
   nav.main a:hover{color:#fff;background:rgba(255,255,255,.07)}
   nav.main a.active{color:#fff;background:rgba(24,139,246,.22)}
-  .header-actions{display:flex;align-items:center;gap:14px}
+  .header-actions{display:flex;align-items:center;gap:12px;flex-shrink:0;margin-left:auto}
+  .header-book{white-space:nowrap;flex-shrink:0;border-color:rgba(255,255,255,.35);box-shadow:0 2px 10px rgba(0,0,0,.25)}
+  .lang-toggle{flex-shrink:0}
+  .lang-toggle button{min-height:44px}
+  .lang-toggle button[aria-pressed="false"]{color:#d6deeb}
+  .lang-toggle button[aria-pressed="true"]{background:var(--blue-dark);color:#fff}
   .header-phone{color:#fff;text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap;padding:10px 4px;min-height:44px;display:inline-flex;align-items:center}
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:16px;text-decoration:none;border-radius:12px;padding:14px 22px;min-height:52px;border:1px solid transparent;cursor:pointer;transition:background .15s ease;text-align:center}
   .btn-blue{background:var(--blue-dark);color:#fff}
@@ -296,8 +301,11 @@
      photo heights, full-width tap targets. */
   @media (max-width:520px){
     .wrap{width:calc(100% - 32px)}
-    .header-actions .btn{display:none}
-    .brand img{height:44px}
+    .header-inner{gap:10px;padding:10px 0}
+    .header-actions{gap:8px}
+    .header-book{padding:10px 12px;font-size:14px}
+    .lang-toggle button{padding:8px 10px !important;min-width:40px !important}
+    .brand img{height:40px}
     footer .brand img{height:40px}
     h1{font-size:clamp(32px,9vw,38px)}
     .section{padding:48px 0}
@@ -317,6 +325,11 @@
     .experience-name{text-align:center}
     .stat-row{gap:22px}
     .crumb{display:none}
+  }
+  @media (max-width:430px){
+    .brand img{width:96px;height:auto}
+    .header-book{padding:10px 10px;font-size:13.5px}
+    .header-actions{gap:6px}
   }
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}

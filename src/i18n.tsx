@@ -629,10 +629,11 @@ export function useLang(): LangContextValue {
 
 const toggleGroupStyle: CSSProperties = {
   display: 'inline-flex',
-  border: '1px solid rgba(127, 148, 173, 0.55)',
+  border: '1px solid rgba(255, 255, 255, 0.45)',
   borderRadius: 999,
   overflow: 'hidden',
   flexShrink: 0,
+  background: '#0e2f52',
 };
 const toggleButtonStyle: CSSProperties = {
   minWidth: 44,
@@ -640,7 +641,9 @@ const toggleButtonStyle: CSSProperties = {
   padding: '8px 14px',
   border: 'none',
   background: 'transparent',
-  color: 'inherit',
+  /* Explicit light color: 'inherit' picked up the navy body ink and
+     made the unselected language invisible on the navy header. */
+  color: '#d6deeb',
   font: 'inherit',
   fontSize: 14,
   fontWeight: 800,

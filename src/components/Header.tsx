@@ -42,13 +42,13 @@ export default function Header() {
           </a>
         </nav>
         <div className="header-actions">
-          <LangToggle lang={lang} onChange={setLang} />
           <a className="header-phone" href={PHONE_TEL}>
             {PHONE_DISPLAY}
           </a>
-          <a className="btn btn-blue btn-small" {...bookingProps}>
+          <a className="btn btn-blue btn-small header-book" {...bookingProps}>
             Book a call
           </a>
+          <LangToggle lang={lang} onChange={setLang} />
           <button
             className="menu-btn"
             type="button"
