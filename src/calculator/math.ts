@@ -59,14 +59,23 @@ export const INPUT_IDS: InputId[] = [
 
 export type Inputs = Record<InputId, number>;
 
-export type Niche = 'home' | 'dental' | 'salon' | 'restaurant';
+export type Niche = 'home' | 'dental' | 'medspa' | 'salon' | 'restaurant';
 
 export const NICHE_SLUGS: Record<string, Niche> = {
   roofing: 'home', hvac: 'home', plumbing: 'home', home: 'home',
   dental: 'dental', clinic: 'dental',
-  salon: 'salon', medspa: 'salon',
+  salon: 'salon',
+  medspa: 'medspa', 'med-spa': 'medspa',
   restaurant: 'restaurant',
 };
+
+/**
+ * Public results stay behind the email gate: only the hidden /calc
+ * demo or a submitted gate may show gross/leak/recovered numbers.
+ */
+export function resultsVisible(demo: boolean, unlocked: boolean): boolean {
+  return demo || unlocked;
+}
 
 export interface Preset {
   label: string;
@@ -90,9 +99,18 @@ export const PRESETS: Record<Niche, Preset> = {
     vals: { missed: 6, value: 800, close: 50, recover: 50, revJobs: 200, revNow: 5, revTarget: 20, revValue: 800, revCalls: 6, revClose: 50, ahCalls: 3, ahValue: 800, ahClose: 50, ahRecover: 50, qCount: 30, qValue: 2000, qClose: 40, qLift: 5, webLeads: 40, webHours: 4, webValue: 800, webClose: 30, webLift: 5, crmOld: 2000, crmReach: 60, crmReply: 8, crmBook: 25, crmValue: 400, crmRepeat: 20 },
     inc: { missed: true, reviews: true, voice: false, quotes: true, speed: false, crm: true },
   },
+  /* Med spa and salon are separate options: med spa defaults are
+     higher-value treatments, salon lower-value services. All preset
+     numbers are editable examples, not industry statistics. */
+  medspa: {
+    label: 'Med spa',
+    labelEs: 'Med spa (spa médico)',
+    vals: { missed: 6, value: 600, close: 50, recover: 60, revJobs: 150, revNow: 5, revTarget: 25, revValue: 600, revCalls: 8, revClose: 50, ahCalls: 3, ahValue: 600, ahClose: 50, ahRecover: 60, qCount: 15, qValue: 1200, qClose: 30, qLift: 5, webLeads: 50, webHours: 3, webValue: 600, webClose: 40, webLift: 8, crmOld: 800, crmReach: 70, crmReply: 12, crmBook: 30, crmValue: 500, crmRepeat: 25 },
+    inc: { missed: true, reviews: true, voice: true, quotes: false, speed: false, crm: true },
+  },
   salon: {
-    label: 'Salon and med spa',
-    labelEs: 'Salón y med spa',
+    label: 'Salon',
+    labelEs: 'Salón',
     vals: { missed: 6, value: 250, close: 60, recover: 60, revJobs: 200, revNow: 5, revTarget: 25, revValue: 250, revCalls: 10, revClose: 60, ahCalls: 3, ahValue: 250, ahClose: 60, ahRecover: 60, qCount: 15, qValue: 600, qClose: 30, qLift: 5, webLeads: 50, webHours: 3, webValue: 250, webClose: 40, webLift: 8, crmOld: 800, crmReach: 70, crmReply: 12, crmBook: 30, crmValue: 250, crmRepeat: 30 },
     inc: { missed: true, reviews: true, voice: true, quotes: false, speed: false, crm: true },
   },

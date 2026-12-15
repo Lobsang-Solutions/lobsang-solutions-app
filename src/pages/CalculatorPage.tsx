@@ -18,8 +18,10 @@ import {
   includedTracks,
   money,
   pareto,
+  resultsVisible,
   segmentFor,
 } from '../calculator/math';
+import { STR_OVERRIDES, fieldLabel, trackText } from '../calculator/nicheTerms';
 import type {
   BranchState,
   InputId,
@@ -184,6 +186,7 @@ const STR = {
     whoSoftwareLarge: 'Software, no human follow up', whoNone: 'No clear owner',
     locations: 'How many locations or crews?',
     nicheTitle: 'Pick your type of business',
+    nicheDefaultsNote: 'Starting numbers are editable examples only, not industry statistics. Change every number to yours.',
     quizTitle: 'Quick check: where is your biggest leak?',
     quizHelp: 'Answer fast. If you already have a system and it works well, we mark it covered and push it down the list. The result ranks every leak by size, so you start with the low-hanging fruit.',
     qNo: 'No', qWeak: 'Yes, but not working well', qCovered: 'Yes, and it works well',
@@ -200,8 +203,8 @@ const STR = {
     stepOf: (a: number, b: number) => `Step ${a} of ${b}`,
     pickStep: 'Pick what you want to check',
     missedMonth: 'Or missed calls per month',
-    missedMonthHelp: 'Use whichever you know. Changing one updates the other. Example: 65 missed calls a month at $110 a job is $7,150 a month in job value at risk before close and recovery assumptions.',
-    grossNote: 'Gross is calls times job value. Leak applies your close rate. Recovered applies your recovery rate. All three are shown separately.',
+    missedMonthHelp: 'Use whichever you know. Changing one updates the other. Example: 65 missed calls a month is about 15 a week.',
+    grossNote: 'Gross is calls times job value. Leak applies your close rate. Recovered applies your recovery rate. All three are shown separately after the email step.',
     noMissed: 'No missed calls, so no leak here. We skip close and recovery questions.',
     noAfter: 'No after-hours calls, so we skip the rest of this section.',
     noJobs: 'No finished jobs yet, so reviews cannot grow yet. We skip the rest.',
@@ -233,6 +236,8 @@ const STR = {
       counted: 'Counted in total, per month',
     },
     gateTitle: 'See your full breakdown',
+    gateTeaser: 'Your number is ready. Enter your name, business and email to see the full breakdown.',
+    trackTeaser: 'Your number for this section is ready at the end. Enter your name, business and email there to see the full breakdown.',
     gateIntro: 'Your result is ready. Enter your name, business name and email. This opens your email app with your numbers filled in. Press send there and your full breakdown unlocks here. Phone is optional.',
     gateName: 'Your name', gateBusiness: 'Business name', gateEmail: 'Your email', gatePhone: 'Phone (optional)',
     gateBtn: 'Open my email app and unlock',
@@ -308,6 +313,7 @@ const STR = {
     whoSoftwareLarge: 'Software, sin seguimiento humano', whoNone: 'Sin responsable claro',
     locations: '¿Cuántas ubicaciones o equipos?',
     nicheTitle: 'Elija su tipo de negocio',
+    nicheDefaultsNote: 'Los números iniciales son solo ejemplos editables, no estadísticas del sector. Cambie cada número por el suyo.',
     quizTitle: 'Revisión rápida: ¿dónde está su mayor fuga?',
     quizHelp: 'Responda rápido. Si ya tiene un sistema y funciona bien, lo marcamos como cubierto y baja en la lista. El resultado ordena cada fuga por tamaño, para empezar con lo más fácil y rentable.',
     qNo: 'No', qWeak: 'Sí, pero no funciona bien', qCovered: 'Sí, y funciona bien',
@@ -324,8 +330,8 @@ const STR = {
     stepOf: (a: number, b: number) => `Paso ${a} de ${b}`,
     pickStep: 'Elija qué quiere revisar',
     missedMonth: 'O llamadas perdidas por mes',
-    missedMonthHelp: 'Use el que sepa. Al cambiar uno se actualiza el otro. Ejemplo: 65 llamadas perdidas al mes a $110 por trabajo son $7,150 al mes en valor en riesgo antes de cierre y recuperación.',
-    grossNote: 'Bruto es llamadas por valor del trabajo. Fuga aplica su porcentaje de cierre. Recuperado aplica su porcentaje de recuperación.',
+    missedMonthHelp: 'Use el que sepa. Al cambiar uno se actualiza el otro. Ejemplo: 65 llamadas perdidas al mes son unas 15 por semana.',
+    grossNote: 'Bruto es llamadas por valor del trabajo. Fuga aplica su porcentaje de cierre. Recuperado aplica su porcentaje de recuperación. Los tres se muestran por separado después del paso del correo.',
     noMissed: 'Sin llamadas perdidas, no hay fuga aquí. Saltamos cierre y recuperación.',
     noAfter: 'Sin llamadas fuera de horario, saltamos el resto de esta sección.',
     noJobs: 'Sin trabajos terminados, las reseñas no pueden crecer todavía. Saltamos el resto.',
@@ -357,6 +363,8 @@ const STR = {
       counted: 'Contado en el total, por mes',
     },
     gateTitle: 'Vea su detalle completo',
+    gateTeaser: 'Su número está listo. Escriba su nombre, su negocio y su correo para ver el detalle completo.',
+    trackTeaser: 'Su número de esta sección está listo al final. Escriba su nombre, su negocio y su correo allí para ver el detalle completo.',
     gateIntro: 'Su resultado está listo. Escriba su nombre, el nombre de su negocio y su correo. Esto abre su aplicación de correo con sus números ya escritos. Presione enviar allí y su detalle completo se desbloquea aquí. El teléfono es opcional.',
     gateName: 'Su nombre', gateBusiness: 'Nombre de su negocio', gateEmail: 'Su correo', gatePhone: 'Teléfono (opcional)',
     gateBtn: 'Abrir mi correo y desbloquear',
@@ -600,11 +608,7 @@ function bootState(initial: InitialState, demo: boolean): CalcSnapshot {
   const touched = sameNiche ? saved.touched : [];
   const inputs = sameNiche
     ? withSegmentDefaults({ ...saved.inputs }, segmentFor(crew, revenue), new Set(touched))
-    : withSegmentDefaults(
-        { ...PRESETS[niche].vals },
-        segmentFor(crew, revenue),
-        new Set(),
-      );
+    : { ...PRESETS[niche].vals };
   const quiz = saved?.quiz ?? {};
   const branch = saved?.branch ?? { crmHasList: '', speedHasLeads: '', adsCapture: '' };
   const selectionChanged =
@@ -646,10 +650,16 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
       setLang(langProp);
     }
   }, [langProp]);
-  const t = STR[lang];
 
   const [boot] = useState<CalcSnapshot>(() => bootState(initial, demo));
   const [niche, setNiche] = useState<Niche>(boot.niche);
+  /* Niche wording merged over home-services baseline (jobs -> appointments etc). */
+  const nicheStr = STR_OVERRIDES[niche]?.[lang] ?? {};
+  const t = {
+    ...STR[lang],
+    ...nicheStr,
+    rows: { ...STR[lang].rows, ...((nicheStr.rows as Record<string, string> | undefined) ?? {}) },
+  } as typeof STR.en;
   const [selected, setSelected] = useState<Track[]>(boot.selected);
   const [crew, setCrew] = useState(boot.crew);
   const [revenue, setRevenue] = useState(boot.revenue);
@@ -781,7 +791,7 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
   const [gateInvalid, setGateInvalid] = useState<Record<string, boolean>>({});
   const [gateError, setGateError] = useState('');
   const [unlocked, setUnlocked] = useState(false);
-  const showResult = demo || unlocked;
+  const showResult = resultsVisible(demo, unlocked);
   const gateRefs = useRef<Record<string, HTMLInputElement | null>>({});
   const summaryRef = useRef<HTMLTextAreaElement | null>(null);
   const [copyLabel, setCopyLabel] = useState('');
@@ -803,6 +813,7 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
   function applySize(nextCrew: string, nextRevenue: string) {
     setCrew(nextCrew);
     setRevenue(nextRevenue);
+    if (niche !== 'home') return; /* niche preset defaults stand */
     const seg = segmentFor(nextCrew, nextRevenue);
     setInputs((prev) => withSegmentDefaults(prev, seg, touched.current));
   }
@@ -810,7 +821,7 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
   function applyNiche(next: Niche) {
     setNiche(next);
     touched.current = new Set();
-    setInputs(withSegmentDefaults({ ...PRESETS[next].vals }, segment, new Set()));
+    setInputs({ ...PRESETS[next].vals }); /* editable example defaults per niche */
   }
 
   function toggleTrack(track: Track, on: boolean) {
@@ -1033,6 +1044,7 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
   }
 
   function renderField(def: FieldDef) {
+    const label = fieldLabel(niche, lang, def.id, def.label[lang]);
     const max = rangeMax(def);
     const value = inputs[def.id];
     const numId = `calc-${def.id}-num`;
@@ -1041,7 +1053,7 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
     return (
       <div className="calc-field" key={def.id}>
         <label htmlFor={rangeId}>
-          <span>{def.label[lang]}</span>
+          <span>{label}</span>
           <span className="calc-num">
             {def.unit === '$' ? '$' : ''}
             <input
@@ -1051,7 +1063,7 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
               step={def.step}
               inputMode="numeric"
               value={Number.isFinite(value) ? value : 0}
-              aria-label={`${def.label[lang]} (${lang === 'es' ? 'número' : 'number'})`}
+              aria-label={`${label} (${lang === 'es' ? 'número' : 'number'})`}
               onChange={(e) => setInput(def.id, parseFloat(e.target.value))}
             />
             {def.unit !== '$' ? unitText : ''}
@@ -1202,7 +1214,7 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
             </select>
           </label>
         </div>
-        {adsLine() && <p className="calc-note" role="note">{adsLine()}</p>}
+        {showResult && adsLine() && <p className="calc-note" role="note">{adsLine()}</p>}
       </fieldset>
     );
   }
@@ -1289,12 +1301,16 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
           </div>
         ))}
         {track === 'speed' && selected.length === 1 && renderAdsFields()}
-        <div className="calc-rows" aria-live="polite">
-          {trackRows(track).map(([label, value]) => (
-            <div className="calc-row" key={label}><span>{label}</span><b>{value}</b></div>
-          ))}
-        </div>
-        {track === 'missed' && breakEvenText() && (
+        {showResult ? (
+          <div className="calc-rows" aria-live="polite">
+            {trackRows(track).map(([label, value]) => (
+              <div className="calc-row" key={label}><span>{label}</span><b>{value}</b></div>
+            ))}
+          </div>
+        ) : (
+          <p className="calc-note" role="note">{t.trackTeaser}</p>
+        )}
+        {showResult && track === 'missed' && breakEvenText() && (
           <p className="calc-note" role="note">{breakEvenText()}</p>
         )}
       </section>
@@ -1339,7 +1355,7 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
               />
               <span>
                 <b>{TRACK_INFO[track].label[lang]}</b>
-                <span>{TRACK_INFO[track].desc[lang]}</span>
+                <span>{trackText(niche, lang, track, 'desc', TRACK_INFO[track].desc[lang])}</span>
               </span>
             </label>
           ))}
@@ -1401,6 +1417,7 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
             </button>
           ))}
         </div>
+        <p className="calc-small">{t.nicheDefaultsNote}</p>
       </section>
     );
   }
@@ -1466,6 +1483,7 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
         <h2 id="calc-gate-title" ref={step === 'result' && !demo ? headingRef : undefined} tabIndex={-1}>
           {t.gateTitle}
         </h2>
+        <p><b>{t.gateTeaser}</b></p>
         <p>{t.gateIntro}</p>
         <div className="calc-gate-grid">
           {field('name', t.gateName, 'text', 'name', true)}
@@ -1556,7 +1574,7 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
               <div className="calc-rec">
                 <b>{t.startHere}: {TRACK_INFO[ranking.rows[0].track].label[lang]}</b><br />
                 {money(ranking.rows[0].amount)} {t.perMo}, {Math.round(ranking.rows[0].pct)}% {t.ofTotal}.{' '}
-                {TRACK_INFO[ranking.rows[0].track].why[lang]}
+                {trackText(niche, lang, ranking.rows[0].track, 'why', TRACK_INFO[ranking.rows[0].track].why[lang])}
               </div>
               {ranking.rows.map((row, idx) => (
                 <div className={`calc-bar${idx === 0 ? ' calc-bar-top' : ''}`} key={row.track}>
@@ -1697,7 +1715,7 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
               <br />
               <b>{t.startHere}: {TRACK_INFO[ranking.rows[0].track].label[lang]}</b>,{' '}
               {money(ranking.rows[0].amount)} {t.perMo}, {Math.round(ranking.rows[0].pct)}% {t.ofTotal}.{' '}
-              {TRACK_INFO[ranking.rows[0].track].why[lang]}
+              {trackText(niche, lang, ranking.rows[0].track, 'why', TRACK_INFO[ranking.rows[0].track].why[lang])}
             </>
           )}
           {breakEvenText() && <><br />{breakEvenText()}</>}
