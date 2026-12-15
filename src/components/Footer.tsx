@@ -1,9 +1,10 @@
-import { Link } from 'react-router-dom';
-import { ADDRESS, EMAIL, PHONE_DISPLAY, PHONE_TEL } from '../site';
+import { Link, useLocation } from 'react-router-dom';
+import { ADDRESS, EMAIL, phoneForPath } from '../site';
 import { useLang } from '../i18n';
 
 export default function Footer() {
   const { t } = useLang();
+  const phone = phoneForPath(useLocation().pathname);
   return (
     <footer>
       <div className="wrap">
@@ -32,7 +33,7 @@ export default function Footer() {
               {t('footer.blurb')}
             </div>
             <div>
-              <a href={PHONE_TEL}>{PHONE_DISPLAY}</a> ·{' '}
+              {phone ? <><a href={phone.tel}>{phone.display}</a> ·{' '}</> : null}
               <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
             </div>
             <div>{ADDRESS}</div>

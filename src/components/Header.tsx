@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { bookingPropsForPath, PHONE_DISPLAY, PHONE_TEL } from '../site';
+import { bookingPropsForPath, phoneForPath } from '../site';
 import { LangToggle, useLang, type TranslationKey } from '../i18n';
 
 export function scrollToSection(id: string) {
@@ -18,7 +18,9 @@ const NAV: { to: string; labelKey: TranslationKey; end?: boolean }[] = [
 
 export default function Header() {
   const [open, setOpen] = useState(false);
-  const bookingProps = bookingPropsForPath(useLocation().pathname);
+  const pathname = useLocation().pathname.replace(/\/+$/, '') || '/';
+  const bookingProps = bookingPropsForPath(pathname);
+  const phone = phoneForPath(pathname);
   const { lang, setLang, t } = useLang();
   const close = () => setOpen(false);
 
@@ -42,13 +44,11 @@ export default function Header() {
           </a>
         </nav>
         <div className="header-actions">
-          <a className="header-phone" href={PHONE_TEL}>
-            {PHONE_DISPLAY}
-          </a>
-          <a className="btn btn-blue btn-small header-book" {...bookingProps} aria-label={t('nav.bookCall')}>
+          {phone ? <a className="header-phone" href={phone.tel}>{phone.display}</a> : null}
+{pathname !== '/careers' ? <a className="btn btn-blue btn-small header-book" {...bookingProps} aria-label={t('nav.bookCall')}>
             <span className="book-label-full">{t('nav.bookCall')}</span>
             <span className="book-label-short" aria-hidden="true">{t('nav.bookCallShort')}</span>
-          </a>
+          </a> : null}
           <LangToggle lang={lang} onChange={setLang} />
           <button
             className="menu-btn"
@@ -77,12 +77,8 @@ export default function Header() {
           <a href="#contact" onClick={(e) => { e.preventDefault(); close(); scrollToSection('contact'); }}>
             {t('nav.contact')}
           </a>
-          <a {...bookingProps} onClick={close}>
-            {t('nav.bookCall')}
-          </a>
-          <a href={PHONE_TEL} onClick={close}>
-            {t('nav.call', { phone: PHONE_DISPLAY })}
-          </a>
+          {pathname !== '/careers' ? <a {...bookingProps} onClick={close}>{t('nav.bookCall')}</a> : null}
+          {phone ? <a href={phone.tel} onClick={close}>{t('nav.call', { phone: phone.display })}</a> : null}
         </div>
       </div>
     </header>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { bookingPropsForPath, EMAIL, PHONE_DISPLAY, PHONE_SMS, PHONE_TEL } from '../site';
+import { bookingPropsForPath, EMAIL, phoneForPath } from '../site';
 import { useLang } from '../i18n';
 
 // The chat widget is the provider's official install: the loader script
@@ -48,7 +48,10 @@ export default function ChatWidget() {
   const [panelOpen, setPanelOpen] = useState(false);
   const [retired, setRetired] = useState(false);
   const retiredRef = useRef(false);
-  const bookingProps = bookingPropsForPath(useLocation().pathname);
+  const pathname = useLocation().pathname.replace(/\/+$/, '') || '/';
+  const bookingProps = bookingPropsForPath(pathname);
+  const phone = phoneForPath(pathname);
+  const bookLabel = pathname === '/enterprise' ? t('enterprise.ctaButton') : pathname === '/staffing' || pathname === '/careers' ? t('staffing.ctaButton') : pathname === '/automation' ? t('automation.ctaButton') : t('nav.bookCall');
 
   useEffect(() => {
     const widgetId = lang === 'es' ? WIDGET_ID_ES : WIDGET_ID;
@@ -153,18 +156,18 @@ export default function ChatWidget() {
         </button>
         <h3>{t('chat.title')}</h3>
         <p>{t('chat.sub')}</p>
-        <a className="chat-opt primary" href={PHONE_TEL} onClick={() => setPanelOpen(false)}>
+        {phone ? <><a className="chat-opt primary" href={phone.tel} onClick={() => setPanelOpen(false)}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.13.96.36 1.9.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0122 16.92z" />
           </svg>
-          {t('nav.call', { phone: PHONE_DISPLAY })}
+          {t('nav.call', { phone: phone.display })}
         </a>
-        <a className="chat-opt" href={PHONE_SMS} onClick={() => setPanelOpen(false)}>
+        <a className="chat-opt" href={phone.sms} onClick={() => setPanelOpen(false)}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z" />
           </svg>
           {t('chat.textUs')}
-        </a>
+        </a></> : null}
         <a className="chat-opt" href={`mailto:${EMAIL}`} onClick={() => setPanelOpen(false)}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <rect x="2" y="4" width="20" height="16" rx="2" />
@@ -172,13 +175,13 @@ export default function ChatWidget() {
           </svg>
           {t('chat.emailUs')}
         </a>
-        <a className="chat-opt" {...bookingProps} onClick={() => setPanelOpen(false)}>
+        {pathname !== '/careers' ? <a className="chat-opt" {...bookingProps} onClick={() => setPanelOpen(false)}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <rect x="3" y="4" width="18" height="18" rx="2" />
             <path d="M16 2v4M8 2v4M3 10h18" />
           </svg>
-          {t('nav.bookCall')}
-        </a>
+          {bookLabel}
+        </a> : null}
       </div>
     </>
   );

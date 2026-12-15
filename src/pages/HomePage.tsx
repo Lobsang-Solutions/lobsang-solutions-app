@@ -77,7 +77,7 @@ const FAQ: Record<Lang, FaqEntry[]> = {
     },
     {
       q: 'How do government and enterprise teams get started?',
-      a: 'Book a call, call +1 (737) 271-0776, or email contact@lobsangsolutions.com. The first step is a short conversation about the role you need filled.',
+      a: 'Book a talent planning call or email contact@lobsangsolutions.com. The first step is a short conversation about the role you need filled.',
     },
     {
       q: 'What types of staffing does Lobsang Solutions offer?',
@@ -159,7 +159,7 @@ const FAQ: Record<Lang, FaqEntry[]> = {
     },
     {
       q: '¿Cómo empiezan los equipos de gobierno y empresas?',
-      a: 'Reserve una llamada, llame al +1 (737) 271-0776 o escriba a contact@lobsangsolutions.com. El primer paso es una conversación corta sobre el puesto que necesita cubrir.',
+      a: 'Reserve una llamada para planificar personal o escriba a contact@lobsangsolutions.com. El primer paso es una conversación corta sobre el puesto que necesita cubrir.',
     },
     {
       q: '¿Qué tipos de personal ofrece Lobsang Solutions?',

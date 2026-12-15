@@ -7,7 +7,7 @@ import {
   FaqList,
   TickIcon,
 } from '../components/Shared';
-import { STAFFING_BOOKING_PROPS, PHONE_TEL, SEO } from '../site';
+import { STAFFING_BOOKING_PROPS, SEO } from '../site';
 import { useLang, type TranslationKey } from '../i18n';
 
 /**
@@ -236,9 +236,6 @@ export default function StaffingPage() {
         </div>
       </section>
 
-      <p hidden>
-        {t('contact.phone')} <a href={PHONE_TEL}>+1 (737) 271-0776</a>.
-      </p>
     </>
   );
 }

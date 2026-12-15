@@ -1,11 +1,10 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import {
   ADDRESS,
   AUTOMATION_BOOKING_PROPS,
   EMAIL,
-  PHONE_DISPLAY,
-  PHONE_TEL,
+  phoneForPath,
   STAFFING_BOOKING_PROPS,
 } from '../site';
 import { useLang } from '../i18n';
@@ -93,14 +92,17 @@ export function CtaBand({
   buttonLabel,
   orCall = true,
   bookingProps = AUTOMATION_BOOKING_PROPS,
+  extraButtonLabel,
 }: {
   title: string;
   text: string;
   buttonLabel: string;
   orCall?: boolean;
   bookingProps?: typeof AUTOMATION_BOOKING_PROPS | typeof STAFFING_BOOKING_PROPS;
+  extraButtonLabel?: string;
 }) {
   const { t } = useLang();
+  const phone = phoneForPath(useLocation().pathname);
   return (
     <div className="cta-band">
       <div>
@@ -111,9 +113,10 @@ export function CtaBand({
         <a className="btn btn-blue" {...bookingProps}>
           {buttonLabel}
         </a>
-        {orCall ? (
+        {extraButtonLabel ? <a className="btn btn-blue" {...bookingProps} style={{ marginTop: '10px' }}>{extraButtonLabel}</a> : null}
+        {orCall && phone ? (
           <p className="or">
-            {t('shared.orCall')} <a href={PHONE_TEL}>{PHONE_DISPLAY}</a>
+            {t('shared.orCall')} <a href={phone.tel}>{phone.display}</a>
           </p>
         ) : null}
       </div>
@@ -156,6 +159,12 @@ export function AboutSection() {
 
 export function ContactSection() {
   const { t } = useLang();
+  const pathname = useLocation().pathname.replace(/\/+$/, '') || '/';
+  const phone = phoneForPath(pathname);
+  const isEnterprise = pathname === '/enterprise';
+  const isStaffing = pathname === '/staffing';
+  const isCareers = pathname === '/careers';
+  const isAutomation = ['/automation','/missed-call-calculator','/calc','/audit','/discovery-call'].includes(pathname);
   return (
     <section className="section" id="contact">
       <div className="wrap">
@@ -167,15 +176,15 @@ export function ContactSection() {
         <div className="contact-grid">
           <div className="contact-card">
             <h3>Lobsang Solutions LLC</h3>
-            <div className="contact-line">
+            {phone ? <div className="contact-line">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.13.96.36 1.9.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0122 16.92z" />
               </svg>
               <div>
                 <div className="cl-label">{t('contact.phone')}</div>
-                <a href={PHONE_TEL}>{PHONE_DISPLAY}</a>
+                <a href={phone.tel}>{phone.display}</a>
               </div>
-            </div>
+            </div> : null}
             <div className="contact-line">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <rect x="2" y="4" width="20" height="16" rx="2" />
@@ -214,19 +223,11 @@ export function ContactSection() {
             <p>
               {t('home.ctaText')}
             </p>
-            <a className="btn btn-blue" {...AUTOMATION_BOOKING_PROPS}>
-              {t('home.bookAudit')}
-            </a>
-            <a
-              className="btn btn-blue"
-              {...STAFFING_BOOKING_PROPS}
-              style={{ marginTop: '10px' }}
-            >
-              {t('home.bookStaffingCall')}
-            </a>
-            <p className="or">
-              {t('shared.orCall')} <a href={PHONE_TEL}>{PHONE_DISPLAY}</a>
-            </p>
+            {!isEnterprise && !isStaffing && !isCareers ? <a className="btn btn-blue" {...AUTOMATION_BOOKING_PROPS}>{t('home.bookAudit')}</a> : null}
+            {isEnterprise ? <><a className="btn btn-blue" {...STAFFING_BOOKING_PROPS}>{t('enterprise.ctaButton')}</a><a className="btn btn-blue" {...STAFFING_BOOKING_PROPS} style={{ marginTop: '10px' }}>{t('enterprise.capabilityBriefing')}</a></> : null}
+            {isStaffing ? <a className="btn btn-blue" {...STAFFING_BOOKING_PROPS}>{t('staffing.ctaButton')}</a> : null}
+            {!isEnterprise && !isStaffing && !isCareers && !isAutomation ? <a className="btn btn-blue" {...STAFFING_BOOKING_PROPS} style={{ marginTop: '10px' }}>{t('home.bookStaffingCall')}</a> : null}
+            {phone ? <p className="or">{t('shared.orCall')} <a href={phone.tel}>{phone.display}</a></p> : null}
           </div>
         </div>
       </div>
@@ -238,6 +239,7 @@ export function ContactSection() {
 
 export function SimpleShell({ children }: { children: ReactNode }) {
   const { t } = useLang();
+  const phone = phoneForPath(useLocation().pathname);
   return (
     <div className="simple-page">
       <header>
@@ -253,7 +255,7 @@ export function SimpleShell({ children }: { children: ReactNode }) {
           <p className="fname">Lobsang Solutions LLC</p>
           <p className="fmeta">{ADDRESS}</p>
           <p className="fmeta">
-            <a href={PHONE_TEL}>{PHONE_DISPLAY}</a> ·{' '}
+            {phone ? <><a href={phone.tel}>{phone.display}</a> ·{' '}</> : null}
             <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
           </p>
           <p className="flinks">

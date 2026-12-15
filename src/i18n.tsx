@@ -98,7 +98,7 @@ const en = {
   'nav.main': 'Main',
   'nav.homeAria': 'Lobsang Solutions home',
   'header.language': 'Language / Idioma',
-  'header.bookStaffingCall': 'Book a staffing call',
+  'header.bookStaffingCall': 'Book a talent planning call',
 
   /* footer */
   'footer.privacy': 'Privacy Policy',
@@ -146,8 +146,8 @@ const en = {
     'Lobsang Solutions LLC helps local businesses answer every call and book every job, and helps government and enterprise teams find the people they need.',
   'home.subStaffing':
     'Lobsang Solutions LLC helps local businesses answer every call and book every job. Government and enterprise teams get architects and engineers across cloud, AI, forward-deployed and production roles, at senior, manager and executive levels.',
-  'home.bookAudit': 'Book a missed-call audit',
-  'home.bookStaffingCall': 'Book a staffing call',
+  'home.bookAudit': 'Book a missed call audit',
+  'home.bookStaffingCall': 'Book a talent planning call',
   'home.learnMore': 'Learn more',
   'home.choosePath': 'Choose your path',
   'home.services': 'Our services',
@@ -214,7 +214,7 @@ const en = {
     '¿Prefiere español? Escríbanos a {email} y le ayudamos en español.',
   'careers.bodyNote':
     'Note: role descriptions below are in English. Headings and the application form are in Spanish, and we are glad to help you in Spanish by email.',
-  'careers.bookStaffingCall': 'Book a staffing discovery call',
+  'careers.bookStaffingCall': 'Book a talent planning call',
   'careers.rolesHeading': 'Open roles and talent pool',
   'careers.searchLabel': 'Search roles or skills',
   'careers.searchPlaceholder': 'e.g. Fabric, Epic, React',
@@ -400,16 +400,16 @@ const en = {
   'automation.faq7a': 'Yes. We build clean, professional websites for local businesses. The site says what you do, where you work, and how to reach you, with tap-to-call and online booking built in.',
   'automation.faq8q': 'Where do you work?',
   'automation.faq8a': 'Austin, Travis County and beyond.',
-  'automation.ctaTitle': 'Stop losing jobs to missed calls.',
+  'automation.ctaTitle': 'Ready to talk?',
   'automation.ctaText': 'Book a free missed-call audit. Thirty minutes. We show you where jobs slip away, and what your assistant would do differently.',
-  'automation.ctaButton': 'Book your free audit',
+  'automation.ctaButton': 'Book a missed call audit',
 
   /* enterprise page */
   'enterprise.heroKicker': 'For Government & Enterprise',
   'enterprise.heroTitle': 'The right people for the job, on your team, fast.',
   'enterprise.heroSub1': 'IT staffing for government and enterprise teams across Texas and nationwide.',
   'enterprise.heroSub2': 'Architects and engineers across cloud, AI, forward-deployed and production roles, at senior, manager and executive levels, along with web developers and front-end developers.',
-  'enterprise.bookCall': 'Book a call',
+  'enterprise.bookCall': 'Book a project scoping call',
   'enterprise.seeRoles': 'See the roles we staff',
   'enterprise.proof1Strong': 'Texas & nationwide',
   'enterprise.proof1': 'Staffing across the whole state and the country',
@@ -500,10 +500,11 @@ const en = {
   'enterprise.faq7q': 'How does pricing work for IT staffing?',
   'enterprise.faq7a': 'Pricing depends on the role, the level of experience needed, and how long you need the person. We discuss the rate for a role on the first call, before any placement work starts.',
   'enterprise.faq8q': 'How do we get started?',
-  'enterprise.faq8a': 'Book a call, call +1 (737) 271-0776, or email contact@lobsangsolutions.com. The first step is a short conversation about the role you need filled.',
-  'enterprise.ctaTitle': 'Tell us the role. We will give you a straight answer.',
+  'enterprise.faq8a': 'Book a project scoping call or email contact@lobsangsolutions.com. The first step is a short conversation about the role you need filled.',
+  'enterprise.ctaTitle': 'Ready to talk?',
   'enterprise.ctaText': 'Book a call and describe the role, the team, and the timeline. We say plainly whether we are the right fit.',
-  'enterprise.ctaButton': 'Book a call',
+  'enterprise.ctaButton': 'Book a project scoping call',
+  'enterprise.capabilityBriefing': 'Schedule a capability briefing',
 
   /* staffing page */
   'staffing.heroKicker': 'IT Staffing Service',
@@ -511,7 +512,7 @@ const en = {
   'staffing.heroSub1': 'IT staffing for government and enterprise teams across Texas and nationwide.',
   'staffing.heroSub2': 'Senior architects, engineers, cloud, forward-deployed and AI engineers, product engineers, and web and front-end developers. On 1099 or W2.',
   'staffing.heroSub3': 'Tell us the role. We source and vet candidates for it, fast, once you describe it. No bench, no promises we cannot keep.',
-  'staffing.bookCall': 'Book a call',
+  'staffing.bookCall': 'Book a talent planning call',
   'staffing.seeRoles': 'See the roles',
   'staffing.proof1Strong': 'Texas & nationwide',
   'staffing.proof1': 'Staffing across the whole state and the country',
@@ -598,10 +599,10 @@ const en = {
   'staffing.faq8q': 'How does pricing work for IT staffing?',
   'staffing.faq8a': 'Pricing depends on the role, the level of experience needed, and how long you need the person. We discuss the rate for a role on the first call, before any placement work starts.',
   'staffing.faq9q': 'How do we get started?',
-  'staffing.faq9a': 'Book a call, call +1 (737) 271-0776, or email contact@lobsangsolutions.com. The first step is a short conversation about the role you need filled.',
-  'staffing.ctaTitle': 'Tell us the role. We will give you a straight answer.',
+  'staffing.faq9a': 'Book a talent planning call or email contact@lobsangsolutions.com. The first step is a short conversation about the role you need filled.',
+  'staffing.ctaTitle': 'Ready to talk?',
   'staffing.ctaText': 'Book a call and describe the role, the team, and the timeline. We say plainly whether we are the right fit.',
-  'staffing.ctaButton': 'Book a call',
+  'staffing.ctaButton': 'Book a talent planning call',
 } as const;
 
 export type TranslationKey = keyof typeof en;
@@ -624,7 +625,7 @@ const es: Record<TranslationKey, string> = {
   'nav.main': 'Principal',
   'nav.homeAria': 'Inicio de Lobsang Solutions',
   'header.language': 'Language / Idioma',
-  'header.bookStaffingCall': 'Reservar una llamada sobre personal',
+  'header.bookStaffingCall': 'Reserve una llamada para planificar personal',
 
   'footer.privacy': 'Política de privacidad',
   'footer.terms': 'Términos del servicio',
@@ -671,8 +672,8 @@ const es: Record<TranslationKey, string> = {
     'Lobsang Solutions LLC ayuda a negocios locales a contestar cada llamada y reservar cada trabajo, y ayuda a equipos de gobierno y empresas a encontrar a las personas que necesitan.',
   'home.subStaffing':
     'Lobsang Solutions LLC ayuda a negocios locales a contestar cada llamada y reservar cada trabajo. Los equipos de gobierno y empresas reciben arquitectos e ingenieros de nube, inteligencia artificial, roles integrados con el cliente y producción, en niveles senior, gerencial y ejecutivo.',
-  'home.bookAudit': 'Reservar una revisión de llamadas perdidas',
-  'home.bookStaffingCall': 'Reservar una llamada sobre personal',
+  'home.bookAudit': 'Reserve su auditoría de llamadas perdidas',
+  'home.bookStaffingCall': 'Reserve una llamada para planificar personal',
   'home.learnMore': 'Más información',
   'home.choosePath': 'Elija su camino',
   'home.services': 'Nuestros servicios',
@@ -738,7 +739,7 @@ const es: Record<TranslationKey, string> = {
     '¿Prefiere español? Escríbanos a {email} y le ayudamos en español.',
   'careers.bodyNote':
     'Nota: las descripciones de los puestos están en inglés. Los títulos y el formulario de postulación están en español, y con gusto le ayudamos en español por correo.',
-  'careers.bookStaffingCall': 'Reservar una llamada sobre personal',
+  'careers.bookStaffingCall': 'Reserve una llamada para planificar personal',
   'careers.rolesHeading': 'Puestos abiertos y reserva de talento',
   'careers.searchLabel': 'Buscar puestos o habilidades',
   'careers.searchPlaceholder': 'ej. Fabric, Epic, React',
@@ -926,16 +927,16 @@ const es: Record<TranslationKey, string> = {
   'automation.faq7a': 'Sí. Hacemos sitios web limpios y profesionales para negocios locales. El sitio dice qué hace, dónde trabaja y cómo contactarle, con llamada con un toque y reservas en línea incluidas.',
   'automation.faq8q': '¿Dónde trabajan?',
   'automation.faq8a': 'Austin, el condado de Travis y más allá.',
-  'automation.ctaTitle': 'Deje de perder trabajos por llamadas perdidas.',
+  'automation.ctaTitle': '¿Listo para hablar?',
   'automation.ctaText': 'Reserve una revisión gratuita de llamadas perdidas. Treinta minutos. Le mostramos dónde se escapan los trabajos y qué haría diferente su asistente.',
-  'automation.ctaButton': 'Reserve su revisión gratuita',
+  'automation.ctaButton': 'Reserve su auditoría de llamadas perdidas',
 
   /* enterprise page */
   'enterprise.heroKicker': 'Para gobierno y empresas',
   'enterprise.heroTitle': 'Las personas indicadas para el trabajo, en su equipo, rápido.',
   'enterprise.heroSub1': 'Personal de tecnología para equipos de gobierno y empresas en Texas y todo el país.',
   'enterprise.heroSub2': 'Arquitectos e ingenieros de nube, inteligencia artificial, roles integrados con el cliente y producción, en niveles senior, gerencial y ejecutivo, además de desarrolladores web y front-end.',
-  'enterprise.bookCall': 'Reservar una llamada',
+  'enterprise.bookCall': 'Reserve una llamada para definir su proyecto',
   'enterprise.seeRoles': 'Ver los puestos que cubrimos',
   'enterprise.proof1Strong': 'Texas y todo el país',
   'enterprise.proof1': 'Personal en todo el estado y el país',
@@ -1026,10 +1027,11 @@ const es: Record<TranslationKey, string> = {
   'enterprise.faq7q': '¿Cómo funciona el precio del personal de tecnología?',
   'enterprise.faq7a': 'El precio depende del puesto, el nivel de experiencia necesario y cuánto tiempo necesite a la persona. Hablamos de la tarifa en la primera llamada, antes de empezar cualquier trabajo de colocación.',
   'enterprise.faq8q': '¿Cómo empezamos?',
-  'enterprise.faq8a': 'Reserve una llamada, llame al +1 (737) 271-0776 o escriba a contact@lobsangsolutions.com. El primer paso es una conversación corta sobre el puesto que necesita cubrir.',
-  'enterprise.ctaTitle': 'Cuéntenos el puesto. Le daremos una respuesta directa.',
+  'enterprise.faq8a': 'Reserve una llamada para definir su proyecto o escriba a contact@lobsangsolutions.com. El primer paso es una conversación corta sobre el puesto que necesita cubrir.',
+  'enterprise.ctaTitle': '¿Listo para hablar?',
   'enterprise.ctaText': 'Reserve una llamada y describa el puesto, el equipo y los plazos. Le decimos con claridad si somos la opción indicada.',
-  'enterprise.ctaButton': 'Reservar una llamada',
+  'enterprise.ctaButton': 'Reserve una llamada para definir su proyecto',
+  'enterprise.capabilityBriefing': 'Programe una presentación de capacidades',
 
   /* staffing page */
   'staffing.heroKicker': 'Servicio de personal de tecnología',
@@ -1037,7 +1039,7 @@ const es: Record<TranslationKey, string> = {
   'staffing.heroSub1': 'Personal de tecnología para equipos de gobierno y empresas en Texas y todo el país.',
   'staffing.heroSub2': 'Arquitectos senior, ingenieros, nube, ingenieros integrados con el cliente y de inteligencia artificial, ingenieros de producto, y desarrolladores web y front-end. Con 1099 o W2.',
   'staffing.heroSub3': 'Cuéntenos el puesto. Buscamos y verificamos candidatos para él, rápido, cuando usted lo describa. Sin banca de candidatos, sin promesas que no podamos cumplir.',
-  'staffing.bookCall': 'Reservar una llamada',
+  'staffing.bookCall': 'Reserve una llamada para planificar personal',
   'staffing.seeRoles': 'Ver los puestos',
   'staffing.proof1Strong': 'Texas y todo el país',
   'staffing.proof1': 'Personal en todo el estado y el país',
@@ -1124,10 +1126,10 @@ const es: Record<TranslationKey, string> = {
   'staffing.faq8q': '¿Cómo funciona el precio del personal de tecnología?',
   'staffing.faq8a': 'El precio depende del puesto, el nivel de experiencia necesario y cuánto tiempo necesite a la persona. Hablamos de la tarifa en la primera llamada, antes de empezar cualquier trabajo de colocación.',
   'staffing.faq9q': '¿Cómo empezamos?',
-  'staffing.faq9a': 'Reserve una llamada, llame al +1 (737) 271-0776 o escriba a contact@lobsangsolutions.com. El primer paso es una conversación corta sobre el puesto que necesita cubrir.',
-  'staffing.ctaTitle': 'Cuéntenos el puesto. Le daremos una respuesta directa.',
+  'staffing.faq9a': 'Reserve una llamada para planificar personal o escriba a contact@lobsangsolutions.com. El primer paso es una conversación corta sobre el puesto que necesita cubrir.',
+  'staffing.ctaTitle': '¿Listo para hablar?',
   'staffing.ctaText': 'Reserve una llamada y describa el puesto, el equipo y los plazos. Le decimos con claridad si somos la opción indicada.',
-  'staffing.ctaButton': 'Reservar una llamada',
+  'staffing.ctaButton': 'Reserve una llamada para planificar personal',
 };
 
 export const DICTIONARY: Record<Lang, Record<TranslationKey, string>> = {

@@ -35,10 +35,22 @@ export const STAFFING_BOOKING_PROPS = {
 export const BOOKING_PROPS = AUTOMATION_BOOKING_PROPS;
 
 /** Shared chrome (header, chat) follows the page audience. */
-export function bookingPropsForPath(pathname: string) {
+export function bookingPropsForPath(raw: string) {
+  const pathname = raw.length > 1 ? raw.replace(/\/+$/, '') : raw;
   return pathname === '/enterprise' || pathname === '/staffing' || pathname === '/careers'
     ? STAFFING_BOOKING_PROPS
     : AUTOMATION_BOOKING_PROPS;
+}
+/* One phone per audience, never listed together (Dec 15). Automation
+   737 only. Enterprise/staffing 844 only after routing verified, so
+   until then no phone displayed on those pages (email + booking). */
+export const ENTERPRISE_PHONE_VERIFIED = false;
+export function phoneForPath(raw: string) {
+  const pathname = raw.length > 1 ? raw.replace(/\/+$/, '') : raw;
+  if (pathname === '/enterprise' || pathname === '/staffing' || pathname === '/careers' || pathname === '/staffing-discovery-call') {
+    return ENTERPRISE_PHONE_VERIFIED ? { display: '+1 (844) 484-3939', tel: 'tel:+18444843939', sms: 'sms:+18444843939' } : null;
+  }
+  return { display: PHONE_DISPLAY, tel: PHONE_TEL, sms: PHONE_SMS };
 }
 
 export interface SeoData {

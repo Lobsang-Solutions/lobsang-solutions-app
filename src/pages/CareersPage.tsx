@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import Seo from '../components/Seo';
 import { JOB_CATEGORIES, JOBS, OPEN_JOBS, type Job } from '../data/jobs';
 import { useLang, type Translator } from '../i18n';
-import { EMAIL, SITE_URL, STAFFING_BOOKING_PROPS } from '../site';
+import { EMAIL, SITE_URL } from '../site';
 import '../careers.css';
 
 /**
@@ -408,11 +408,6 @@ export default function CareersPage() {
               {withEmailLink(t('careers.spanishHelp', { email: EMAIL }))}
             </p>
           )}
-          <div className="careers-hero-actions">
-            <a className="btn btn-blue" {...STAFFING_BOOKING_PROPS}>
-              {t('careers.bookStaffingCall')}
-            </a>
-          </div>
         </div>
       </section>
 
@@ -750,9 +745,6 @@ export default function CareersPage() {
             <Link to="/privacy-policy">{privacyLabel}</Link>
             {privacyAfter ?? ''}
           </p>
-          <a className="btn btn-blue" {...STAFFING_BOOKING_PROPS}>
-            {t('careers.bookStaffingCall')}
-          </a>
         </section>
       </div>
     </div>
