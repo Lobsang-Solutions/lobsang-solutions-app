@@ -136,6 +136,25 @@ body.demo .sec.track-hidden,body.demo #quizStep.track-hidden,body.public .sec.tr
 .breakEven{background:#eaf4fe;border-radius:8px;padding:12px 14px;margin-top:12px;font-weight:700;color:var(--navy)}
 .total .breakEven{background:rgba(255,255,255,.12);color:#fff}
 @media(max-width:640px){.picker{grid-template-columns:1fr}.picker label{width:100%}}
+.sizeBox{border:1px solid var(--line);border-radius:12px;padding:16px;margin:16px 0;background:var(--soft)}
+.sizeBox legend{font-weight:800;color:var(--navy);padding:0 6px}.sizeGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sizeGrid p{font-weight:800;color:var(--navy);margin-bottom:6px}
+.segOpts{display:flex;flex-wrap:wrap;gap:8px}.segOpts label{border:2px solid var(--line);background:#fff;border-radius:999px;padding:9px 13px;cursor:pointer;font-weight:700;min-height:44px;display:inline-flex;align-items:center;gap:6px}
+.segOpts label:has(input:checked){border-color:#0f6fd0;background:#eaf4fe;color:var(--navy)}.segOpts input{accent-color:#0f6fd0;width:18px;height:18px}
+.oneqToggle{display:flex;gap:10px;align-items:center;font-weight:800;color:var(--navy);margin-top:14px;min-height:44px;cursor:pointer}.oneqToggle input{width:22px;height:22px;accent-color:#0f6fd0}
+.branchGate{border:2px solid #cfe4fb;background:#f6fbff;border-radius:10px;padding:14px;margin:12px 0}.branchGate p{font-weight:800;color:var(--navy);margin-bottom:8px}
+.branchNote{background:#fff8e1;border:1px solid #f0d48a;border-radius:10px;padding:12px 14px;margin:12px 0;font-weight:700;color:var(--navy)}
+.branchNote button{margin-top:10px;padding:12px 16px;border:0;border-radius:8px;background:#0f6fd0;color:#fff;font-weight:800;cursor:pointer;min-height:44px}
+.field.branch-hidden,.branch-hidden{display:none!important}
+body.oneq .sec .field{display:none}body.oneq .sec .field.qactive{display:block}
+body.oneq .sec .sresult{display:none}body.oneq .sec.qdone .sresult{display:block}
+.qnav{display:none;gap:10px;align-items:center;justify-content:space-between;margin-top:16px;flex-wrap:wrap}
+body.oneq .qnav{display:flex}.qnav .qcount{font-weight:800;color:var(--muted)}
+.qnav button{padding:13px 20px;border-radius:8px;border:2px solid #0f6fd0;background:#fff;color:var(--navy);font-weight:800;cursor:pointer;min-height:44px}
+.qnav button.qnext{background:#0f6fd0;color:#fff}.qnav button:disabled{opacity:.4}
+.segmentBox{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:14px;margin-top:16px;color:#fff}
+.segmentBox b{color:#fff}.segmentBox .otherLeaks{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.segmentBox .otherLeaks button{padding:11px 14px;border-radius:999px;border:2px solid #fff;background:transparent;color:#fff;font-weight:800;cursor:pointer;min-height:44px}.segmentBox .insight{font-size:17px;margin:8px 0}.segmentBox .segLabel{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#bcd7f2;font-weight:800}
+@media(max-width:640px){.sizeGrid{grid-template-columns:1fr}.qnav button{flex:1}}
 </style>
 <style>
 .lang-toggle{display:inline-flex;align-items:center;gap:2px;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:3px;margin-left:10px;vertical-align:middle;background:rgba(255,255,255,.06)}
@@ -229,6 +248,34 @@ header :focus-visible,footer :focus-visible,.total :focus-visible{outline-color:
 </div>
 <button type="button" class="everything" id="pickEverything">Show me everything / biggest leak</button>
 <p class="pickerError" id="pickerError" role="alert"></p>
+<fieldset class="sizeBox" id="sizeBox"><legend data-en="How big is your shop? Optional" data-es="¿Qué tamaño tiene su negocio? Opcional">How big is your shop? Optional</legend>
+<p class="small" data-en="This only sets sensible ranges and defaults. A solo handyman and a large crew should not get the same questions or numbers. You can change every number." data-es="Esto solo ajusta rangos y valores sensatos. Un trabajador solo y un equipo grande no deben recibir las mismas preguntas ni números. Puede cambiar cada número.">This only sets sensible ranges and defaults. A solo handyman and a large crew should not get the same questions or numbers. You can change every number.</p>
+<div class="sizeGrid"><div><p data-en="Crew size, including you" data-es="Tamaño del equipo, incluyéndolo a usted">Crew size, including you</p><div class="segOpts" role="radiogroup" aria-label="Crew size">
+<label><input type="radio" name="sizeCrew" value="solo"><span data-en="Just me" data-es="Solo yo">Just me</span></label>
+<label><input type="radio" name="sizeCrew" value="2-3">2-3</label>
+<label><input type="radio" name="sizeCrew" value="4-9">4-9</label>
+<label><input type="radio" name="sizeCrew" value="10+">10+</label></div></div>
+<div><p data-en="Monthly revenue, optional" data-es="Ingresos mensuales, opcional">Monthly revenue, optional</p><div class="segOpts" role="radiogroup" aria-label="Monthly revenue">
+<label><input type="radio" name="sizeRevenue" value="under10k"><span data-en="Under $10k" data-es="Menos de $10k">Under $10k</span></label>
+<label><input type="radio" name="sizeRevenue" value="10-50k">$10k-$50k</label>
+<label><input type="radio" name="sizeRevenue" value="over50k"><span data-en="Over $50k" data-es="Más de $50k">Over $50k</span></label>
+<label><input type="radio" name="sizeRevenue" value="skip"><span data-en="Prefer not to say" data-es="Prefiero no decir">Prefer not to say</span></label></div></div></div>
+<div id="drillSmall" class="branchGate" style="display:none"><p data-en="When you are on a job, who answers the phone?" data-es="Cuando está en un trabajo, ¿quién contesta el teléfono?">When you are on a job, who answers the phone?</p><div class="segOpts">
+<label><input type="radio" name="whoAnswers" value="nobody"><span data-en="Nobody, it rings out" data-es="Nadie, suena sin respuesta">Nobody, it rings out</span></label>
+<label><input type="radio" name="whoAnswers" value="me"><span data-en="Me, when I can" data-es="Yo, cuando puedo">Me, when I can</span></label>
+<label><input type="radio" name="whoAnswers" value="software"><span data-en="Software / transcript only" data-es="Software / solo transcripción">Software / transcript only</span></label>
+<label><input type="radio" name="whoAnswers" value="helper"><span data-en="Family or helper" data-es="Familia o ayudante">Family or helper</span></label></div></div>
+<div id="drillLarge" class="branchGate" style="display:none"><p data-en="Bigger shop check: how do calls and leads get handled today?" data-es="Negocio más grande: ¿cómo se manejan hoy llamadas y contactos?">Bigger shop check: how do calls and leads get handled today?</p><div class="segOpts">
+<label><input type="radio" name="whoAnswersLarge" value="office"><span data-en="Office / dispatcher" data-es="Oficina / despachador">Office / dispatcher</span></label>
+<label><input type="radio" name="whoAnswersLarge" value="overflow"><span data-en="Office, but overflow is missed" data-es="Oficina, pero se pierden llamadas extra">Office, but overflow is missed</span></label>
+<label><input type="radio" name="whoAnswersLarge" value="software"><span data-en="Software, no human follow up" data-es="Software, sin seguimiento humano">Software, no human follow up</span></label>
+<label><input type="radio" name="whoAnswersLarge" value="none"><span data-en="No clear owner" data-es="Sin responsable claro">No clear owner</span></label></div>
+<p style="margin-top:12px" data-en="How many locations or crews?" data-es="¿Cuántas ubicaciones o equipos?">How many locations or crews?</p><div class="segOpts">
+<label><input type="radio" name="locations" value="1">1</label>
+<label><input type="radio" name="locations" value="2-3">2-3</label>
+<label><input type="radio" name="locations" value="4+">4+</label></div></div>
+<label class="oneqToggle"><input type="checkbox" id="oneqToggle"><span data-en="One question at a time, like a short quiz" data-es="Una pregunta a la vez, como un cuestionario corto">One question at a time, like a short quiz</span></label>
+</fieldset>
 <p class="progressText">Pick your type of business</p><div class="presets" role="group" aria-label="Pick your type of business">
 <button type="button" data-preset="home" class="on" aria-pressed="true">Roofing / HVAC / Plumbing</button>
 <button type="button" data-preset="dental" aria-pressed="false">Dental / Clinics</button>
@@ -253,7 +300,7 @@ header :focus-visible,footer :focus-visible,.total :focus-visible{outline-color:
 <input id="valueRange" type="range" min="0" max="10000" step="10" value="1500"><div class="scale"><span>$0</span><span>$10,000</span></div></div><div class="field"><label for="closeRange">Calls you book when you answer<span class="num"><input id="closeNum" type="number" min="0" step="1" value="30" inputmode="numeric">%</span></label>
 <input id="closeRange" type="range" min="0" max="100" step="1" value="30"><div class="scale"><span>0%</span><span>100%</span></div></div><div class="field"><label for="recoverRange">Missed calls your assistant recovers<span class="num"><input id="recoverNum" type="number" min="0" step="1" value="50" inputmode="numeric">%</span></label>
 <input id="recoverRange" type="range" min="0" max="100" step="1" value="50"><div class="scale"><span>0%</span><span>100%</span></div></div>
-<div class="sresult"><div class="srow"><span>Missed calls</span><b id="missedCount">-</b></div><div class="srow"><span>Jobs lost</span><b id="missedJobs">-</b></div><div class="srow"><span>Revenue leaking</span><b id="missedLeak">-</b></div><div class="srow"><span>Your assistant recovers</span><b id="missedGain">-</b></div></div><p class="breakEven" id="missedBreakEven"></p></section><section class="card sec" id="reviews">
+<div class="sresult"><div class="srow"><span>Missed calls</span><b id="missedCount">-</b></div><div class="srow"><span>Gross job value at risk</span><b id="missedGross">-</b></div><div class="srow"><span>Jobs lost</span><b id="missedJobs">-</b></div><div class="srow"><span>Revenue leaking</span><b id="missedLeak">-</b></div><div class="srow"><span>Your assistant recovers</span><b id="missedGain">-</b></div></div><p class="breakEven" id="missedBreakEven"></p></section><section class="card sec" id="reviews">
 <div class="sechead"><h2>2. Review automation<span class="coveredBadge">Covered, lower priority</span></h2><label class="inc"><input type="checkbox" id="inc-reviews" checked> Include in total</label></div>
 <div class="field"><label for="revJobsRange">Jobs finished per month<span class="num"><input id="revJobsNum" type="number" min="0" step="1" value="40" inputmode="numeric"></span></label>
 <input id="revJobsRange" type="range" min="0" max="600" step="1" value="40"><div class="scale"><span>0</span><span>600</span></div></div><div class="field"><label for="revNowRange">Customers who review you now<span class="num"><input id="revNowNum" type="number" min="0" step="1" value="5" inputmode="numeric">%</span></label>
@@ -269,7 +316,7 @@ header :focus-visible,footer :focus-visible,.total :focus-visible{outline-color:
 <input id="ahValueRange" type="range" min="100" max="10000" step="50" value="1500"><div class="scale"><span>$100</span><span>$10,000</span></div></div><div class="field"><label for="ahCloseRange">Calls you book when you answer<span class="num"><input id="ahCloseNum" type="number" min="0" step="1" value="30" inputmode="numeric">%</span></label>
 <input id="ahCloseRange" type="range" min="0" max="100" step="1" value="30"><div class="scale"><span>0%</span><span>100%</span></div></div><div class="field"><label for="ahRecoverRange">After hours calls your assistant saves<span class="num"><input id="ahRecoverNum" type="number" min="0" step="1" value="50" inputmode="numeric">%</span></label>
 <input id="ahRecoverRange" type="range" min="0" max="100" step="1" value="50"><div class="scale"><span>0%</span><span>100%</span></div></div>
-<div class="sresult"><div class="srow"><span>After hours calls</span><b id="ahCount">-</b></div><div class="srow"><span>Jobs at risk</span><b id="ahJobs">-</b></div><div class="srow"><span>Revenue leaking</span><b id="ahLeak">-</b></div><div class="srow"><span>Your assistant recovers</span><b id="ahGain">-</b></div></div><p class="small">Off in the total by default so it does not double count missed calls above. Turn it on if these are separate calls.</p></section><section class="card sec" id="quotes">
+<div class="sresult"><div class="srow"><span>After hours calls</span><b id="ahCount">-</b></div><div class="srow"><span>Gross job value at risk</span><b id="ahGross">-</b></div><div class="srow"><span>Jobs at risk</span><b id="ahJobs">-</b></div><div class="srow"><span>Revenue leaking</span><b id="ahLeak">-</b></div><div class="srow"><span>Your assistant recovers</span><b id="ahGain">-</b></div></div><p class="small">Off in the total by default so it does not double count missed calls above. Turn it on if these are separate calls.</p></section><section class="card sec" id="quotes">
 <div class="sechead"><h2>4. Quote follow up and old leads<span class="coveredBadge">Covered, lower priority</span></h2><label class="inc"><input type="checkbox" id="inc-quotes" checked> Include in total</label></div>
 <div class="field"><label for="qCountRange">Open quotes sent per month<span class="num"><input id="qCountNum" type="number" min="0" step="1" value="20" inputmode="numeric"></span></label>
 <input id="qCountRange" type="range" min="0" max="100" step="1" value="20"><div class="scale"><span>0</span><span>100</span></div></div><div class="field"><label for="qValueRange">Average quote value<span class="num">$<input id="qValueNum" type="number" min="0" step="100" value="3000" inputmode="numeric"></span></label>
@@ -277,7 +324,9 @@ header :focus-visible,footer :focus-visible,.total :focus-visible{outline-color:
 <input id="qCloseRange" type="range" min="0" max="100" step="1" value="25"><div class="scale"><span>0%</span><span>100%</span></div></div><div class="field"><label for="qLiftRange">Extra wins with steady follow up (points)<span class="num"><input id="qLiftNum" type="number" min="0" step="1" value="3" inputmode="numeric">+ pts</span></label>
 <input id="qLiftRange" type="range" min="0" max="30" step="1" value="3"><div class="scale"><span>0+ pts</span><span>30+ pts</span></div></div>
 <div class="sresult"><div class="srow"><span>Quotes won now</span><b id="qWonNow">-</b></div><div class="srow"><span>Extra jobs won (estimate)</span><b id="qExtraJobs">-</b></div><div class="srow"><span>Extra revenue (estimate)</span><b id="qGain">-</b></div></div><p class="small">Estimate only. Follow up texts and emails go out for you until the customer says yes or no. Old quotes and old leads can be worked the same way.</p></section><section class="card sec" id="speed">
-<div class="sechead"><h2>5. Speed to lead and website chat<span class="coveredBadge">Covered, lower priority</span></h2><label class="inc"><input type="checkbox" id="inc-speed"> Include in total</label></div>
+<div class="sechead"><h2>5. Speed to lead and website chat<span class="coveredBadge">Covered, lower priority</span></h2><label class="inc"><input type="checkbox" id="inc-speed"> Include in total</label></div><div class="branchGate" id="speedGate"><p data-en="Do you get website, Google or ad leads?" data-es="¿Recibe contactos de su sitio web, Google o anuncios?">Do you get website, Google or ad leads?</p><div class="segOpts">
+<label><input type="radio" name="speedHasLeads" value="yes"><span data-en="Yes" data-es="Sí">Yes</span></label>
+<label><input type="radio" name="speedHasLeads" value="no"><span data-en="No, mostly phone calls" data-es="No, casi todo por teléfono">No, mostly phone calls</span></label></div></div>
 <div class="field"><label for="webLeadsRange">Website and Google leads per month<span class="num"><input id="webLeadsNum" type="number" min="0" step="1" value="20" inputmode="numeric"></span></label>
 <input id="webLeadsRange" type="range" min="0" max="200" step="1" value="20"><div class="scale"><span>0</span><span>200</span></div></div><div class="field"><label for="webHoursRange">Your usual reply time (hours)<span class="num"><input id="webHoursNum" type="number" min="0" step="1" value="4" inputmode="numeric"></span></label>
 <input id="webHoursRange" type="range" min="0" max="48" step="1" value="4"><div class="scale"><span>0</span><span>48</span></div></div><div class="field"><label for="webValueRange">Average job value<span class="num">$<input id="webValueNum" type="number" min="0" step="50" value="1500" inputmode="numeric"></span></label>
@@ -285,7 +334,10 @@ header :focus-visible,footer :focus-visible,.total :focus-visible{outline-color:
 <input id="webCloseRange" type="range" min="0" max="100" step="1" value="20"><div class="scale"><span>0%</span><span>100%</span></div></div><div class="field"><label for="webLiftRange">Extra wins by replying in under a minute (points)<span class="num"><input id="webLiftNum" type="number" min="0" step="1" value="5" inputmode="numeric">+ pts</span></label>
 <input id="webLiftRange" type="range" min="0" max="30" step="1" value="5"><div class="scale"><span>0+ pts</span><span>30+ pts</span></div></div>
 <div class="sresult"><div class="srow"><span>Jobs won now</span><b id="webWonNow">-</b></div><div class="srow"><span>Extra jobs won (estimate)</span><b id="webExtraJobs">-</b></div><div class="srow"><span>Extra revenue (estimate)</span><b id="webGain">-</b></div></div><p class="small">Estimate only. The first shop to reply usually gets the job. Your assistant replies right away, day or night, and books the call.</p></section><section class="card sec" id="crm">
-<div class="sechead"><h2>6. Database Reactivation<span class="coveredBadge">Covered, lower priority</span></h2><label class="inc"><input type="checkbox" id="inc-crm"> Include in total</label></div>
+<div class="sechead"><h2>6. Database Reactivation<span class="coveredBadge">Covered, lower priority</span></h2><label class="inc"><input type="checkbox" id="inc-crm"> Include in total</label></div><div class="branchGate" id="crmGate"><p data-en="Do you have a list of old customers or leads?" data-es="¿Tiene una lista de clientes o contactos anteriores?">Do you have a list of old customers or leads?</p><div class="segOpts">
+<label><input type="radio" name="crmHasList" value="yes"><span data-en="Yes" data-es="Sí">Yes</span></label>
+<label><input type="radio" name="crmHasList" value="no"><span data-en="No list yet" data-es="Todavía no">No list yet</span></label>
+<label><input type="radio" name="crmHasList" value="unsure"><span data-en="Not sure" data-es="No estoy seguro">Not sure</span></label></div></div>
 <div class="field"><label for="crmOldRange">Old customers and leads in your database<span class="num"><input id="crmOldNum" type="number" min="0" step="50" value="500" inputmode="numeric"></span></label>
 <input id="crmOldRange" type="range" min="0" max="5000" step="50" value="500"><div class="scale"><span>0</span><span>5,000</span></div></div><div class="field"><label for="crmReachRange">Still reachable by text or email<span class="num"><input id="crmReachNum" type="number" min="0" step="1" value="60" inputmode="numeric">%</span></label>
 <input id="crmReachRange" type="range" min="0" max="100" step="1" value="60"><div class="scale"><span>0%</span><span>100%</span></div></div><div class="field"><label for="crmReplyRange">Who reply to a friendly offer<span class="num"><input id="crmReplyNum" type="number" min="0" step="1" value="10" inputmode="numeric">%</span></label>
@@ -333,7 +385,7 @@ header :focus-visible,footer :focus-visible,.total :focus-visible{outline-color:
 <div class="row"><span>Your assistant<span class="hint">Free 30 day pilot, then $495 a month</span></span><b>$495 / mo</b></div>
 <div class="row"><span><b>Net gain</b><span class="hint">Won back minus $495</span></span><b class="net" id="netMonth">$0 / mo</b></div>
 <div class="row"><span>Net gain, first year<span class="hint">Pilot month is free</span></span><b class="net" id="netYear">$0</b></div>
-</div><p class="breakEven" id="breakEvenBox"></p><div class="pareto" id="paretoBox"></div><a class="btn" href="https://lobsangsolutions.com/discovery-call">Book my free pilot call</a>
+</div><div class="segmentBox" id="segmentBox" aria-live="polite"></div><p class="breakEven" id="breakEvenBox"></p><div class="pareto" id="paretoBox"></div><a class="btn" href="https://lobsangsolutions.com/discovery-call">Book my free pilot call</a>
 </aside></div>
 <div class="stepnav" id="stepNav"><button type="button" id="stepBack" disabled aria-disabled="true">Back</button><button type="button" class="next" id="stepNext">Next</button></div>
 </main>
@@ -348,36 +400,36 @@ header :focus-visible,footer :focus-visible,.total :focus-visible{outline-color:
 (function(){
 var PRICE=495,WPM=52/12;
 function el(id){return document.getElementById(id)}
-function money(n){return (n<0?'-':'')+'$'+Math.round(Math.abs(n)).toLocaleString('en-US')}
-function cnt(n){return (Math.round(n*10)/10).toLocaleString('en-US',{maximumFractionDigits:1})}
-function v(id){var n=parseFloat(el(id+'Num').value);return isFinite(n)&&n>0?n:0}
+function money(n){if(!isFinite(n))n=0;var r=Math.round(Math.abs(n));return (n<0&&r>0?'-':'')+'$'+r.toLocaleString('en-US')}
+function cnt(n){if(!isFinite(n))n=0;return (Math.round(n*10)/10).toLocaleString('en-US',{maximumFractionDigits:1})}
+function v(id){var n=parseFloat(el(id+'Num').value);return isFinite(n)&&n>0?Math.min(n,10000000):0}
 function pct(id){return Math.min(v(id),100)/100}
 var ids=['missed','value','close','recover','revJobs','revNow','revTarget','revValue','revCalls','revClose','ahCalls','ahValue','ahClose','ahRecover','qCount','qValue','qClose','qLift','webLeads','webHours','webValue','webClose','webLift','crmOld','crmReach','crmReply','crmBook','crmValue','crmRepeat'];
 function calc(){
  var mM=v('missed')*WPM,mJobs=mM*pct('close'),mLeak=mJobs*v('value'),mGain=mLeak*pct('recover');
- el('missedCount').textContent=cnt(mM)+' / month, '+cnt(v('missed')*52)+' / year';
+ el('missedCount').textContent=cnt(mM)+' / month, '+cnt(v('missed')*52)+' / year';if(el('missedGross'))el('missedGross').textContent=money(mM*v('value'))+' / month';
  el('missedJobs').textContent=cnt(mJobs)+' / month';
  el('missedLeak').textContent=money(mLeak)+' / month, '+money(mLeak*12)+' / year';
  el('missedGain').textContent=money(mGain)+' / month';
- var rNow=v('revJobs')*pct('revNow'),rTgt=v('revJobs')*pct('revTarget'),rJobs=v('revCalls')*pct('revClose'),rGain=rJobs*v('revValue');
+ var rNow=v('revJobs')*pct('revNow'),rTgt=v('revJobs')*pct('revTarget'),rJobs=(rTgt>rNow?v('revCalls')*pct('revClose'):0),rGain=rJobs*v('revValue');
  el('revNowCount').textContent=cnt(rNow)+' / month';
  el('revTargetCount').textContent=cnt(rTgt)+' / month (+'+cnt(Math.max(rTgt-rNow,0))+')';
  el('revExtraJobs').textContent=cnt(rJobs)+' / month';
  el('revGain').textContent=money(rGain)+' / month, '+money(rGain*12)+' / year';
  var aM=v('ahCalls')*WPM,aJobs=aM*pct('ahClose'),aLeak=aJobs*v('ahValue'),aGain=aLeak*pct('ahRecover');
- el('ahCount').textContent=cnt(aM)+' / month';
+ el('ahCount').textContent=cnt(aM)+' / month';if(el('ahGross'))el('ahGross').textContent=money(aM*v('ahValue'))+' / month';
  el('ahJobs').textContent=cnt(aJobs)+' / month';
  el('ahLeak').textContent=money(aLeak)+' / month, '+money(aLeak*12)+' / year';
  el('ahGain').textContent=money(aGain)+' / month';
- var qWon=v('qCount')*pct('qClose'),qExtra=v('qCount')*Math.min(v('qLift'),Math.max(0,100-pct('qClose')*100))/100,qGain=qExtra*v('qValue');
+ var qWon=v('qCount')*pct('qClose'),qExtra=v('qCount')*Math.min(Math.min(v('qLift'),30),Math.max(0,100-pct('qClose')*100))/100,qGain=qExtra*v('qValue');
  el('qWonNow').textContent=cnt(qWon)+' / month';
  el('qExtraJobs').textContent=cnt(qExtra)+' / month';
  el('qGain').textContent=money(qGain)+' / month, '+money(qGain*12)+' / year';
- var wWon=v('webLeads')*pct('webClose'),wExtra=v('webLeads')*Math.min(v('webLift'),Math.max(0,100-pct('webClose')*100))/100,wGain=wExtra*v('webValue');
+ var wWon=v('webLeads')*pct('webClose'),wFactor=v('webHours')<=0?0:Math.min(1,v('webHours')/4),wExtra=v('webLeads')*Math.min(Math.min(v('webLift'),30),Math.max(0,100-pct('webClose')*100))/100*wFactor,wGain=wExtra*v('webValue');
  el('webWonNow').textContent=cnt(wWon)+' / month';
  el('webExtraJobs').textContent=cnt(wExtra)+' / month';
  el('webGain').textContent=money(wGain)+' / month, '+money(wGain*12)+' / year';
- var cBook=v('crmOld')*pct('crmReach')*pct('crmReply')*pct('crmBook'),cOne=cBook*v('crmValue'),cMon=cOne*pct('crmRepeat'),cGain=cOne/12+cMon;
+ var cBook=v('crmOld')*pct('crmReach')*pct('crmReply')*pct('crmBook'),cOne=cBook*v('crmValue'),cMon=cOne*pct('crmRepeat'),cGain=(cOne+11*cMon)/12;
  el('crmBookings').textContent=cnt(cBook)+' jobs';
  el('crmOneTime').textContent=money(cOne);
  el('crmMonthly').textContent=money(cMon)+' / month';
@@ -392,11 +444,13 @@ function calc(){
    :/^(qLift|webLift)$/.test(id)?' points':/Value$|^value$/.test(id)?' dollars':'';
   el(id+'Range').setAttribute('aria-valuetext',el(id+'Num').value+unit);});
  var beJobs=v('value')>0?Math.ceil(PRICE/v('value')):0;
- var beText=v('value')>0?('Break-even: save '+beJobs+' job'+(beJobs===1?'':'s')+' a month at '+money(v('value'))+' to cover $495. Estimate only, based on your close and recovery assumptions above.'):'';
+ var beOn=v('value')>0&&(!window.__selectedTracks||!window.__selectedTracks.length||window.__selectedTracks.indexOf('missed')>=0);
+ var beCalls=(v('value')>0&&pct('close')>0&&pct('recover')>0)?Math.ceil(PRICE/(v('value')*pct('close')*pct('recover'))):0;
+ var beText=beOn?('Break-even: save '+beJobs+' job'+(beJobs===1?'':'s')+' a month at '+money(v('value'))+' to cover $495. '+(beCalls?('That is about '+beCalls+' missed calls a month at your close and recovery rates; you entered '+cnt(mM)+' a month. '):'Caution: with close or recovery at zero, missed calls cannot cover $495 under these assumptions. ')+'Estimate only.'+((mJobs*pct('recover'))<beJobs?' Caution: at these assumptions you recover about '+cnt(mJobs*pct('recover'))+' jobs a month, so $495 may not pay for itself from missed calls alone. Judge the free pilot by real booked jobs.':'')):'';
  if(el('missedBreakEven'))el('missedBreakEven').textContent=beText;
  if(el('breakEvenBox'))el('breakEvenBox').textContent=(window.__selectedTracks&&window.__selectedTracks.length===1&&window.__selectedTracks[0]==='missed')?beText:'';
  window.__breakEvenText=beText;
- window.__calcParts=parts;window.__calcTot=tot;if(window.__renderPareto)window.__renderPareto();
+ window.__calcParts=parts;window.__calcTot=tot;window.__calcDetail={missed:{gross:mM*v('value'),leak:mLeak,recovered:mGain,jobsLost:mJobs,recoveredJobs:mJobs*pct('recover')},voice:{gross:aM*v('ahValue'),leak:aLeak,recovered:aGain,jobsLost:aJobs,recoveredJobs:aJobs*pct('ahRecover')},reviews:{recovered:rGain,extraJobs:rJobs},quotes:{recovered:qGain,extraJobs:qExtra},speed:{recovered:wGain,extraJobs:wExtra,factor:wFactor},crm:{recovered:cGain,bookings:cBook,oneTime:cOne,monthlyRepeat:cMon}};if(window.__renderPareto)window.__renderPareto();
 }
 ids.forEach(function(id){
  var lab=el(id+'Range').closest?el(id+'Range').closest('.field'):null;
@@ -437,6 +491,7 @@ function summary(){
  [['Missed calls','t-missed'],['Review automation','t-reviews'],['After hours voice','t-voice'],['Quote follow up','t-quotes'],['Speed to lead','t-speed'],['Database Reactivation','t-crm']].forEach(function(r){lines.push(r[0]+': '+el(r[1]).textContent)});
  if(window.__paretoLines)window.__paretoLines().forEach(function(l){lines.push(l)});
  if(window.__breakEvenText)lines.push(window.__breakEvenText);
+ if(window.__segmentLine)lines.push(window.__segmentLine);
  lines.push('Tracks checked: '+((window.__selectedTracks||[]).join(', ')||'everything'));
  lines.push('Business type: '+PRESETS[currentNiche].label);
  var inp=[];ids.forEach(function(id){inp.push(id+'='+el(id+'Num').value)});lines.push('Calculator answers: '+inp.join(', '));
@@ -495,7 +550,7 @@ el('copyBtn').addEventListener('click',function(){
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(el('summaryText').value).catch(function(){try{document.execCommand('copy')}catch(e){}});
  el('copyBtn').textContent='Copied';
 });
-function calcLink(){var q=(window.__selectedTracks&&window.__selectedTracks.length)?'&quiz='+(window.__selectedTracks.length===6?'everything':window.__selectedTracks.map(function(k){return {missed:'missed-calls',voice:'after-hours',reviews:'reviews',quotes:'quote-follow-up',crm:'database-reactivation',speed:'speed-to-lead'}[k]}).join(',')):'';return 'https://lobsangsolutions.com/missed-call-calculator?niche='+currentNiche+q;}
+function calcLink(){var q=(window.__selectedTracks&&window.__selectedTracks.length)?'&quiz='+(window.__selectedTracks.length===6?'everything':window.__selectedTracks.map(function(k){return {missed:'missed-calls',voice:'after-hours',reviews:'reviews',quotes:'quote-follow-up',crm:'database-reactivation',speed:'speed-to-lead'}[k]}).join(',')):'';return 'https://lobsangsolutions.com/missed-call-calculator?niche='+currentNiche+q+(window.__sizeParams||'');}
 window.__calcLink=calcLink;
 window.__refreshSummary=function(){calc();if(unlocked)el('summaryText').value=summary();};
 function shareSummary(){
@@ -506,6 +561,7 @@ function shareSummary(){
  [['Missed calls','t-missed'],['Review automation','t-reviews'],['After hours voice','t-voice'],['Quote follow up','t-quotes'],['Speed to lead','t-speed'],['Database Reactivation','t-crm']].forEach(function(r){if(el(r[1]).textContent!=='off')lines.push(r[0]+': '+el(r[1]).textContent)});
  if(window.__paretoLines)window.__paretoLines().forEach(function(l){lines.push(l)});
  if(window.__breakEvenText)lines.push(window.__breakEvenText);
+ if(window.__segmentLine)lines.push(window.__segmentLine);
  lines.push('Free 30 day pilot, then $495 a month.');
  lines.push('See the calculator: '+calcLink());
  lines.push('Book a free pilot call: https://lobsangsolutions.com/discovery-call');
@@ -546,7 +602,7 @@ function buildPrint(){
  +'<tr><td>Your assistant (free 30 day pilot, then $495 a month)</td><td>$495 / mo</td></tr>'
  +'<tr class="pnet"><td><b>Net gain</b></td><td>'+esc(el('netMonth').textContent)+'</td></tr>'
  +'<tr class="pnet"><td>Net gain, first year (pilot month free)</td><td>'+esc(el('netYear').textContent)+'</td></tr></table>'
- +(window.__paretoHtml?window.__paretoHtml():'')
+ +(window.__segmentHtml?window.__segmentHtml():'')+(window.__paretoHtml?window.__paretoHtml():'')
  +'<div class="poffer"><b>Free 30 day pilot. $0 setup.</b> Your assistant answers every call, texts customers back within a minute, asks happy customers for reviews, and follows up on quotes. After the pilot it is $495 a month. Judge it by booked jobs, not promises.</div>'
  +'<a class="pbook" href="https://lobsangsolutions.com/discovery-call">Book my free pilot call</a>'
  +'<p class="purl"><a href="https://lobsangsolutions.com/discovery-call">https://lobsangsolutions.com/discovery-call</a> &middot; +1 (737) 271-0776</p>'
@@ -565,9 +621,10 @@ var SLUGS={'missed-calls':'missed','missed':'missed','after-hours':'voice','voic
 var selectedTracks=[];
 function rebuildSteps(){
  var showQuiz=selectedTracks.length>1;
- stepEls=[el('stepStart')].concat(showQuiz?[el('quizStep')]:[]).concat(selectedTracks.map(function(k){return el(k)})).concat([el('gate')]);
- window.__selectedTracks=selectedTracks.slice();
- TRACKS.forEach(function(k){el(k).classList.toggle('track-hidden',selectedTracks.indexOf(k)<0);el('inc-'+k).checked=selectedTracks.indexOf(k)>=0;});
+ var eff=selectedTracks.filter(function(k){return quizVal(k)!=='covered'&&!(window.__branchExclude&&window.__branchExclude[k])});
+ stepEls=[el('stepStart')].concat(showQuiz?[el('quizStep')]:[]).concat(eff.map(function(k){return el(k)})).concat([el('gate')]);
+ window.__selectedTracks=selectedTracks.slice();window.__effectiveTracks=eff.slice();
+ TRACKS.forEach(function(k){el(k).classList.toggle('track-hidden',eff.indexOf(k)<0);var overlap=selectedTracks.length===6&&(k==='voice'||k==='speed')&&quizVal(k)!=='weak';el('inc-'+k).checked=eff.indexOf(k)>=0&&!overlap;});
  el('quizStep').classList.toggle('track-hidden',!showQuiz);
  /* ads questions live in speed track when speed is the only track */
  var adsFs=el('adsSpend').closest('fieldset');
@@ -642,7 +699,7 @@ function ranked(){
  rows.forEach(function(r){r.pct=tot?r.amt/tot*100:0;cum+=r.pct;r.cum=cum});
  return{rows:rows,tot:tot,covered:cov.filter(function(k){return !el('inc-'+k).checked})};
 }
-function adsNums(){var a={spend:Math.max(0,parseFloat(el('adsSpend').value)||0),leads:Math.max(0,parseFloat(el('adsLeads').value)||0),missed:Math.max(0,parseFloat(el('adsMissed').value)||0),cap:el('adsCapture').value};if(a.leads>0)a.missed=Math.min(a.missed,a.leads);return a}
+function adsNums(){var a={spend:Math.max(0,parseFloat(el('adsSpend').value)||0),leads:Math.max(0,parseFloat(el('adsLeads').value)||0),missed:Math.max(0,parseFloat(el('adsMissed').value)||0),cap:el('adsCapture').value};a.missed=a.leads>0?Math.min(a.missed,a.leads):0;return a}
 function adsLine(){
  var a=adsNums();if(!a.spend&&!a.leads&&!a.missed)return '';
  var cpl=a.leads?a.spend/a.leads:0,waste=cpl*a.missed;
@@ -651,7 +708,7 @@ function adsLine(){
 window.__paretoLines=function(){
  var r=ranked(),lines=[];
  if(r.rows.length){var t=r.rows[0];
-  lines.push('Start here (low-hanging fruit): '+t.label+', '+money(t.amt)+' / mo, '+Math.round(t.pct)+'% of your total leak.');
+  lines.push('Start here (low-hanging fruit): '+t.label+', '+money(t.amt)+' / mo, '+Math.round(t.pct)+'% of your ticked total.');
   lines.push('80/20 ranking: '+r.rows.map(function(x){return x.label+' '+Math.round(x.pct)+'% (cumulative '+Math.round(x.cum)+'%)'}).join('; ')+'.');
   var n80=0;for(var i=0;i<r.rows.length;i++){n80++;if(r.rows[i].cum>=80)break}
   lines.push(r.rows.length===1?'This is your only ticked leak, so it is 100% of the money. Fix it first.':'The top '+n80+' of '+r.rows.length+' leaks make about '+Math.round(r.rows[n80-1].cum)+'% of the money. Fix those first.');
@@ -678,7 +735,7 @@ window.__renderPareto=function(){
  r.rows.forEach(function(x,i){
   h+='<div class="pbar'+(i===0?' top':'')+'"><div class="plab"><span>'+(i+1)+'. '+esc(x.label)+'</span><span>'+money(x.amt)+' / mo</span></div>'
    +'<div class="ptrack"><div class="pfill" style="width:'+Math.max(3,x.amt/max*100)+'%"></div></div>'
-   +'<div class="pcum">'+Math.round(x.pct)+'% of total, cumulative '+Math.round(x.cum)+'%</div></div>';
+   +'<div class="pcum">'+Math.round(x.pct)+'% of ticked total, cumulative '+Math.round(x.cum)+'%</div></div>';
  });
  var n80=0;for(var i=0;i<r.rows.length;i++){n80++;if(r.rows[i].cum>=80)break}
  h+='<p class="small">'+(r.rows.length===1?'This is your only ticked leak, so it is 100% of the money.':'The top '+n80+' of '+r.rows.length+' leaks make about '+Math.round(r.rows[n80-1].cum)+'% of the money.')+'</p>';
@@ -687,19 +744,21 @@ window.__renderPareto=function(){
 };
 function applyQuiz(){
  Object.keys(SVC).forEach(function(k){
+  if(selectedTracks.length&&selectedTracks.indexOf(k)<0)return;
   var val=quizVal(k),sec=el(k);
   if(sec)sec.classList.toggle('covered',val==='covered');
   if(val==='covered')el('inc-'+k).checked=false;
   else if(val==='weak')el('inc-'+k).checked=true;
-  else if(val==='no'&&(k==='missed'||k==='reviews'||k==='quotes'||k==='crm'))el('inc-'+k).checked=true;
+  else if(val==='no')el('inc-'+k).checked=true;
  });
  var a=adsNums();
- if(a.leads>0){el('webLeadsNum').value=a.leads;var wr=el('webLeadsRange');wr.value=Math.max(parseFloat(wr.min),Math.min(parseFloat(wr.max),a.leads));}
- if(a.cap==='many'||a.cap==='some')el('inc-speed').checked=true;
- if(a.cap==='well'&&quizVal('speed')!=='weak')el('inc-speed').checked=false;
+ if(a.leads>0&&selectedTracks.indexOf('speed')>=0&&!window.__webLeadsTouched){el('webLeadsNum').value=a.leads;var wr=el('webLeadsRange');wr.value=Math.max(parseFloat(wr.min),Math.min(parseFloat(wr.max),a.leads));}
+ if((a.cap==='many'||a.cap==='some')&&selectedTracks.indexOf('speed')>=0)el('inc-speed').checked=true;
+ if(a.cap==='well'&&quizVal('speed')!=='weak'&&selectedTracks.indexOf('speed')>=0)el('inc-speed').checked=false;
  var al=adsLine(),ai=el('adsInsight');
  if(al){ai.style.display='block';ai.textContent=al+(a.cap==='many'?' Leads are falling through, so speed to lead and booking move up your list.':'');}
  else ai.style.display='none';
+ if(selectedTracks.length>1&&window.__rebuildSteps)window.__rebuildSteps();
  calc();
 }
 document.querySelectorAll('#quizStep input,#quizStep select').forEach(function(n){n.addEventListener('change',applyQuiz);n.addEventListener('input',applyQuiz)});
@@ -742,6 +801,7 @@ function restoreState(){
  return typeof st.step==='number'?st.step:-1;
 }
 
+window.__rebuildSteps=rebuildSteps;
 function setTracks(list,goNext){
  selectedTracks=TRACKS.filter(function(k){return list.indexOf(k)>=0});
  document.querySelectorAll('.trackPick').forEach(function(c){c.checked=selectedTracks.indexOf(c.value)>=0});
@@ -753,7 +813,7 @@ document.querySelectorAll('.trackPick').forEach(function(c){c.addEventListener('
 el('pickEverything').addEventListener('click',function(){setTracks(TRACKS.slice());if(!DEMO)showStep(1);});
 /* missed per month sync */
 function syncMissedMonth(fromMonth){
- if(fromMonth){var m=parseFloat(el('missedMonthNum').value);if(isFinite(m)){el('missedNum').value=Math.round(m/WPM*10)/10;el('missedRange').value=Math.min(30,m/WPM);}}
+ if(fromMonth){var m=parseFloat(el('missedMonthNum').value);if(isFinite(m)){el('missedNum').value=Math.round(m/WPM*100)/100;el('missedRange').value=Math.min(30,m/WPM);}}
  else{el('missedMonthNum').value=Math.round(v('missed')*WPM);}
  calc();
 }
@@ -1004,6 +1064,7 @@ var PATTERNS=[
 [/Database Reactivation/g,"Reactivación de su base de datos"],
 [/cumulative/g,"acumulado"],
 
+[/Gross job value at risk/g,"Valor bruto de trabajos en riesgo"],
 [/^Break-even: save (\d+) jobs? a month at (.+?) to cover \$495\. Estimate only, based on your close and recovery assumptions above\.$/,"Punto de equilibrio: salve $1 trabajos al mes a $2 para cubrir $495. Solo un estimado, según sus supuestos de cierre y recuperación."],
 [/^Tracks checked: (.+)$/,"Opciones revisadas: $1"],
 [/^Step (\d+) of (\d+) - your result$/,"Paso $1 de $2 - su resultado"],
@@ -1133,6 +1194,293 @@ function init(){
  }
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+<script>
+/* Calculator v2 adaptive branching Dec 15 2026.
+   Size segment sets ranges/defaults only. Branching skips unrelated
+   questions. One-question mode is optional. Math stays in calc(). */
+(function(){
+"use strict";
+var lang=window.__lobsangLang||'en', ES=lang==='es';
+function el(id){return document.getElementById(id)}
+function money(n){return (n<0?'-':'')+'$'+Math.round(Math.abs(n)).toLocaleString('en-US')}
+function num(id){var e=el(id+'Num');var n=e?parseFloat(e.value):0;return isFinite(n)&&n>0?n:0}
+var T={
+ small:ES?'Negocio pequeño':'Small shop', growing:ES?'Negocio en crecimiento':'Growing shop', large:ES?'Negocio grande':'Large shop', unknown:ES?'Tamaño no indicado':'Size not set',
+ segment:ES?'Su segmento':'Your segment',
+ recStrong:ES?'Buen ajuste probable: empiece con la prueba gratuita de 30 días y mida trabajos reservados reales.':'Likely strong fit: start the free 30 day pilot and judge it by real booked jobs.',
+ recPilot:ES?'Vale la pena probar: la prueba gratuita debe demostrar trabajos reservados antes de pagar $495 al mes.':'Worth testing: the free pilot should prove booked jobs before you pay $495 a month.',
+ recCaution:ES?'Precaución: con estos números, $495 al mes puede no pagarse solo. Use la prueba gratuita y no continúe si no reserva trabajo real.':'Caution: at these numbers, $495 a month may not pay for itself. Use the free pilot and do not continue if it does not book real work.',
+ recZero:ES?'Sin fuga en lo que revisó. No pague por arreglar lo que ya funciona. Pruebe otra opción o hable con nosotros.':'No leak in what you checked. Do not pay to fix what already works. Try another track or talk to us.',
+ next:ES?'Siguiente paso recomendado':'Recommended next step',
+ question:ES?'Pregunta':'Question', of:ES?'de':'of', back:ES?'Atrás':'Back', cont:ES?'Continuar':'Continue', result:ES?'Ver mi resultado':'See my result',
+ grossNote:ES?'Bruto es llamadas por valor del trabajo. Fuga aplica su porcentaje de cierre. Recuperado aplica su porcentaje de recuperación.':'Gross is calls times job value. Leak applies your close rate. Recovered applies your recovery rate. All three are shown separately.',
+ noMissed:ES?'Sin llamadas perdidas, no hay fuga aquí. Saltamos cierre y recuperación.':'No missed calls, so no leak here. We skip close and recovery questions.',
+ noAfter:ES?'Sin llamadas fuera de horario, saltamos el resto de esta sección.':'No after-hours calls, so we skip the rest of this section.',
+ noJobs:ES?'Sin trabajos terminados, las reseñas no pueden crecer todavía. Saltamos el resto.':'No finished jobs yet, so reviews cannot grow yet. We skip the rest.',
+ revFlat:ES?'Su meta no supera su nivel actual, así que contamos cero ingreso extra por reseñas. Suba la meta si los textos automáticos ayudarían.':'Your target does not beat your current review rate, so we count zero extra review revenue. Raise the target if automatic texts would help.',
+ noQuotes:ES?'Sin cotizaciones abiertas, saltamos el resto.':'No open quotes, so we skip the rest.',
+ lowQuotes:ES?'Pocas cotizaciones: usamos su valor y cierre, con el aumento por seguimiento ya incluido como estimado. No le hacemos más preguntas aquí.':'Few quotes: we use your value and close rate, with the follow-up lift as a labelled estimate. No more questions here.',
+ noList:ES?'Sin lista anterior, la reactivación no puede funcionar todavía. Empiece por llamadas perdidas, donde el trabajo ya está llegando.':'No old list yet, so reactivation cannot work yet. Start with missed calls, where work is already coming in.',
+ switchMissed:ES?'Revisar llamadas perdidas en su lugar':'Check missed calls instead',
+ noOld:ES?'Su lista está en cero, así que saltamos el resto.':'Your list is zero, so we skip the rest.',
+ noOnline:ES?'Sin contactos en línea, la respuesta rápida no es su fuga. Su teléfono importa más.':'No online leads, so speed to lead is not your leak. Your phone matters more.',
+ switchPhone:ES?'Revisar llamadas perdidas en su lugar':'Check missed calls instead',
+ noLeads:ES?'Sin contactos en línea este mes, saltamos el resto.':'No online leads this month, so we skip the rest.',
+ fastReply:ES?'Ya responde rápido. El aumento por responder en menos de un minuto se reduce según su tiempo actual.':'You already reply fast. The under-a-minute lift is scaled down by your current reply time.',
+ coveredNote:ES?'Ya cubierto, menor prioridad. Lo saltamos en el total.':'Already covered, lower priority. We skip it in the total.'
+};
+/* translate static adaptive labels */
+document.querySelectorAll('[data-en]').forEach(function(n){n.textContent=ES?n.getAttribute('data-es'):n.getAttribute('data-en')});
+
+var touched={};
+var IDS=['missed','value','close','recover','revJobs','revNow','revTarget','revValue','revCalls','revClose','ahCalls','ahValue','ahClose','ahRecover','qCount','qValue','qClose','qLift','webLeads','webHours','webValue','webClose','webLift','crmOld','crmReach','crmReply','crmBook','crmValue','crmRepeat'];
+IDS.forEach(function(id){var n=el(id+'Num');if(n)n.addEventListener('input',function(){touched[id]=true;if(id==='webLeads')window.__webLeadsTouched=true},{capture:true})});
+el('missedMonthNum')&&el('missedMonthNum').addEventListener('input',function(){touched.missed=true},{capture:true});
+
+function radio(name){var r=document.querySelector('input[name="'+name+'"]:checked');return r?r.value:''}
+function setRadio(name,val){document.querySelectorAll('input[name="'+name+'"]').forEach(function(r){r.checked=r.value===val})}
+function segment(){
+ var crew=radio('sizeCrew'),rev=radio('sizeRevenue'),score=0,known=false;
+ if(crew){known=true;score=Math.max(score,crew==='10+'?3:crew==='4-9'?2:1)}
+ if(rev&&rev!=='skip'){known=true;score=Math.max(score,rev==='over50k'?3:rev==='10-50k'?2:1)}
+ if(!known)return'unknown';
+ return score>=3?'large':score===2?'growing':'small';
+}
+var DEFAULTS={
+ small:{missed:5,value:250,revJobs:40,revValue:250,revCalls:3,ahCalls:2,ahValue:250,qCount:10,qValue:400,webLeads:10,webValue:250,crmOld:300,crmValue:250},
+ growing:{missed:8,value:1500,revJobs:100,revValue:1500,revCalls:5,ahCalls:4,ahValue:1500,qCount:25,qValue:3000,webLeads:40,webValue:1500,crmOld:1000,crmValue:1500},
+ large:{missed:25,value:6000,revJobs:400,revValue:6000,revCalls:15,ahCalls:15,ahValue:6000,qCount:80,qValue:12000,webLeads:150,webValue:6000,crmOld:5000,crmValue:6000}
+};
+var RANGES={
+ small:{missed:30,value:1000,revJobs:150,revValue:1000,revCalls:20,ahCalls:30,ahValue:1000,qCount:50,qValue:5000,webLeads:100,webValue:1000,crmOld:2000,crmValue:1000},
+ growing:{missed:60,value:10000,revJobs:400,revValue:10000,revCalls:30,ahCalls:60,ahValue:10000,qCount:150,qValue:20000,webLeads:300,webValue:10000,crmOld:10000,crmValue:10000},
+ large:{missed:150,value:25000,revJobs:1500,revValue:25000,revCalls:60,ahCalls:150,ahValue:25000,qCount:400,qValue:50000,webLeads:1000,webValue:25000,crmOld:50000,crmValue:25000}
+};
+function applySegmentDefaults(force){
+ var seg=segment();if(seg==='unknown')return;
+ var d=DEFAULTS[seg],r=RANGES[seg];
+ Object.keys(r).forEach(function(id){
+   var range=el(id+'Range');if(!range)return;
+   range.max=r[id];
+   var scale=range.parentNode.querySelector('.scale span:last-child');
+   if(scale)scale.textContent=/Value$|^value$/.test(id)?money(r[id]):r[id].toLocaleString('en-US');
+   if((force||!touched[id])&&d[id]!==undefined){
+     el(id+'Num').value=d[id];range.value=Math.min(r[id],d[id]);
+   }else{
+     range.value=Math.max(parseFloat(range.min)||0,Math.min(r[id],num(id)));
+   }
+ });
+ if(el('missedMonthNum')&&!touched.missed)el('missedMonthNum').value=Math.round(num('missed')*52/12);
+}
+function sizeParams(){
+ var q='',crew=radio('sizeCrew'),rev=radio('sizeRevenue'),seg=segment();
+ if(seg!=='unknown')q+='&size='+seg;
+ if(crew)q+='&crew='+encodeURIComponent(crew);
+ if(rev)q+='&revenue='+encodeURIComponent(rev);
+ if(el('oneqToggle')&&el('oneqToggle').checked)q+='&oneq=1';
+ return q;
+}
+/* branch notes */
+var notes={};
+function note(secId,text,btnText,btnFn){
+ var sec=el(secId);if(!sec)return;
+ if(!notes[secId]){var d=document.createElement('div');d.className='branchNote';d.setAttribute('role','note');
+   var h=sec.querySelector('.sechead');if(h&&h.nextSibling)sec.insertBefore(d,h.nextSibling);else sec.appendChild(d);notes[secId]=d;}
+ var d=notes[secId];
+ if(!text){d.style.display='none';d.innerHTML='';return}
+ d.style.display='block';d.innerHTML='';
+ var span=document.createElement('span');span.textContent=text;d.appendChild(span);
+ if(btnText){var b=document.createElement('button');b.type='button';b.textContent=btnText;
+   b.addEventListener('click',btnFn);d.appendChild(document.createElement('br'));d.appendChild(b);}
+}
+function fieldsOf(secId){return Array.prototype.slice.call(el(secId).querySelectorAll(':scope > .field'))}
+function hideFields(secId,ids){
+ fieldsOf(secId).forEach(function(f){
+   var inp=f.querySelector('input[id$="Num"],input[id="missedMonthNum"]');
+   var key=inp?inp.id.replace(/Num$/,''):'';
+   f.classList.toggle('branch-hidden',ids.indexOf(key)>=0);
+ });
+}
+function switchToMissed(){
+ document.querySelectorAll('.trackPick').forEach(function(c){c.checked=c.value==='missed';c.dispatchEvent(new Event('change',{bubbles:true}))});
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function branch(){
+ var excl={};
+ /* missed */
+ if(num('missed')<=0){hideFields('missed',['close','recover']);note('missed',T.noMissed)}
+ else{hideFields('missed',[]);note('missed',T.grossNote)}
+ /* voice */
+ if(num('ahCalls')<=0){hideFields('voice',['ahValue','ahClose','ahRecover']);note('voice',T.noAfter)}
+ else{hideFields('voice',[]);note('voice',T.grossNote)}
+ /* reviews */
+ if(num('revJobs')<=0){hideFields('reviews',['revNow','revTarget','revValue','revCalls','revClose']);note('reviews',T.noJobs)}
+ else{hideFields('reviews',[]);note('reviews',num('revTarget')<=num('revNow')?T.revFlat:'')}
+ /* quotes */
+ if(num('qCount')<=0){hideFields('quotes',['qValue','qClose','qLift']);note('quotes',T.noQuotes)}
+ else if(num('qCount')<=2){hideFields('quotes',['qLift']);note('quotes',T.lowQuotes)}
+ else{hideFields('quotes',[]);note('quotes','')}
+ /* crm gate */
+ var crmGate=radio('crmHasList');
+ if(crmGate==='no'){excl.crm=true;hideFields('crm',['crmOld','crmReach','crmReply','crmBook','crmValue','crmRepeat']);
+   note('crm',T.noList,T.switchMissed,switchToMissed)}
+ else if(num('crmOld')<=0){hideFields('crm',['crmReach','crmReply','crmBook','crmValue','crmRepeat']);note('crm',T.noOld)}
+ else{hideFields('crm',[]);note('crm','')}
+ /* speed gate */
+ var spGate=radio('speedHasLeads');
+ if(spGate==='no'){excl.speed=true;hideFields('speed',['webLeads','webHours','webValue','webClose','webLift']);
+   note('speed',T.noOnline,T.switchPhone,switchToMissed)}
+ else if(num('webLeads')<=0){hideFields('speed',['webHours','webValue','webClose','webLift']);note('speed',T.noLeads)}
+ else{hideFields('speed',[]);note('speed',num('webHours')>0&&num('webHours')<4?T.fastReply:'')}
+ /* ads numeric fields hidden when no ads */
+ var cap=el('adsCapture')?el('adsCapture').value:'';
+ ['adsSpend','adsLeads','adsMissed'].forEach(function(id){
+   var inp=el(id);if(!inp)return;var lab=inp.closest('label');if(lab)lab.classList.toggle('branch-hidden',cap==='none');
+ });
+ window.__branchExclude=excl;
+ return excl;
+}
+/* one question at a time */
+var qIndex={};
+function visibleFields(secId){return fieldsOf(secId).filter(function(f){return !f.classList.contains('branch-hidden')})}
+function renderOneQ(){
+ var on=el('oneqToggle')&&el('oneqToggle').checked;
+ document.body.classList.toggle('oneq',!!on);
+ ['missed','reviews','voice','quotes','speed','crm'].forEach(function(secId){
+   var sec=el(secId);if(!sec)return;
+   var fs=visibleFields(secId);
+   if(qIndex[secId]===undefined)qIndex[secId]=0;
+   qIndex[secId]=Math.max(0,Math.min(Math.max(fs.length-1,0),qIndex[secId]));
+   fieldsOf(secId).forEach(function(f){f.classList.remove('qactive')});
+   if(on&&fs.length)fs[qIndex[secId]].classList.add('qactive');
+   sec.classList.toggle('qdone',!on||qIndex[secId]>=fs.length-1);
+   var nav=sec.querySelector('.qnav');
+   if(!nav){nav=document.createElement('div');nav.className='qnav';
+     nav.innerHTML='<button type="button" class="qback"></button><span class="qcount" aria-live="polite"></span><button type="button" class="qnext"></button>';
+     sec.appendChild(nav);
+     nav.querySelector('.qback').addEventListener('click',function(){
+       if(qIndex[secId]>0){qIndex[secId]--;renderOneQ();focusField(secId)}
+       else if(el('stepBack')&&!el('stepBack').disabled)el('stepBack').click();
+     });
+     nav.querySelector('.qnext').addEventListener('click',function(){
+       var f2=visibleFields(secId);
+       if(qIndex[secId]<f2.length-1){qIndex[secId]++;renderOneQ();focusField(secId)}
+       else if(el('stepNext')&&el('stepNext').style.display!=='none')el('stepNext').click();
+     });
+   }
+   nav.querySelector('.qback').textContent=T.back;
+   nav.querySelector('.qnext').textContent=qIndex[secId]>=fs.length-1?T.result:T.cont;
+   nav.querySelector('.qcount').textContent=fs.length?(T.question+' '+(qIndex[secId]+1)+' '+T.of+' '+fs.length):'';
+ });
+}
+function focusField(secId){
+ var f=visibleFields(secId)[qIndex[secId]];if(!f)return;
+ var inp=f.querySelector('input[type="number"]')||f.querySelector('input');
+ if(inp)try{inp.focus({preventScroll:false})}catch(e){}
+}
+/* segment result */
+function drillVisibility(){
+ var seg=segment();
+ if(el('drillSmall'))el('drillSmall').style.display=(seg==='small')?'block':'none';
+ if(el('drillLarge'))el('drillLarge').style.display=(seg==='growing'||seg==='large')?'block':'none';
+}
+function losingTotal(){
+ var d=window.__calcDetail||{},sel=window.__effectiveTracks||window.__selectedTracks||[],sum=0;
+ sel.forEach(function(k){var x=d[k];if(!x)return;sum+=(x.leak!==undefined?x.leak:(x.recovered||0))});
+ return sum;
+}
+function otherLeaks(){
+ var sel=window.__selectedTracks||[],seg=segment();
+ var order=seg==='large'?['speed','crm','quotes','voice','reviews','missed']:
+   seg==='growing'?['quotes','speed','reviews','crm','voice','missed']:
+   ['reviews','quotes','voice','crm','speed','missed'];
+ return order.filter(function(k){return sel.indexOf(k)<0}).slice(0,3);
+}
+var TRACK_LABEL={missed:ES?'Llamadas perdidas':'Missed calls',voice:ES?'Fuera de horario':'After-hours',reviews:ES?'Reseñas':'Reviews',quotes:ES?'Cotizaciones':'Quote follow up',crm:ES?'Reactivación':'Database reactivation',speed:ES?'Respuesta rápida':'Speed to lead'};
+function renderSegment(){
+ drillVisibility();
+ var seg=segment(),tot=window.__calcTot||0,losing=losingTotal();
+ var rec=tot<=0?T.recZero:tot>=990?T.recStrong:tot>=495?T.recPilot:T.recCaution;
+ var label=T[seg];
+ var who=radio('whoAnswers')||radio('whoAnswersLarge');
+ var whoNote='';
+ if(who==='nobody'||who==='none')whoNote=ES?' Nadie contesta hoy: esa es la fuga principal que su asistente tapa primero.':' Nobody answers today: that is the first leak your assistant plugs.';
+ else if(who==='software')whoNote=ES?' Una transcripción no es una reserva: su asistente contesta, responde por texto y reserva.':' A transcript is not a booking: your assistant answers, texts back and books.';
+ else if(who==='overflow')whoNote=ES?' El desbordamiento es la fuga: su asistente toma solo lo que la oficina pierde.':' Overflow is the leak: your assistant takes only what the office misses.';
+ else if(who==='office')whoNote=ES?' Con oficina, el valor está en fuera de horario, desbordamiento y seguimiento.':' With an office, value is after-hours, overflow and follow-up.';
+ var insight=(ES?'Está perdiendo unos ':'You are losing about ')+money(losing)+(ES?' al mes en lo revisado. Podría ganar unos ':' a month in what you checked. You could gain about ')+money(tot)+(ES?' al mes recuperado, antes de $495.':' a month recovered, before $495.');
+ var line=(ES?'Segmento: ':'Segment: ')+label+'. '+insight+' '+T.next+': '+rec+whoNote;
+ window.__segmentLine=line;
+ window.__segmentHtml=function(){return '<div class="poffer"><b>'+T.segment+': '+label+'</b><br><b>'+T.next+':</b> '+rec+'</div>'};
+ window.__sizeParams=sizeParams();
+ var box=el('segmentBox');
+ if(box){
+   box.innerHTML='<div class="segLabel">'+T.segment+'</div><b>'+label+'</b>'
+     +'<p class="insight"><b>'+(ES?'Lo que pierde: ':'What you are losing: ')+money(losing)+(ES?' / mes':' / mo')+'</b><br><b>'+(ES?'Lo que podría ganar: ':'What you could gain: ')+money(tot)+(ES?' / mes recuperado':' / mo recovered')+'</b> ('+(ES?'neto ':'net ')+money(tot-495)+(ES?' después de $495':' after $495')+')</p>'
+     +'<b>'+T.next+':</b> '+rec+whoNote
+     +'<p style="margin-top:10px"><b>'+(ES?'Otras fugas que vale revisar:':'Other leaks worth checking:')+'</b></p><div class="otherLeaks"></div>';
+   var wrap=box.querySelector('.otherLeaks');
+   otherLeaks().forEach(function(k){
+     var b=document.createElement('button');b.type='button';
+     b.textContent=(ES?'Revisar ':'Check ')+TRACK_LABEL[k];
+     b.addEventListener('click',function(){
+       var cur=(window.__selectedTracks||[]).slice();if(cur.indexOf(k)<0)cur.push(k);
+       document.querySelectorAll('.trackPick').forEach(function(c){c.checked=cur.indexOf(c.value)>=0;c.dispatchEvent(new Event('change',{bubbles:true}))});
+       window.scrollTo({top:0,behavior:'smooth'});
+     });
+     wrap.appendChild(b);
+   });
+ }
+}
+function saveAdaptive(){
+ try{sessionStorage.setItem('calcAdaptive',JSON.stringify({
+   crew:radio('sizeCrew'),revenue:radio('sizeRevenue'),
+   oneq:el('oneqToggle')?el('oneqToggle').checked:false,
+   crm:radio('crmHasList'),speed:radio('speedHasLeads'),who:radio('whoAnswers'),whoLarge:radio('whoAnswersLarge'),locations:radio('locations')}))}catch(e){}
+}
+function refresh(rebuild){
+ branch();
+ if(rebuild&&window.__rebuildSteps)window.__rebuildSteps();
+ if(window.__refreshSummary)window.__refreshSummary();
+ renderOneQ();renderSegment();saveAdaptive();
+}
+/* restore: URL wins, then session */
+var qs=new URLSearchParams(location.search);
+var saved=null;try{saved=JSON.parse(sessionStorage.getItem('calcAdaptive')||'null')}catch(e){}
+if(saved){if(saved.crew)setRadio('sizeCrew',saved.crew);if(saved.revenue)setRadio('sizeRevenue',saved.revenue);
+ if(saved.crm)setRadio('crmHasList',saved.crm);if(saved.speed)setRadio('speedHasLeads',saved.speed);if(saved.who)setRadio('whoAnswers',saved.who);if(saved.whoLarge)setRadio('whoAnswersLarge',saved.whoLarge);if(saved.locations)setRadio('locations',saved.locations);}
+if(qs.get('crew'))setRadio('sizeCrew',qs.get('crew'));
+if(qs.get('revenue'))setRadio('sizeRevenue',qs.get('revenue'));
+if(qs.get('size')&&!radio('sizeCrew')){
+  setRadio('sizeCrew',qs.get('size')==='large'?'10+':qs.get('size')==='growing'?'4-9':'solo');
+}
+var demo=/[?&]demo=1/.test(location.search)||document.body.classList.contains('demo');
+var single=(window.__selectedTracks||[]).length===1;
+if(el('oneqToggle')){
+  el('oneqToggle').checked=qs.get('oneq')!==null?qs.get('oneq')==='1':(saved&&typeof saved.oneq==='boolean'?saved.oneq:(!demo&&single));
+}
+applySegmentDefaults(false);
+refresh(true);
+
+document.querySelectorAll('input[name="sizeCrew"],input[name="sizeRevenue"]').forEach(function(r){
+ r.addEventListener('change',function(){applySegmentDefaults(false);refresh(false)});
+});
+document.querySelectorAll('input[name="crmHasList"],input[name="speedHasLeads"],input[name="whoAnswers"],input[name="whoAnswersLarge"],input[name="locations"]').forEach(function(r){
+ r.addEventListener('change',function(){refresh(true)});
+});
+el('oneqToggle')&&el('oneqToggle').addEventListener('change',function(){renderOneQ();renderSegment();saveAdaptive()});
+document.addEventListener('input',function(){branch();renderOneQ();renderSegment()});
+document.addEventListener('change',function(){branch();renderSegment()});
+/* Enter advances one-question mode */
+document.addEventListener('keydown',function(e){
+ if(e.key!=='Enter'||!document.body.classList.contains('oneq'))return;
+ var sec=e.target.closest?e.target.closest('.sec'):null;if(!sec)return;
+ e.preventDefault();var b=sec.querySelector('.qnext');if(b)b.click();
+});
+/* expose for QA */
+window.__adaptive={segment:segment,branch:branch,refresh:refresh,applySegmentDefaults:applySegmentDefaults};
 })();
 </script>
 </body>
