@@ -47,6 +47,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:700;min-height:44px;d
 .consent{display:flex;gap:12px;align-items:flex-start;font-weight:500}
 .consent input{width:24px;height:24px;min-height:24px;flex:none;margin-top:2px}
 .error{color:#b3261e;font-weight:700}
+fieldset{border:1px solid var(--line);border-radius:14px;padding:20px;margin:22px 0}legend{font-weight:800;padding:0 8px}.eeo{background:#f7fafd}
 footer{background:var(--navy);color:#d6e6f5;padding:34px 0}
 footer a{color:#fff}
 @media(max-width:820px){.filters{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.actions .btn{width:100%}}
@@ -87,27 +88,67 @@ footer a{color:#fff}
 <h2 id="apply-heading">Apply or join the talent pool</h2>
 <p>One application covers the role you pick and future matching roles. Do not send your Social Security number, date of birth, or bank details. We never ask for those at application stage.</p>
 <form id="applyForm" novalidate>
+<div aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px"><label>Leave this field empty<input id="website_hp" name="website_hp" tabindex="-1" autocomplete="off"></label></div>
+<fieldset><legend>1. Core application (required)</legend>
 <div class="grid">
-<div class="full"><label for="role">Role you are applying for</label><select id="role" required></select></div>
+<div class="full"><label for="role">Role you are applying for *</label><select id="role" required></select></div>
 <div><label for="name">Full name *</label><input id="name" autocomplete="name" required></div>
 <div><label for="email">Email *</label><input id="email" type="email" autocomplete="email" required></div>
-<div><label for="phone">Phone</label><input id="phone" type="tel" autocomplete="tel"></div>
-<div><label for="location">City and state</label><input id="location" autocomplete="address-level2" placeholder="e.g. Austin, TX"></div>
-<div><label for="auth">Work authorization *</label><select id="auth" required><option value="">Select one</option><option>U.S. citizen</option><option>Green card holder</option><option>Authorized to work, no sponsorship needed</option><option>Needs sponsorship</option><option>Corp-to-corp through my company</option></select></div>
-<div><label for="years">Years of experience in this role</label><input id="years" type="number" min="0" max="60" inputmode="numeric"></div>
-<div class="full"><label for="skills">Key skills and certifications</label><input id="skills" placeholder="e.g. Microsoft Fabric, Azure, SQL, 12 years"></div>
-<div><label for="resumeLink">Resume link (Drive, Dropbox, or portfolio)</label><input id="resumeLink" type="url" placeholder="https://"></div>
+<div><label for="phone">Phone *</label><input id="phone" type="tel" autocomplete="tel" required></div>
+<div><label for="location">City and state *</label><input id="location" autocomplete="address-level2" placeholder="e.g. Austin, TX" required></div>
+<div><label for="authorized">Are you legally authorized to work in the United States? *</label><select id="authorized" required><option value="">Select one</option><option>Yes</option><option>No</option></select></div>
+<div><label for="sponsorship">Will you now or in the future require sponsorship to work in the United States? *</label><select id="sponsorship" required><option value="">Select one</option><option>No</option><option>Yes</option></select><p class="hint">We do not ask for citizenship documents, Social Security number, or date of birth at application stage. Form I-9 is completed only after hire, with documents you choose from the official list.</p></div>
+<div><label for="auth">Engagement type you can work</label><select id="auth"><option value="">Select one</option><option>W2</option><option>1099</option><option>Corp-to-corp through my company</option><option>Open to W2, 1099, or corp-to-corp</option></select></div>
+<div><label for="years">Years of experience in this role *</label><input id="years" type="number" min="0" max="60" inputmode="numeric" required></div>
+<div class="full"><label for="skills">Key skills *</label><input id="skills" placeholder="e.g. Microsoft Fabric, Azure Data Factory, SQL, Python" required></div>
+<div><label for="resumeLink">Resume link (Drive, Dropbox, or portfolio)</label><input id="resumeLink" type="url" placeholder="https://"><p class="hint">Or attach the resume file in your email app when you send.</p></div>
 <div><label for="linkedin">LinkedIn URL</label><input id="linkedin" type="url" placeholder="https://www.linkedin.com/in/..."></div>
-<div><label for="availability">Availability / start date</label><input id="availability" placeholder="e.g. January 2027, 2 weeks notice"></div>
-<div><label for="rate">Rate expectation (optional)</label><input id="rate" placeholder="e.g. $95/hr C2C"></div>
-<div class="full"><label for="notes">Anything we should know</label><textarea id="notes" placeholder="Recent projects, clearances you hold, preferred work type (remote, hybrid, onsite)"></textarea></div>
-<div class="full"><label class="consent"><input type="checkbox" id="consent" required><span>I agree that Lobsang Solutions LLC may contact me about roles and, after asking me first, submit my resume to clients or staffing partners for roles that match. *</span></label></div>
+<div><label for="availability">Availability / earliest start date *</label><input id="availability" placeholder="e.g. January 2027, 2 weeks notice" required></div>
+<div><label for="rate">Rate or salary expectation</label><input id="rate" placeholder="e.g. $95/hr C2C, or $140,000 salary"></div>
+</div></fieldset>
+
+<details><summary>2. Detailed candidate profile (optional, saves asking you again later)</summary>
+<fieldset><legend>Detailed profile</legend>
+<div class="grid">
+<div><label for="currentTitle">Current or most recent job title</label><input id="currentTitle" autocomplete="organization-title"></div>
+<div><label for="currentEmployer">Current or most recent employer</label><input id="currentEmployer" autocomplete="organization"></div>
+<div><label for="totalYears">Total years of professional experience</label><input id="totalYears" type="number" min="0" max="60" inputmode="numeric"></div>
+<div><label for="education">Highest education</label><select id="education"><option value="">Select one</option><option>High school or equivalent</option><option>Some college or associate degree</option><option>Bachelor degree</option><option>Master degree</option><option>Doctorate</option><option>Other</option><option>Prefer not to say</option></select></div>
+<div class="full"><label for="educationDetail">School, degree, and field (optional)</label><input id="educationDetail" placeholder="e.g. B.S. Computer Science, University of Texas"></div>
+<div class="full"><label for="certifications">Certifications, with expiry year if any</label><input id="certifications" placeholder="e.g. Epic Tapestry certified, Azure Data Engineer 2027, Kore.ai Artemis"></div>
+<div class="full"><label for="employers">Recent employers and projects summary</label><textarea id="employers" placeholder="Employer, role, dates, and what you built or delivered. Two or three recent roles is enough."></textarea></div>
+<div><label for="clearance">Security clearance or public trust</label><select id="clearance"><option value="">Select one</option><option>None</option><option>Public trust</option><option>Secret</option><option>Top Secret</option><option>Other / will discuss</option><option>Prefer not to say</option></select></div>
+<div><label for="workPref">Work preference</label><select id="workPref"><option value="">Select one</option><option>Remote</option><option>Hybrid</option><option>Onsite</option><option>Open to remote, hybrid, or onsite</option></select></div>
+<div><label for="relocation">Willing to relocate?</label><select id="relocation"><option value="">Select one</option><option>No</option><option>Yes, within Texas</option><option>Yes, anywhere in the United States</option><option>Depends on the role</option></select></div>
+<div><label for="travel">Travel you can do</label><select id="travel"><option value="">Select one</option><option>No travel</option><option>Up to 25 percent</option><option>Up to 50 percent</option><option>Up to 75 percent</option><option>100 percent / client site</option></select></div>
+<div><label for="employmentType">Employment type preference</label><select id="employmentType"><option value="">Select one</option><option>Contract</option><option>Contract to hire</option><option>Full-time</option><option>Open to contract or full-time</option></select></div>
+<div><label for="source">How did you hear about us?</label><select id="source"><option value="">Select one</option><option>Lobsang Solutions website</option><option>LinkedIn</option><option>Job board</option><option>Referral</option><option>Recruiter outreach</option><option>Other</option></select></div>
+<div class="full"><label class="consent"><input type="checkbox" id="referencesConsent"><span>You may ask me later for professional references. I understand references are contacted only after you ask me first.</span></label></div>
+<div class="full"><label for="accommodation">Accommodation for the application or interview process (optional)</label><textarea id="accommodation" placeholder="Tell us what you need to apply or interview. You do not need to share a diagnosis or medical details."></textarea></div>
+<div class="full"><label for="notes">Anything else we should know</label><textarea id="notes" placeholder="Preferred roles, industries, tools, or constraints"></textarea></div>
+</div></fieldset></details>
+
+<details><summary>3. Voluntary self-identification (optional, separate from hiring decisions)</summary>
+<fieldset class="eeo"><legend>Voluntary self-identification</legend>
+<p>Lobsang Solutions is an equal opportunity employer. Answering is entirely voluntary. You may skip every question or choose prefer not to say. Your answers will not affect your application and are not used in hiring, placement, or submission decisions. When our applicant database is live, these answers are stored in a separate record with restricted access, apart from your candidate profile. Until then, if you include them, they appear in a clearly marked separate section of your email so we can file them separately. Do not include medical details.</p>
+<div class="grid">
+<div><label for="eeoGender">Gender</label><select id="eeoGender"><option value="">Skip</option><option>Female</option><option>Male</option><option>Non-binary</option><option>Prefer not to say</option></select></div>
+<div><label for="eeoRace">Race and ethnicity</label><select id="eeoRace"><option value="">Skip</option><option>Hispanic or Latino</option><option>White (not Hispanic or Latino)</option><option>Black or African American (not Hispanic or Latino)</option><option>Asian (not Hispanic or Latino)</option><option>Native Hawaiian or Pacific Islander (not Hispanic or Latino)</option><option>American Indian or Alaska Native (not Hispanic or Latino)</option><option>Two or more races (not Hispanic or Latino)</option><option>Prefer not to say</option></select></div>
+<div><label for="eeoVeteran">Veteran status</label><select id="eeoVeteran"><option value="">Skip</option><option>I identify as a protected veteran</option><option>I am a veteran, but not a protected veteran</option><option>I am not a veteran</option><option>Prefer not to say</option></select></div>
+<div><label for="eeoDisability">Disability status</label><select id="eeoDisability"><option value="">Skip</option><option>Yes, I have a disability or have had one in the past</option><option>No, I do not have a disability and have not had one in the past</option><option>Prefer not to say</option></select></div>
+</div></fieldset></details>
+
+<div class="grid">
+<div class="full"><label class="consent"><input type="checkbox" id="humanAttestation" required><span>I am a real person applying for myself. This is my own information, I am applying for this role personally, and I am not submitting applications on behalf of someone else or using automated tools to apply. *</span></label></div>
+<div class="full"><label class="consent"><input type="checkbox" id="consent" required><span>I agree that Lobsang Solutions LLC may contact me about roles and, after asking me first, submit my resume to clients or staffing partners for roles that match. I understand my profile may be kept in Lobsang Solutions candidate database so I do not have to reapply for every role, and I may ask for it to be corrected or deleted. *</span></label></div>
 </div>
-<div class="notice"><strong>How applying works:</strong> this page cannot securely store resume files, so the button below opens your email app with your application filled in, addressed to contact@lobsangsolutions.com. <strong>Attach your resume file in the email app, then press send.</strong> Nothing is submitted until you send that email. Prefer not to use email? Send your resume directly to <a href="mailto:contact@lobsangsolutions.com">contact@lobsangsolutions.com</a> with the role title in the subject line.</div>
+<div class="notice"><strong>How applying works:</strong> this page cannot securely store your application or resume files yet, so the button below opens your email app with your application filled in, addressed to contact@lobsangsolutions.com. <strong>Attach your resume file in the email app, then press send.</strong> Nothing is submitted until you send that email. <strong>One application per person per role, please.</strong> Duplicate, automated, or bulk applications are removed. When our secure application system launches, you will confirm your email with a verification code before your application is accepted, and a human reviews every application before any client submission. We never ask for government ID at application stage. Prefer not to use email? Send your resume directly to <a href="mailto:contact@lobsangsolutions.com">contact@lobsangsolutions.com</a> with the role title in the subject line.</div>
 <p class="error" id="formError" role="alert" hidden></p>
 <div class="actions">
 <button class="btn btn-primary" type="submit">Open email app to apply</button>
 <button class="btn btn-ghost" type="button" id="copyBtn">Copy application text</button>
+<button class="btn btn-ghost" type="button" id="csvBtn">Download profile CSV</button>
+<button class="btn btn-ghost" type="button" id="jsonBtn">Download profile JSON</button>
 </div>
 <p class="hint" id="copyMsg" aria-live="polite"></p>
 </form>
@@ -128,7 +169,7 @@ footer a{color:#fff}
 <script>
 (function(){
 "use strict";
-var jobs=window.LOBSANG_JOBS||[];
+var jobs=window.LOBSANG_JOBS||[];var formStartedAt=Date.now();
 var jobsEl=document.getElementById("jobs"),countEl=document.getElementById("count"),emptyEl=document.getElementById("empty");
 var q=document.getElementById("q"),fCat=document.getElementById("fCategory"),fStatus=document.getElementById("fStatus"),fLoc=document.getElementById("fLocation");
 var roleSel=document.getElementById("role");
@@ -168,21 +209,67 @@ var params=new URLSearchParams(location.search);
 var wanted=params.get("role");
 if(wanted){var match=jobs.filter(function(j){return j.id===wanted;})[0];if(match)roleSel.value=match.title+" ("+match.statusLabel+")";}
 render();
-function val(id){return document.getElementById(id).value.trim();}
+function val(id){var el=document.getElementById(id);return el?el.value.trim():"";}
+function checked(id){var el=document.getElementById(id);return !!(el&&el.checked);}
+var FIELDS=[["role","Role"],["name","Full name"],["email","Email"],["phone","Phone"],["location","City and state"],
+["authorized","Legally authorized to work in the United States"],["sponsorship","Requires sponsorship now or in future"],
+["auth","Engagement type"],["years","Years of experience in this role"],["skills","Key skills"],["resumeLink","Resume link"],
+["linkedin","LinkedIn"],["availability","Availability / earliest start"],["rate","Rate or salary expectation"],
+["currentTitle","Current or most recent title"],["currentEmployer","Current or most recent employer"],
+["totalYears","Total years of professional experience"],["education","Highest education"],["educationDetail","School, degree, field"],
+["certifications","Certifications"],["employers","Recent employers and projects summary"],["clearance","Security clearance or public trust"],
+["workPref","Work preference"],["relocation","Willing to relocate"],["travel","Travel"],["employmentType","Employment type preference"],
+["source","How heard about us"],["accommodation","Accommodation request"],["notes","Notes"]];
+var EEO_FIELDS=[["eeoGender","Gender"],["eeoRace","Race and ethnicity"],["eeoVeteran","Veteran status"],["eeoDisability","Disability status"]];
+function profileObject(){
+ var o={schemaVersion:"lobsang-candidate-v1",submittedAt:new Date().toISOString(),role:roleSel.value};
+ FIELDS.slice(1).forEach(function(f){o[f[0]]=val(f[0]);});
+ o.referencesConsent=checked("referencesConsent");
+ o.consentContactAndSubmitAfterAsking=checked("consent");o.humanAttestation=checked("humanAttestation");o.formCompletionSeconds=Math.round((Date.now()-formStartedAt)/1000);
+ o.voluntarySelfId={};
+ EEO_FIELDS.forEach(function(f){o.voluntarySelfId[f[0]]=val(f[0]);});
+ return o;
+}
 function applicationText(){
- return ["Role: "+roleSel.value,"Name: "+val("name"),"Email: "+val("email"),"Phone: "+val("phone"),
- "Location: "+val("location"),"Work authorization: "+val("auth"),"Years of experience: "+val("years"),
- "Key skills/certifications: "+val("skills"),"Resume link: "+val("resumeLink"),"LinkedIn: "+val("linkedin"),
- "Availability: "+val("availability"),"Rate expectation: "+val("rate"),"Notes: "+val("notes"),
- "Consent: I agree Lobsang Solutions LLC may contact me about roles and, after asking me first, submit my resume to clients or staffing partners for matching roles.",
- "","Please attach your resume file to this email before sending."].join("\n");
+ var lines=["APPLICATION - Lobsang Solutions candidate profile v1",""];
+ FIELDS.forEach(function(f){lines.push(f[1]+": "+(f[0]==="role"?roleSel.value:val(f[0])));});
+ lines.push("References: "+(checked("referencesConsent")?"May ask me later, contact only after asking me first":"Not stated"));
+ lines.push("Human attestation: I am a real person applying for myself, personally, not through automated tools.");lines.push("Consent: I agree Lobsang Solutions LLC may contact me about roles and, after asking me first, submit my resume to clients or staffing partners for matching roles. My profile may be kept in the candidate database. I may ask for correction or deletion.");
+ var eeo=EEO_FIELDS.filter(function(f){return val(f[0]);});
+ if(eeo.length){
+  lines.push("","--- VOLUNTARY SELF-IDENTIFICATION - FILE SEPARATELY, DO NOT USE IN HIRING OR SUBMISSION DECISIONS ---");
+  eeo.forEach(function(f){lines.push(f[1]+": "+val(f[0]));});
+ }
+ lines.push("","Please attach your resume file to this email before sending.");
+ return lines.join("\n");
+}
+function download(name,text,type){
+ var blob=new Blob([text],{type:type});var a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
+}
+function csvCell(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"';}
+function profileCsv(){
+ var o=profileObject();var flat={};
+ Object.keys(o).forEach(function(k){if(k!=="voluntarySelfId")flat[k]=o[k];});
+ Object.keys(o.voluntarySelfId).forEach(function(k){flat["voluntarySelfId."+k]=o.voluntarySelfId[k];});
+ var keys=Object.keys(flat);
+ return keys.map(csvCell).join(",")+"\n"+keys.map(function(k){return csvCell(flat[k]);}).join(",")+"\n";
 }
 function validate(){
  var err=document.getElementById("formError");var msg="";
  if(!val("name"))msg="Please add your full name.";
  else if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val("email")))msg="Please add a valid email address.";
- else if(!val("auth"))msg="Please select your work authorization.";
- else if(!document.getElementById("consent").checked)msg="Please tick the consent box so we may contact you and submit you, after asking first.";
+ else if(!val("phone"))msg="Please add your phone number.";
+ else if(!val("location"))msg="Please add your city and state.";
+ else if(!val("authorized"))msg="Please answer whether you are legally authorized to work in the United States.";
+ else if(!val("sponsorship"))msg="Please answer whether you will require sponsorship now or in the future.";
+ else if(!val("years"))msg="Please add your years of experience in this role.";
+ else if(!val("skills"))msg="Please add your key skills.";
+ else if(!val("availability"))msg="Please add your availability or earliest start date.";
+ else if(val("website_hp"))msg="Something went wrong. Please reload the page and try again.";
+ else if(!checked("humanAttestation"))msg="Please confirm you are a real person applying for yourself.";
+ else if(!checked("consent"))msg="Please tick the consent box so we may contact you and submit you, after asking first.";
  err.textContent=msg;err.hidden=!msg;return !msg;
 }
 document.getElementById("applyForm").addEventListener("submit",function(e){
@@ -195,6 +282,16 @@ document.getElementById("copyBtn").addEventListener("click",function(){
  var done=function(){document.getElementById("copyMsg").textContent="Copied. Paste it into an email to contact@lobsangsolutions.com and attach your resume.";};
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(applicationText()).then(done,function(){document.getElementById("copyMsg").textContent="Copy failed in this browser. Use the email button instead.";});}
  else{document.getElementById("copyMsg").textContent="Copy is not available in this browser. Use the email button instead.";}
+});
+document.getElementById("csvBtn").addEventListener("click",function(){
+ if(!validate())return;
+ download("lobsang-candidate-profile.csv",profileCsv(),"text/csv");
+ document.getElementById("copyMsg").textContent="Profile CSV downloaded. This is your copy in a standard format any applicant tracking system can import.";
+});
+document.getElementById("jsonBtn").addEventListener("click",function(){
+ if(!validate())return;
+ download("lobsang-candidate-profile.json",JSON.stringify(profileObject(),null,2),"application/json");
+ document.getElementById("copyMsg").textContent="Profile JSON downloaded. This is your copy in a standard format any applicant tracking system can import.";
 });
 })();
 </script>
