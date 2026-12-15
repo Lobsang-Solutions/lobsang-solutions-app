@@ -150,8 +150,8 @@
   /* About */
   .about{background:var(--navy);color:#fff}
   .about-grid{display:grid;grid-template-columns:auto 1fr;gap:48px;align-items:center}
-  .about-mark{width:150px;height:150px;background:transparent;display:flex;align-items:center;justify-content:center}
-  .about-mark img{width:132px;height:132px;object-fit:contain}
+  .about-mark{width:112px;height:112px;background:transparent;display:flex;align-items:center;justify-content:center}
+  .about-mark img{width:98px;height:98px;object-fit:contain}
   .about .kicker{color:#8ec9ff}
   .about h2{color:#fff}
   .about blockquote{margin:0;font-size:clamp(19px,2.4vw,24px);line-height:1.65;color:#dde6f2;font-weight:500}
@@ -316,6 +316,8 @@
     .door img.door-photo{height:220px}
     .steps{grid-template-columns:1fr}
     .footer-inner{flex-direction:column}
+    .about-mark{width:88px;height:88px}
+    .about-mark img{width:78px;height:78px}
     .experience{padding:52px 0}
   }
   /* Phones: tighter gutters and padding, smaller display type and
@@ -326,8 +328,11 @@
     .header-actions{gap:8px}
     .header-book{padding:10px 12px;font-size:14px}
     .lang-toggle button{padding:8px 10px !important;min-width:40px !important}
-    .brand img{height:40px}
-    footer .brand img{height:40px}
+    /* Logo near desktop size (151x48) on phones too: it was 88x28
+       under 430px and unreadable. Short Book label below 480px
+       (next block) frees the room it needs. */
+    .brand img{width:144px;height:auto}
+    footer .brand img{width:auto;height:48px}
     h1{font-size:clamp(32px,9vw,38px)}
     .section{padding:48px 0}
     .chooser-inner{padding:48px 0 40px}
@@ -347,15 +352,21 @@
     .stat-row{gap:22px}
     .crumb{display:none}
   }
-  @media (max-width:430px){
-    .brand img{width:88px;height:auto}
-    .header-book{padding:10px 8px;font-size:13px}
-    .header-actions{gap:6px}
-    .lang-toggle button{padding:8px 9px !important;min-width:38px !important}
-    /* Short Book label so logo + button + EN/ES + menu fit one row
-       in Spanish on small phones; full label stays the aria-label. */
+  /* Short Book label so logo + button + EN/ES + menu fit one row
+     in Spanish on phones; full label stays the aria-label. */
+  @media (max-width:480px){
     .book-label-full{display:none}
     .book-label-short{display:inline}
+  }
+  @media (max-width:430px){
+    /* Fluid logo: 132px wide at 390px viewport, ~123px at 375px,
+       shrinking only as far as the row requires. Measured ES row
+       (Reservar + EN/ES + menu + gaps) needs ~252px. */
+    .brand img{width:min(132px,calc(100vw - 252px));height:auto}
+    .header-inner{gap:8px}
+    .header-book{padding:10px 7px;font-size:13px}
+    .header-actions{gap:5px}
+    .lang-toggle button{padding:8px 8px !important;min-width:36px !important}
   }
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
