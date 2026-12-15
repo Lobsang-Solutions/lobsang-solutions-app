@@ -1,0 +1,16 @@
+{
+  // Cloudflare Workers (unified Workers/Pages) static-assets config.
+  // Preview only: no custom domain / routes are declared here, so deploying
+  // this branch cannot claim lobsangsolutions.com or cut over the live site.
+  "name": "lobsang-solutions-app",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./dist",
+    // Prerendered routes ship as dist/<route>/index.html and are served
+    // directly; anything unmatched (e.g. job-detail deep links) falls
+    // back to the SPA shell instead of a hard 404.
+    "not_found_handling": "single-page-application",
+    "html_handling": "auto-trailing-slash"
+  }
+}
