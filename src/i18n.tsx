@@ -182,6 +182,8 @@ const en = {
   'home.calcCta': 'See what missed calls cost you',
   'home.localAlt': 'Plumber fixing copper pipes in a home',
   'home.enterpriseAlt': 'Team of engineers collaborating around monitors',
+  'home.governmentAlt': 'Government and enterprise leaders in a formal meeting room',
+  'home.staffingAlt': 'Engineers collaborating at computer screens',
   'home.card1Title': 'Every call answered',
   'home.card1Body':
     'Your assistant answers in your business name, texts callers back in under a minute, and books jobs on your calendar.',
@@ -397,6 +399,8 @@ const es: Record<TranslationKey, string> = {
   'home.calcCta': 'Vea cuánto le cuestan las llamadas perdidas',
   'home.localAlt': 'Plomero reparando tuberías de cobre en una casa',
   'home.enterpriseAlt': 'Equipo de ingenieros colaborando frente a monitores',
+  'home.governmentAlt': 'Líderes de gobierno y empresas en una sala de reuniones formal',
+  'home.staffingAlt': 'Ingenieros colaborando frente a pantallas de computadora',
   'home.card1Title': 'Cada llamada contestada',
   'home.card1Body':
     'Su asistente contesta con el nombre de su negocio, responde por texto en menos de un minuto y reserva trabajos en su calendario.',

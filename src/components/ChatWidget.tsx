@@ -9,6 +9,14 @@ import { useLang } from '../i18n';
 // element makes the loader treat it as the old location-based embed and
 // the real widget never appears.
 const WIDGET_ID = '69268aae36936d7b94b620aa';
+/* HighLevel sets chat language per widget (Sites > Chat Widget >
+   Language Preference); the embed has no language parameter. When a
+   Spanish widget is created in HighLevel, put its ID here and the
+   loader switches automatically with the EN/ES toggle. Until then,
+   Spanish visitors get our translated fallback panel below and the
+   English widget stays hidden, so nothing shows in the wrong
+   language. */
+const WIDGET_ID_ES = '';
 const LOADER_SRC = 'https://widgets.leadconnectorhq.com/loader.js';
 const LOADER_RESOURCES = 'https://widgets.leadconnectorhq.com/chat-widget/loader.js';
 
@@ -36,13 +44,23 @@ function lcReady(): boolean {
  * button takes over.
  */
 export default function ChatWidget() {
-  const { t } = useLang();
+  const { lang, t } = useLang();
   const [panelOpen, setPanelOpen] = useState(false);
   const [retired, setRetired] = useState(false);
   const retiredRef = useRef(false);
   const bookingProps = bookingPropsForPath(useLocation().pathname);
 
   useEffect(() => {
+    const widgetId = lang === 'es' ? WIDGET_ID_ES : WIDGET_ID;
+    if (!widgetId) {
+      /* Spanish selected, no Spanish HighLevel widget yet: show the
+         translated fallback panel, hide the English widget. */
+      document.body.classList.add('chat-es-fallback');
+      retiredRef.current = false;
+      setRetired(false);
+      return () => document.body.classList.remove('chat-es-fallback');
+    }
+    document.body.classList.remove('chat-es-fallback');
     const retire = () => {
       if (retiredRef.current) return;
       retiredRef.current = true;
@@ -52,11 +70,11 @@ export default function ChatWidget() {
 
     // Load the provider loader script once, at the end of the document,
     // so the button appears on every route.
-    if (!document.querySelector(`script[data-widget-id="${WIDGET_ID}"]`)) {
+    if (!document.querySelector(`script[data-widget-id="${widgetId}"]`)) {
       const s = document.createElement('script');
       s.src = LOADER_SRC;
       s.setAttribute('data-resources-url', LOADER_RESOURCES);
-      s.setAttribute('data-widget-id', WIDGET_ID);
+      s.setAttribute('data-widget-id', widgetId);
       s.async = true;
       document.body.appendChild(s);
     }
@@ -77,7 +95,7 @@ export default function ChatWidget() {
       window.removeEventListener('LC_chatWidgetLoaded', retire);
       window.clearInterval(poll);
     };
-  }, []);
+  }, [lang]);
 
   if (retired) return null;
 

@@ -230,7 +230,7 @@ export default function HomePage() {
               </div>
             </Link>
             <Link className="door" to="/enterprise">
-              <img src="/assets/door-enterprise.svg" alt={t('home.enterpriseAlt')} />
+              <img src="/assets/door-government.svg" alt={t('home.governmentAlt')} />
               <div className="door-content">
                 <span className="door-badge">{t('home.enterpriseBadge')}</span>
                 <h2>{t('home.enterpriseTitle')}</h2>
@@ -241,7 +241,7 @@ export default function HomePage() {
               </div>
             </Link>
             <Link className="door" to="/staffing">
-              <img src="/assets/door-enterprise.svg" alt={t('home.enterpriseAlt')} />
+              <img src="/assets/door-enterprise.svg" alt={t('home.staffingAlt')} />
               <div className="door-content">
                 <span className="door-badge">{t('home.staffingBadge')}</span>
                 <h2>{t('home.staffingTitle')}</h2>

@@ -206,6 +206,7 @@
      is always a visible way to start a conversation. When the
      chat widget reports loaded, this fallback hides itself and
      the real widget button takes over. */
+  body.chat-es-fallback chat-widget{display:none !important}
   .chat-fab{position:fixed;right:20px;bottom:20px;z-index:80;display:inline-flex;align-items:center;gap:9px;background:var(--blue-dark);color:#fff;border:none;border-radius:999px;padding:14px 20px;min-height:56px;font-family:inherit;font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 14px 34px rgba(10,37,64,.35);-webkit-tap-highlight-color:rgba(24,139,246,.25)}
   .chat-fab:hover{background:var(--blue-darker)}
   .chat-fab svg{width:24px;height:24px;flex-shrink:0}
