@@ -784,6 +784,7 @@ document.addEventListener('change',saveState);
 function restoreState(){
  var st=null;try{st=JSON.parse(sessionStorage.getItem('calcState')||'null')}catch(e){}
  if(!st)return -1;
+ window.__restoredCalcState=true;
  var want={roofing:'home',hvac:'home',plumbing:'home',home:'home',dental:'dental',clinic:'dental',salon:'salon',medspa:'salon',restaurant:'restaurant'}[_niche];
  if(want&&st.niche&&want!==st.niche)return -1; /* explicit niche link wins over saved state */
  if(st.niche&&PRESETS[st.niche])applyPreset(st.niche);
@@ -1044,10 +1045,45 @@ var D={
 "Speed to lead and ads capture":"Respuesta rápida y captura de anuncios","New website, Google and ad leads get a reply in under a minute.":"Clientes nuevos del sitio web, Google y anuncios reciben respuesta en menos de un minuto.",
 "Show me everything / biggest leak":"Muéstreme todo / la fuga más grande",
 "Pick at least one track, or tap Show me everything.":"Elija al menos una opción, o toque Muéstreme todo.",
+"Pick what you want to check":"Elija qué quiere revisar","Crew size":"Tamaño del equipo","Monthly revenue":"Ingresos mensuales",
+"Share your results":"Comparta sus resultados","Total":"Total",
 "Or missed calls per month":"O llamadas perdidas por mes",
 "Use whichever you know. Changing one updates the other. Example: 65 missed calls a month at $110 a job is $7,150 a month in job value at risk before close and recovery assumptions.":"Use el número que conozca. Cambiar uno actualiza el otro. Ejemplo: 65 llamadas perdidas al mes a $110 por trabajo son $7,150 al mes en valor en riesgo antes de los supuestos de cierre y recuperación."
 };
 var PATTERNS=[
+/* v2 dynamic strings: break-even, Pareto tail, ads insight, summary codes */
+[/^Break-even: save (\d+) jobs? a month at (.+?) to cover \$495\. That is about ([\d,.]+) missed calls a month at your close and recovery rates; you entered ([\d,.]+) a month\. Estimate only\.(.*)$/,"Punto de equilibrio: salve $1 trabajos al mes a $2 para cubrir $$495. Eso es cerca de $3 llamadas perdidas al mes con sus tasas de cierre y recuperación; usted escribió $4 al mes. Solo un estimado.$5"],
+[/^Break-even: save (\d+) jobs? a month at (.+?) to cover \$495\. Caution: with close or recovery at zero, missed calls cannot cover \$495 under these assumptions\. Estimate only\.(.*)$/,"Punto de equilibrio: salve $1 trabajos al mes a $2 para cubrir $$495. Precaución: con cierre o recuperación en cero, las llamadas perdidas no pueden cubrir $$495 con estos supuestos. Solo un estimado.$3"],
+[/ Caution: at these assumptions you recover about ([\d,.]+) jobs a month, so \$495 may not pay for itself from missed calls alone\. Judge the free pilot by real booked jobs\./g," Precaución: con estos supuestos recupera cerca de $1 trabajos al mes, así que $$495 puede no pagarse solo con llamadas perdidas. Juzgue la prueba gratuita por trabajos reservados reales."],
+[/(\d+)% of your total leak\./g,"$1% de su fuga total."],
+[/(\d+)% of your ticked total\./g,"$1% de su total marcado."],
+[/(\d+)% of ticked total, cumulative (\d+)%/g,"$1% del total marcado, acumulado $2%"],
+[/Every missed call is a job handed to the next shop\. Text back in under a minute is the fastest fix\./g,"Cada llamada perdida es un trabajo entregado al siguiente negocio. Responder por mensaje en menos de un minuto es la solución más rápida."],
+[/More recent reviews win the Google click before price is even compared\./g,"Más reseñas recientes ganan el clic en Google antes de comparar precios."],
+[/After-hours callers book with whoever answers\. Your assistant answers all night\./g,"Quien llama fuera de horario reserva con quien conteste. Su asistente contesta toda la noche."],
+[/Quotes you already sent are paid-for work sitting open\. Steady follow up closes more of them\./g,"Las cotizaciones ya enviadas son trabajo pagado esperando. El seguimiento constante cierra más de ellas."],
+[/The first shop to reply usually gets the job\. Under a minute beats hours later\./g,"El primer negocio que responde suele quedarse con el trabajo. Menos de un minuto gana a horas después."],
+[/Old customers already trust you\. One friendly offer brings jobs back with no ad spend\./g,"Los clientes anteriores ya confían en usted. Una oferta amable trae trabajos de vuelta sin gastar en anuncios."],
+[/Ads: (.+?) a month, ([\d,.]+) leads, about (.+?) per lead\. You estimate ([\d,.]+) missed a month, about (.+?) a month of ad spend leaking\./g,"Anuncios: $1 al mes, $2 clientes, cerca de $3 por cliente. Usted estima $4 perdidos al mes, cerca de $5 al mes de gasto en anuncios que se pierde."],
+[/Ads: (.+?) a month, ([\d,.]+) leads\. You estimate ([\d,.]+) missed a month\./g,"Anuncios: $1 al mes, $2 clientes. Usted estima $3 perdidos al mes."],
+[/Leads are falling through, so speed to lead and booking move up your list\./g,"Los clientes se están perdiendo, así que la respuesta rápida y las reservas suben en su lista."],
+[/Estimates based on the numbers entered, not a promise of results\./g,"Estimados según los números escritos, no una promesa de resultados."],
+[/\(\$([\d,]+) a year\)/g,"($$$1 al año)"],
+[/^(.+): off$/,"$1: apagado"],
+[/^Could win back (\$.+)$/,"Podría recuperar $1"],
+[/(^Tracks checked:[^\n]*)\bmissed\b/g,"$1llamadas perdidas"],
+[/(^Tracks checked:[^\n]*)\bvoice\b/g,"$1fuera de horario"],
+[/(^Tracks checked:[^\n]*)\breviews\b/g,"$1reseñas"],
+[/(^Tracks checked:[^\n]*)\bquotes\b/g,"$1cotizaciones"],
+[/(^Tracks checked:[^\n]*)\bcrm\b/g,"$1reactivación"],
+[/(^Tracks checked:[^\n]*)\bspeed\b/g,"$1respuesta rápida"],
+[/^Included missed:/,"Incluido llamadas perdidas:"],
+[/^Included voice:/,"Incluido fuera de horario:"],
+[/^Included reviews:/,"Incluido reseñas:"],
+[/^Included quotes:/,"Incluido cotizaciones:"],
+[/^Included crm:/,"Incluido reactivación:"],
+[/^Included speed:/,"Incluido respuesta rápida:"],
+[/^Incluido (.+): yes$/,"Incluido $1: sí"],[/^Incluido (.+): no$/,"Incluido $1: no"],
 [/^Start here \(low-hanging fruit\): (.+), (.+?) \/ mo, (\d+)% of your total leak\.$/,"Empiece aquí (lo más fácil y rentable): $1, $2 / mes, $3% de su fuga total."],
 [/^80\/20 ranking: (.+)\.$/,"Clasificación 80/20: $1."],
 [/^The top (\d+) of (\d+) leaks make about (\d+)% of the money\. Fix those first\.$/,"Las $1 mayores de $2 fugas hacen cerca del $3% del dinero. Arregle esas primero."],
@@ -1065,7 +1101,7 @@ var PATTERNS=[
 [/cumulative/g,"acumulado"],
 
 [/Gross job value at risk/g,"Valor bruto de trabajos en riesgo"],
-[/^Break-even: save (\d+) jobs? a month at (.+?) to cover \$495\. Estimate only, based on your close and recovery assumptions above\.$/,"Punto de equilibrio: salve $1 trabajos al mes a $2 para cubrir $495. Solo un estimado, según sus supuestos de cierre y recuperación."],
+[/^Break-even: save (\d+) jobs? a month at (.+?) to cover \$495\. Estimate only, based on your close and recovery assumptions above\.$/,"Punto de equilibrio: salve $1 trabajos al mes a $2 para cubrir $$495. Solo un estimado, según sus supuestos de cierre y recuperación."],
 [/^Tracks checked: (.+)$/,"Opciones revisadas: $1"],
 [/^Step (\d+) of (\d+) - your result$/,"Paso $1 de $2 - su resultado"],
 [/^Step (\d+) of (\d+)$/,"Paso $1 de $2"],
@@ -1095,6 +1131,7 @@ function tr(s){
  var t=s.trim();if(!t)return s;
  var lead=s.slice(0,s.indexOf(t)),tail=s.slice(s.indexOf(t)+t.length);
  if(D[t])return lead+D[t]+tail;
+ if(/ \(number\)$/.test(t)&&D[t.slice(0,-9)])return lead+D[t.slice(0,-9)]+' (número)'+tail;
  var out=t;
  // line-by-line for summary textarea
  if(t.indexOf('\n')>-1){return lead+t.split('\n').map(function(l){return tr(l)}).join('\n')+tail}
@@ -1114,8 +1151,8 @@ function apply(root){
    return NodeFilter.FILTER_ACCEPT;}});
   var nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
   nodes.forEach(function(n){var v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v});
-  (root||document).querySelectorAll&& (root||document).querySelectorAll('[placeholder],[aria-label],[title],[alt]').forEach(function(el){
-   ['placeholder','aria-label','title','alt'].forEach(function(a){if(el.hasAttribute&&el.hasAttribute(a)){var v=tr(el.getAttribute(a));if(v!==el.getAttribute(a))el.setAttribute(a,v)}});
+  (root||document).querySelectorAll&& (root||document).querySelectorAll('[placeholder],[aria-label],[title],[alt],[aria-valuetext]').forEach(function(el){
+   ['placeholder','aria-label','title','alt','aria-valuetext'].forEach(function(a){if(el.hasAttribute&&el.hasAttribute(a)){var v=tr(el.getAttribute(a));if(v!==el.getAttribute(a))el.setAttribute(a,v)}});
   });
   document.title=tr(document.title);
   var ta=document.getElementById('summaryText');
@@ -1461,6 +1498,8 @@ var single=(window.__selectedTracks||[]).length===1;
 if(el('oneqToggle')){
   el('oneqToggle').checked=qs.get('oneq')!==null?qs.get('oneq')==='1':(saved&&typeof saved.oneq==='boolean'?saved.oneq:(!demo&&single));
 }
+/* Returning via EN/ES toggle or refresh: restored answers win over segment defaults */
+if(window.__restoredCalcState)IDS.forEach(function(id){touched[id]=true});
 applySegmentDefaults(false);
 refresh(true);
 
