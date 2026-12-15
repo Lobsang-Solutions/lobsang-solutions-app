@@ -8,7 +8,12 @@
 .fbc-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(340px,.85fr);gap:28px;padding:32px 0 56px;align-items:start}
 .fbc-form{display:grid;gap:22px;min-width:0}
 .fbc-form fieldset,.fbc-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:24px;margin:0;min-width:0}
-.fbc-form legend{font-weight:800;font-size:19px;color:var(--navy);padding:0 8px}
+/* Legend inside the card, not straddling its top border: the default
+   legend placement sat half above the fieldset and looked clipped
+   against the rounded card top on mobile (QA Dec 15). Float + full
+   width pulls it into normal flow; the next block clears it. */
+.fbc-form legend{float:left;width:100%;font-weight:800;font-size:19px;color:var(--navy);padding:0;margin:0 0 16px}
+.fbc-form fieldset>legend+*{clear:both}
 .fbc-fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .fbc-fields label,.fbc-block{display:grid;gap:7px;font-weight:700;font-size:14.5px;color:var(--navy);min-width:0}
 .fbc-wide{grid-column:1/-1}

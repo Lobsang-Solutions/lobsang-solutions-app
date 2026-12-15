@@ -100,7 +100,13 @@ export default function ChatWidget() {
   if (retired) return null;
 
   const onFabClick = () => {
-    if (lcReady()) {
+    /* Spanish fallback: the English HighLevel widget may already be
+       loaded (visitor switched EN -> ES) but it is hidden by
+       body.chat-es-fallback. Opening it here and retiring the fallback
+       made chat vanish entirely (Tenzin, Dec 15). In Spanish with no
+       Spanish widget, always toggle our translated panel. */
+    const useFallback = lang === 'es' && !WIDGET_ID_ES;
+    if (!useFallback && lcReady()) {
       try {
         window.leadConnector?.chatWidget?.openWidget?.();
         setRetired(true);
