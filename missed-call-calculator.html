@@ -125,6 +125,17 @@ body.public .step-hidden{display:none!important}
 .ptrack{height:16px;background:var(--soft);border-radius:999px;overflow:hidden}.pfill{height:100%;background:var(--blue)}
 .pbar.top .pfill{background:#0a7d42}.pbar .pcum{font-size:13px;color:#5a6b7c}
 .adsInsight{background:#fff8e1;border:1px solid #f0d48a;border-radius:10px;padding:12px 14px;margin-top:12px;font-weight:700}
+.picker{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.picker label{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);border-radius:12px;padding:16px;cursor:pointer;min-height:44px;background:#fff}
+.picker label:has(input:checked){border-color:#0f6fd0;background:#eaf4fe}
+.picker input{width:22px;height:22px;accent-color:#0f6fd0;flex:none;margin-top:2px}
+.picker b{color:var(--navy);display:block;font-size:17px}.picker span{color:var(--muted);font-size:14px}
+.everything{width:100%;padding:15px;border:2px solid var(--navy);border-radius:10px;background:var(--navy);color:#fff;font-weight:800;font-size:17px;cursor:pointer;min-height:44px;margin:4px 0 18px}
+.pickerError{color:#b3261e;font-weight:800;min-height:24px}
+body.demo .sec.track-hidden,body.demo #quizStep.track-hidden,body.public .sec.track-hidden,body.public #quizStep.track-hidden{display:none!important}
+.breakEven{background:#eaf4fe;border-radius:8px;padding:12px 14px;margin-top:12px;font-weight:700;color:var(--navy)}
+.total .breakEven{background:rgba(255,255,255,.12);color:#fff}
+@media(max-width:640px){.picker{grid-template-columns:1fr}.picker label{width:100%}}
 </style>
 <style>
 .lang-toggle{display:inline-flex;align-items:center;gap:2px;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:3px;margin-left:10px;vertical-align:middle;background:rgba(255,255,255,.06)}
@@ -204,9 +215,21 @@ header :focus-visible,footer :focus-visible,.total :focus-visible{outline-color:
 <header><div class="wrap"><a href="/"><img class="logo" src="/assets/logo-white.svg" alt="Lobsang Solutions"></a></div></header>
 <main>
 <h1>Where is your shop leaking revenue?</h1>
-<p class="lede">Six places good shops lose jobs without noticing. Move the sliders to match your shop, tick the ones that fit, and see the total. Your assistant plugs the leaks for you, starting with a free 30 day pilot.</p>
+<p class="lede">Pick one track, or pick a few. We only ask about what you pick. Your assistant plugs the leaks for you, starting with a free 30 day pilot.</p>
 <div class="progressWrap" id="progressWrap"><p class="progressText" id="progressText" aria-live="polite">Step 1 of 9</p><div class="progressBar" id="progressBar" role="progressbar" aria-label="Calculator progress" aria-valuemin="1" aria-valuemax="9" aria-valuenow="1" aria-valuetext="Step 1 of 9"><div class="progressFill" id="progressFill"></div></div></div>
-<div id="stepStart"><p class="progressText">Pick your type of business</p><div class="presets" role="group" aria-label="Pick your type of business">
+<div id="stepStart"><h2 class="progressText">What do you want to check?</h2>
+<p class="small">Pick one, or pick a few. One track means a short quiz about that track only.</p>
+<div class="picker" id="trackPicker" role="group" aria-label="Pick what you want to check">
+<label><input type="checkbox" class="trackPick" value="missed"><span><b>Missed calls</b><span>Calls you cannot answer on a job, texted back in under a minute.</span></span></label>
+<label><input type="checkbox" class="trackPick" value="voice"><span><b>After-hours answering</b><span>Evening and weekend callers get an answer and a booking.</span></span></label>
+<label><input type="checkbox" class="trackPick" value="reviews"><span><b>Reviews</b><span>Happy customers get asked for a Google review for you.</span></span></label>
+<label><input type="checkbox" class="trackPick" value="quotes"><span><b>Quote follow up</b><span>Open quotes and old leads get steady follow up until yes or no.</span></span></label>
+<label><input type="checkbox" class="trackPick" value="crm"><span><b>Database reactivation</b><span>Old customers and leads get one friendly offer.</span></span></label>
+<label><input type="checkbox" class="trackPick" value="speed"><span><b>Speed to lead and ads capture</b><span>New website, Google and ad leads get a reply in under a minute.</span></span></label>
+</div>
+<button type="button" class="everything" id="pickEverything">Show me everything / biggest leak</button>
+<p class="pickerError" id="pickerError" role="alert"></p>
+<p class="progressText">Pick your type of business</p><div class="presets" role="group" aria-label="Pick your type of business">
 <button type="button" data-preset="home" class="on" aria-pressed="true">Roofing / HVAC / Plumbing</button>
 <button type="button" data-preset="dental" aria-pressed="false">Dental / Clinics</button>
 <button type="button" data-preset="salon" aria-pressed="false">Salon / Med Spa</button>
@@ -225,11 +248,12 @@ header :focus-visible,footer :focus-visible,.total :focus-visible{outline-color:
 <section class="card sec" id="missed">
 <div class="sechead"><h2>1. Missed calls<span class="coveredBadge">Covered, lower priority</span></h2><label class="inc"><input type="checkbox" id="inc-missed" checked> Include in total</label></div>
 <div class="field"><label for="missedRange">Missed calls per week<span class="num"><input id="missedNum" type="number" min="0" step="1" value="5" inputmode="numeric"></span></label>
-<input id="missedRange" type="range" min="0" max="30" step="1" value="5"><div class="scale"><span>0</span><span>30</span></div></div><div class="field"><label for="valueRange">Average job value<span class="num">$<input id="valueNum" type="number" min="0" step="50" value="1500" inputmode="numeric"></span></label>
-<input id="valueRange" type="range" min="100" max="10000" step="50" value="1500"><div class="scale"><span>$100</span><span>$10,000</span></div></div><div class="field"><label for="closeRange">Calls you book when you answer<span class="num"><input id="closeNum" type="number" min="0" step="1" value="30" inputmode="numeric">%</span></label>
+<input id="missedRange" type="range" min="0" max="30" step="1" value="5"><div class="scale"><span>0</span><span>30</span></div></div><div class="field"><label for="missedMonthNum">Or missed calls per month<span class="num"><input id="missedMonthNum" type="number" min="0" step="1" value="22" inputmode="numeric"></span></label><p class="small">Use whichever you know. Changing one updates the other. Example: 65 missed calls a month at $110 a job is $7,150 a month in job value at risk before close and recovery assumptions.</p></div>
+<div class="field"><label for="valueRange">Average job value<span class="num">$<input id="valueNum" type="number" min="0" step="50" value="1500" inputmode="numeric"></span></label>
+<input id="valueRange" type="range" min="0" max="10000" step="10" value="1500"><div class="scale"><span>$0</span><span>$10,000</span></div></div><div class="field"><label for="closeRange">Calls you book when you answer<span class="num"><input id="closeNum" type="number" min="0" step="1" value="30" inputmode="numeric">%</span></label>
 <input id="closeRange" type="range" min="0" max="100" step="1" value="30"><div class="scale"><span>0%</span><span>100%</span></div></div><div class="field"><label for="recoverRange">Missed calls your assistant recovers<span class="num"><input id="recoverNum" type="number" min="0" step="1" value="50" inputmode="numeric">%</span></label>
 <input id="recoverRange" type="range" min="0" max="100" step="1" value="50"><div class="scale"><span>0%</span><span>100%</span></div></div>
-<div class="sresult"><div class="srow"><span>Missed calls</span><b id="missedCount">-</b></div><div class="srow"><span>Jobs lost</span><b id="missedJobs">-</b></div><div class="srow"><span>Revenue leaking</span><b id="missedLeak">-</b></div><div class="srow"><span>Your assistant recovers</span><b id="missedGain">-</b></div></div></section><section class="card sec" id="reviews">
+<div class="sresult"><div class="srow"><span>Missed calls</span><b id="missedCount">-</b></div><div class="srow"><span>Jobs lost</span><b id="missedJobs">-</b></div><div class="srow"><span>Revenue leaking</span><b id="missedLeak">-</b></div><div class="srow"><span>Your assistant recovers</span><b id="missedGain">-</b></div></div><p class="breakEven" id="missedBreakEven"></p></section><section class="card sec" id="reviews">
 <div class="sechead"><h2>2. Review automation<span class="coveredBadge">Covered, lower priority</span></h2><label class="inc"><input type="checkbox" id="inc-reviews" checked> Include in total</label></div>
 <div class="field"><label for="revJobsRange">Jobs finished per month<span class="num"><input id="revJobsNum" type="number" min="0" step="1" value="40" inputmode="numeric"></span></label>
 <input id="revJobsRange" type="range" min="0" max="600" step="1" value="40"><div class="scale"><span>0</span><span>600</span></div></div><div class="field"><label for="revNowRange">Customers who review you now<span class="num"><input id="revNowNum" type="number" min="0" step="1" value="5" inputmode="numeric">%</span></label>
@@ -309,7 +333,7 @@ header :focus-visible,footer :focus-visible,.total :focus-visible{outline-color:
 <div class="row"><span>Your assistant<span class="hint">Free 30 day pilot, then $495 a month</span></span><b>$495 / mo</b></div>
 <div class="row"><span><b>Net gain</b><span class="hint">Won back minus $495</span></span><b class="net" id="netMonth">$0 / mo</b></div>
 <div class="row"><span>Net gain, first year<span class="hint">Pilot month is free</span></span><b class="net" id="netYear">$0</b></div>
-</div><div class="pareto" id="paretoBox"></div><a class="btn" href="https://lobsangsolutions.com/discovery-call">Book my free pilot call</a>
+</div><p class="breakEven" id="breakEvenBox"></p><div class="pareto" id="paretoBox"></div><a class="btn" href="https://lobsangsolutions.com/discovery-call">Book my free pilot call</a>
 </aside></div>
 <div class="stepnav" id="stepNav"><button type="button" id="stepBack" disabled aria-disabled="true">Back</button><button type="button" class="next" id="stepNext">Next</button></div>
 </main>
@@ -367,6 +391,11 @@ function calc(){
  ids.forEach(function(id){var unit=/^(close|recover|revNow|revTarget|revClose|ahClose|ahRecover|qClose|webClose|crmReach|crmReply|crmBook|crmRepeat)$/.test(id)?' percent'
    :/^(qLift|webLift)$/.test(id)?' points':/Value$|^value$/.test(id)?' dollars':'';
   el(id+'Range').setAttribute('aria-valuetext',el(id+'Num').value+unit);});
+ var beJobs=v('value')>0?Math.ceil(PRICE/v('value')):0;
+ var beText=v('value')>0?('Break-even: save '+beJobs+' job'+(beJobs===1?'':'s')+' a month at '+money(v('value'))+' to cover $495. Estimate only, based on your close and recovery assumptions above.'):'';
+ if(el('missedBreakEven'))el('missedBreakEven').textContent=beText;
+ if(el('breakEvenBox'))el('breakEvenBox').textContent=(window.__selectedTracks&&window.__selectedTracks.length===1&&window.__selectedTracks[0]==='missed')?beText:'';
+ window.__breakEvenText=beText;
  window.__calcParts=parts;window.__calcTot=tot;if(window.__renderPareto)window.__renderPareto();
 }
 ids.forEach(function(id){
@@ -390,14 +419,14 @@ var PRESETS={
 };
 var currentNiche='home';
 function applyPreset(key){
- var pr=PRESETS[key];if(!pr)return;currentNiche=key;
+ var pr=PRESETS[key];if(!pr)return;if(key===currentNiche&&window.__presetApplied){calc();return;}currentNiche=key;window.__presetApplied=true;
  for(var id in pr.vals){el(id+'Num').value=pr.vals[id];var r=el(id+'Range');r.value=Math.max(parseFloat(r.min),Math.min(parseFloat(r.max),pr.vals[id]));}
  for(var k in pr.inc)el('inc-'+k).checked=!!pr.inc[k];
  var btns=document.querySelectorAll('.presets button');
  btns.forEach(function(b){var on=b.getAttribute('data-preset')===key;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')});
  calc();
 }
-document.querySelectorAll('.presets button').forEach(function(b){b.addEventListener('click',function(){applyPreset(b.getAttribute('data-preset'))})});
+document.querySelectorAll('.presets button').forEach(function(b){b.addEventListener('click',function(){applyPreset(b.getAttribute('data-preset'));if(window.__selectedTracks&&window.__selectedTracks.length){['missed','reviews','voice','quotes','speed','crm'].forEach(function(k){el('inc-'+k).checked=window.__selectedTracks.indexOf(k)>=0});calc();}if(el('missedMonthNum'))el('missedMonthNum').value=Math.round(v('missed')*WPM);})});
 
 var DEMO=/[?&]demo=1/.test(location.search);
 var unlocked=DEMO||(function(){try{return sessionStorage.getItem('calcUnlocked')==='1'}catch(e){return false}})();
@@ -407,6 +436,8 @@ function summary(){
  var lines=['Revenue leak estimate, Lobsang Solutions'+(bizName()?' for '+bizName():''),'Could win back: '+el('totMonth').textContent+' ('+el('totYear').textContent+' a year)','Net after $495 a month: '+el('netMonth').textContent];
  [['Missed calls','t-missed'],['Review automation','t-reviews'],['After hours voice','t-voice'],['Quote follow up','t-quotes'],['Speed to lead','t-speed'],['Database Reactivation','t-crm']].forEach(function(r){lines.push(r[0]+': '+el(r[1]).textContent)});
  if(window.__paretoLines)window.__paretoLines().forEach(function(l){lines.push(l)});
+ if(window.__breakEvenText)lines.push(window.__breakEvenText);
+ lines.push('Tracks checked: '+((window.__selectedTracks||[]).join(', ')||'everything'));
  lines.push('Business type: '+PRESETS[currentNiche].label);
  var inp=[];ids.forEach(function(id){inp.push(id+'='+el(id+'Num').value)});lines.push('Calculator answers: '+inp.join(', '));
  ['missed','reviews','voice','quotes','speed','crm'].forEach(function(k){lines.push('Included '+k+': '+(el('inc-'+k).checked?'yes':'no'))});
@@ -464,7 +495,7 @@ el('copyBtn').addEventListener('click',function(){
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(el('summaryText').value).catch(function(){try{document.execCommand('copy')}catch(e){}});
  el('copyBtn').textContent='Copied';
 });
-function calcLink(){return 'https://lobsangsolutions.com/missed-call-calculator?niche='+currentNiche;}
+function calcLink(){var q=(window.__selectedTracks&&window.__selectedTracks.length)?'&quiz='+(window.__selectedTracks.length===6?'everything':window.__selectedTracks.map(function(k){return {missed:'missed-calls',voice:'after-hours',reviews:'reviews',quotes:'quote-follow-up',crm:'database-reactivation',speed:'speed-to-lead'}[k]}).join(',')):'';return 'https://lobsangsolutions.com/missed-call-calculator?niche='+currentNiche+q;}
 window.__calcLink=calcLink;
 window.__refreshSummary=function(){calc();if(unlocked)el('summaryText').value=summary();};
 function shareSummary(){
@@ -474,6 +505,7 @@ function shareSummary(){
  'Net after $495 a month: '+el('netMonth').textContent];
  [['Missed calls','t-missed'],['Review automation','t-reviews'],['After hours voice','t-voice'],['Quote follow up','t-quotes'],['Speed to lead','t-speed'],['Database Reactivation','t-crm']].forEach(function(r){if(el(r[1]).textContent!=='off')lines.push(r[0]+': '+el(r[1]).textContent)});
  if(window.__paretoLines)window.__paretoLines().forEach(function(l){lines.push(l)});
+ if(window.__breakEvenText)lines.push(window.__breakEvenText);
  lines.push('Free 30 day pilot, then $495 a month.');
  lines.push('See the calculator: '+calcLink());
  lines.push('Book a free pilot call: https://lobsangsolutions.com/discovery-call');
@@ -528,7 +560,24 @@ var _calc=calc;calc=function(){_calc();if(unlocked)el('summaryText').value=summa
 applyLock();
 
 document.body.classList.add(DEMO?'demo':'public');
-var stepEls=[el('stepStart'),el('quizStep')].concat([].slice.call(document.querySelectorAll('.sec'))).concat([el('gate')]);
+var TRACKS=['missed','voice','reviews','quotes','crm','speed'];
+var SLUGS={'missed-calls':'missed','missed':'missed','after-hours':'voice','voice':'voice','reviews':'reviews','quote-follow-up':'quotes','quotes':'quotes','database-reactivation':'crm','crm':'crm','speed-to-lead':'speed','speed':'speed','ads':'speed'};
+var selectedTracks=[];
+function rebuildSteps(){
+ var showQuiz=selectedTracks.length>1;
+ stepEls=[el('stepStart')].concat(showQuiz?[el('quizStep')]:[]).concat(selectedTracks.map(function(k){return el(k)})).concat([el('gate')]);
+ window.__selectedTracks=selectedTracks.slice();
+ TRACKS.forEach(function(k){el(k).classList.toggle('track-hidden',selectedTracks.indexOf(k)<0);el('inc-'+k).checked=selectedTracks.indexOf(k)>=0;});
+ el('quizStep').classList.toggle('track-hidden',!showQuiz);
+ /* ads questions live in speed track when speed is the only track */
+ var adsFs=el('adsSpend').closest('fieldset');
+ if(selectedTracks.length===1&&selectedTracks[0]==='speed'){el('speed').appendChild(adsFs);}
+ else if(adsFs.parentNode!==el('quizStep')){el('quizStep').appendChild(adsFs);}
+ /* quiz fieldsets only for selected tracks */
+ TRACKS.forEach(function(k){var r=document.querySelector('input[name="q-'+k+'"]');if(r)r.closest('fieldset').style.display=selectedTracks.indexOf(k)>=0?'':'none';});
+ calc();
+}
+var stepEls=[el('stepStart'),el('gate')];
 var curStep=0,stepPos=0,stepInit=false;
 function showStep(n,fromHistory){
  var prev=curStep;
@@ -546,8 +595,8 @@ function showStep(n,fromHistory){
  stepInit=true;
  if(window.__saveCalcState)window.__saveCalcState();
  stepEls.forEach(function(s,i){s.classList.toggle('step-hidden',i!==curStep)});
- el('pilotBox')&&el('pilotBox').classList.toggle('step-hidden',curStep!==stepEls.length-1);
- el('progressText').textContent='Step '+(curStep+1)+' of '+stepEls.length+(curStep===stepEls.length-1?' - your result':'');
+ el('pilotBox')&&el('pilotBox').classList.toggle('step-hidden',curStep!==stepEls.length-1);var _note=document.querySelector('.note');if(_note)_note.classList.toggle('step-hidden',curStep!==stepEls.length-1);
+ el('progressText').textContent=(!selectedTracks.length&&curStep===0)?'Pick what you want to check':'Step '+(curStep+1)+' of '+stepEls.length+(curStep===stepEls.length-1?' - your result':'');var _pb0=el('progressBar');if(_pb0)_pb0.setAttribute('aria-valuemax',stepEls.length);
  el('progressFill').style.width=((curStep+1)/stepEls.length*100)+'%';
  var pb=el('progressBar');if(pb){pb.setAttribute('aria-valuenow',curStep+1);pb.setAttribute('aria-valuetext','Step '+(curStep+1)+' of '+stepEls.length);}
  el('stepBack').disabled=curStep===0;el('stepBack').setAttribute('aria-disabled',curStep===0?'true':'false');document.body.setAttribute('data-calc-step',curStep+1);
@@ -559,7 +608,10 @@ function showStep(n,fromHistory){
 }
 el('stepBack').addEventListener('click',function(e){e.preventDefault();if(curStep<=0)return;
  if(stepPos>0)history.back();else showStep(curStep-1);});
-el('stepNext').addEventListener('click',function(e){e.preventDefault();if(curStep<stepEls.length-1)showStep(curStep+1)});
+el('stepNext').addEventListener('click',function(e){e.preventDefault();
+ if(curStep===0&&!selectedTracks.length){el('pickerError').textContent='Pick at least one track, or tap Show me everything.';var f=document.querySelector('.trackPick');if(f)f.focus();return;}
+ el('pickerError').textContent='';
+ if(curStep<stepEls.length-1)showStep(curStep+1)});
 function stepFromHistory(e){
  if(DEMO)return;
  var t=(e&&e.state&&typeof e.state.calcStep==='number')?e.state.calcStep
@@ -659,7 +711,7 @@ document.querySelectorAll('#quizStep input,#quizStep select').forEach(function(n
 function saveState(){
  try{
   var st={niche:currentNiche,step:curStep,vals:{},inc:{},quiz:{},
-   ads:{spend:el('adsSpend').value,leads:el('adsLeads').value,missed:el('adsMissed').value,cap:el('adsCapture').value},
+   tracks:selectedTracks.slice(),ads:{spend:el('adsSpend').value,leads:el('adsLeads').value,missed:el('adsMissed').value,cap:el('adsCapture').value},
    biz:el('gateBusiness').value||el('printBusiness').value};
   ids.forEach(function(id){st.vals[id]=el(id+'Num').value});
   ['missed','reviews','voice','quotes','speed','crm'].forEach(function(k){st.inc[k]=el('inc-'+k).checked;st.quiz[k]=quizVal(k)});
@@ -682,6 +734,7 @@ function restoreState(){
   document.querySelectorAll('input[name="q-'+k+'"]').forEach(function(r){r.checked=r.value===st.quiz[k]});});
  if(st.ads){el('adsSpend').value=st.ads.spend||'';el('adsLeads').value=st.ads.leads||'';
   el('adsMissed').value=st.ads.missed||'';el('adsCapture').value=st.ads.cap||'';}
+ if(st.tracks&&st.tracks.length&&!_quiz)setTracks(st.tracks);
  applyQuiz();
  if(st.inc)['missed','reviews','voice','quotes','speed','crm'].forEach(function(k){if(k in st.inc)el('inc-'+k).checked=!!st.inc[k]});
  if(st.biz){el('gateBusiness').value=st.biz;el('printBusiness').value=st.biz;}
@@ -689,11 +742,33 @@ function restoreState(){
  return typeof st.step==='number'?st.step:-1;
 }
 
+function setTracks(list,goNext){
+ selectedTracks=TRACKS.filter(function(k){return list.indexOf(k)>=0});
+ document.querySelectorAll('.trackPick').forEach(function(c){c.checked=selectedTracks.indexOf(c.value)>=0});
+ el('pickerError').textContent='';rebuildSteps();saveState();
+ if(DEMO){curStep=0;}
+}
+document.querySelectorAll('.trackPick').forEach(function(c){c.addEventListener('change',function(){
+ setTracks([].slice.call(document.querySelectorAll('.trackPick:checked')).map(function(x){return x.value}));});});
+el('pickEverything').addEventListener('click',function(){setTracks(TRACKS.slice());if(!DEMO)showStep(1);});
+/* missed per month sync */
+function syncMissedMonth(fromMonth){
+ if(fromMonth){var m=parseFloat(el('missedMonthNum').value);if(isFinite(m)){el('missedNum').value=Math.round(m/WPM*10)/10;el('missedRange').value=Math.min(30,m/WPM);}}
+ else{el('missedMonthNum').value=Math.round(v('missed')*WPM);}
+ calc();
+}
+el('missedMonthNum').addEventListener('input',function(){syncMissedMonth(true);saveState();});
+el('missedNum').addEventListener('input',function(){syncMissedMonth(false)});
+el('missedRange').addEventListener('input',function(){syncMissedMonth(false)});
+var _quiz=(location.search.match(/[?&]quiz=([^&]+)/)||[])[1];
 var _niche=(location.search.match(/[?&]niche=([a-z]+)/)||[])[1];
 applyPreset({roofing:'home',hvac:'home',plumbing:'home',home:'home',dental:'dental',clinic:'dental',salon:'salon',medspa:'salon',restaurant:'restaurant'}[_niche]||'home');
 var _savedStep=DEMO?-1:restoreState();
+if(_quiz){var _q=decodeURIComponent(_quiz).toLowerCase();setTracks(_q==='everything'||_q==='all'?TRACKS.slice():_q.split(',').map(function(x){return SLUGS[x.trim()]}).filter(Boolean));}
+if(!selectedTracks.length&&DEMO)setTracks(['missed']);
+syncMissedMonth(false);
 var _step0=parseInt((location.hash.match(/^#step=(\d+)$/)||[])[1],10)-1;
-showStep(_step0>=0?_step0:(_savedStep>=0?_savedStep:0));
+showStep(DEMO?0:(_step0>=0?_step0:(_savedStep>=0&&selectedTracks.length?_savedStep:0)));
 saveState();
 })();
 </script>
@@ -897,7 +972,20 @@ var D={
 "Quotes you already sent are paid-for work sitting open. Steady follow up closes more of them.":"Las cotizaciones ya enviadas son trabajo pagado esperando. El seguimiento constante cierra más de ellas.",
 "The first shop to reply usually gets the job. Under a minute beats hours later.":"El primer negocio que responde suele quedarse con el trabajo. Menos de un minuto gana a horas después.",
 "Old customers already trust you. One friendly offer brings jobs back with no ad spend.":"Los clientes anteriores ya confían en usted. Una oferta amable trae trabajos de vuelta sin gastar en anuncios.",
-"Leads are falling through, so speed to lead and booking move up your list.":"Los clientes se están perdiendo, así que la respuesta rápida y las reservas suben en su lista."
+"Leads are falling through, so speed to lead and booking move up your list.":"Los clientes se están perdiendo, así que la respuesta rápida y las reservas suben en su lista.",
+"Pick one track, or pick a few. We only ask about what you pick. Your assistant plugs the leaks for you, starting with a free 30 day pilot.":"Elija una opción, o elija varias. Solo preguntamos sobre lo que elija. Su asistente tapa las fugas por usted, empezando con una prueba gratuita de 30 días.",
+"What do you want to check?":"¿Qué quiere revisar?",
+"Pick one, or pick a few. One track means a short quiz about that track only.":"Elija una, o elija varias. Una opción significa un cuestionario corto solo sobre eso.",
+"Missed calls":"Llamadas perdidas","Calls you cannot answer on a job, texted back in under a minute.":"Llamadas que no puede contestar durante un trabajo, respondidas por mensaje en menos de un minuto.",
+"After-hours answering":"Respuesta fuera de horario","Evening and weekend callers get an answer and a booking.":"Quienes llaman en la noche y el fin de semana reciben respuesta y reserva.",
+"Reviews":"Reseñas","Happy customers get asked for a Google review for you.":"A los clientes contentos se les pide una reseña de Google por usted.",
+"Quote follow up":"Seguimiento de cotizaciones","Open quotes and old leads get steady follow up until yes or no.":"Cotizaciones abiertas y clientes anteriores reciben seguimiento constante hasta un sí o un no.",
+"Database reactivation":"Reactivación de su base de datos","Old customers and leads get one friendly offer.":"Clientes anteriores reciben una oferta amable.",
+"Speed to lead and ads capture":"Respuesta rápida y captura de anuncios","New website, Google and ad leads get a reply in under a minute.":"Clientes nuevos del sitio web, Google y anuncios reciben respuesta en menos de un minuto.",
+"Show me everything / biggest leak":"Muéstreme todo / la fuga más grande",
+"Pick at least one track, or tap Show me everything.":"Elija al menos una opción, o toque Muéstreme todo.",
+"Or missed calls per month":"O llamadas perdidas por mes",
+"Use whichever you know. Changing one updates the other. Example: 65 missed calls a month at $110 a job is $7,150 a month in job value at risk before close and recovery assumptions.":"Use el número que conozca. Cambiar uno actualiza el otro. Ejemplo: 65 llamadas perdidas al mes a $110 por trabajo son $7,150 al mes en valor en riesgo antes de los supuestos de cierre y recuperación."
 };
 var PATTERNS=[
 [/^Start here \(low-hanging fruit\): (.+), (.+?) \/ mo, (\d+)% of your total leak\.$/,"Empiece aquí (lo más fácil y rentable): $1, $2 / mes, $3% de su fuga total."],
@@ -916,6 +1004,8 @@ var PATTERNS=[
 [/Database Reactivation/g,"Reactivación de su base de datos"],
 [/cumulative/g,"acumulado"],
 
+[/^Break-even: save (\d+) jobs? a month at (.+?) to cover \$495\. Estimate only, based on your close and recovery assumptions above\.$/,"Punto de equilibrio: salve $1 trabajos al mes a $2 para cubrir $495. Solo un estimado, según sus supuestos de cierre y recuperación."],
+[/^Tracks checked: (.+)$/,"Opciones revisadas: $1"],
 [/^Step (\d+) of (\d+) - your result$/,"Paso $1 de $2 - su resultado"],
 [/^Step (\d+) of (\d+)$/,"Paso $1 de $2"],
 [/^Code sent to (.+)\. Enter it above\. It expires in 10 minutes\.$/,"Código enviado a $1. Escríbalo arriba. Vence en 10 minutos."],
