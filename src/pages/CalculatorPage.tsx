@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import '../calculator/calculator.css';
 import {
+  INPUT_IDS,
   NICHE_SLUGS,
   PRESETS,
   PRICE,
@@ -37,9 +38,15 @@ import type {
  *
  * Parent integration: route this at /missed-call-calculator (public, gated)
  * and /calc with demo (no gate, everything on one page). Pass lang from the
- * site i18n layer; onLangChange fires when the in-page toggle is used.
+ * site i18n layer; the header owns the EN/ES toggle (no in-page duplicate).
  * Query params quiz/size/crew/revenue/lang/niche/demo are parsed on mount
  * and win over props for the first render, matching the live page.
+ *
+ * Answers (tracks, inputs, quiz/branch/ads, size, step) persist in
+ * localStorage on this device only, so refresh and browser back/forward
+ * restore them; explicit query params win over the saved snapshot.
+ * Gate name/email/phone and the unlocked flag are never persisted.
+ * Demo (/calc) uses a separate storage key from the public calculator.
  */
 
 export type CalcLang = 'en' | 'es';
@@ -47,6 +54,7 @@ export type CalcLang = 'en' | 'es';
 export interface CalculatorPageProps {
   lang?: CalcLang;
   demo?: boolean;
+  /** Deprecated: kept for route compatibility; the header toggle owns lang. */
   onLangChange?: (lang: CalcLang) => void;
 }
 
@@ -187,6 +195,8 @@ const STR = {
     adsPick: 'Pick one', adsWell: 'We capture and follow up well', adsSome: 'Some fall through',
     adsMany: 'Many fall through, no real follow up or booking system', adsNone: 'We do not run ads',
     back: 'Back', next: 'Next', seeResult: 'See my result',
+    savedNote: 'Your answers are saved on this device as you go, so a refresh will not lose them.',
+    startOver: 'Start over',
     stepOf: (a: number, b: number) => `Step ${a} of ${b}`,
     pickStep: 'Pick what you want to check',
     missedMonth: 'Or missed calls per month',
@@ -309,6 +319,8 @@ const STR = {
     adsPick: 'Elija uno', adsWell: 'Capturamos y damos seguimiento bien', adsSome: 'Algunos se pierden',
     adsMany: 'Muchos se pierden, sin sistema real de seguimiento o reservas', adsNone: 'No usamos anuncios',
     back: 'Atrás', next: 'Siguiente', seeResult: 'Ver mi resultado',
+    savedNote: 'Sus respuestas se guardan en este dispositivo mientras avanza, así que al actualizar la página no se pierden.',
+    startOver: 'Empezar de nuevo',
     stepOf: (a: number, b: number) => `Paso ${a} de ${b}`,
     pickStep: 'Elija qué quiere revisar',
     missedMonth: 'O llamadas perdidas por mes',
@@ -411,16 +423,25 @@ interface InitialState {
   selected: Track[];
   crew: string;
   revenue: string;
+  /** Which fields the URL set explicitly; those win over saved answers. */
+  hasNiche: boolean;
+  hasSelected: boolean;
+  hasCrew: boolean;
+  hasRevenue: boolean;
 }
 
 function parseQuery(): InitialState {
-  const out: InitialState = { lang: null, demo: false, niche: 'home', selected: [], crew: '', revenue: '' };
+  const out: InitialState = {
+    lang: null, demo: false, niche: 'home', selected: [], crew: '', revenue: '',
+    hasNiche: false, hasSelected: false, hasCrew: false, hasRevenue: false,
+  };
   if (typeof window === 'undefined') return out;
   const qs = new URLSearchParams(window.location.search);
   const lang = (qs.get('lang') || '').toLowerCase();
   if (lang === 'es' || lang === 'en') out.lang = lang;
   out.demo = qs.get('demo') === '1';
-  out.niche = NICHE_SLUGS[(qs.get('niche') || '').toLowerCase()] || 'home';
+  const nicheSlug = NICHE_SLUGS[(qs.get('niche') || '').toLowerCase()];
+  if (nicheSlug) { out.niche = nicheSlug; out.hasNiche = true; }
   const quiz = (qs.get('quiz') || '').toLowerCase();
   if (quiz === 'everything' || quiz === 'all') out.selected = [...TRACKS];
   else if (quiz) {
@@ -428,11 +449,15 @@ function parseQuery(): InitialState {
       quiz.split(',').map((s) => TRACK_SLUGS[s.trim()]).includes(k),
     );
   }
+  out.hasSelected = out.selected.length > 0;
   out.crew = qs.get('crew') || '';
+  out.hasCrew = out.crew !== '';
   out.revenue = qs.get('revenue') || '';
+  out.hasRevenue = out.revenue !== '';
   const size = (qs.get('size') || '').toLowerCase();
   if (!out.crew && (size === 'small' || size === 'growing' || size === 'large')) {
     out.crew = size === 'large' ? '10+' : size === 'growing' ? '4-9' : 'solo';
+    out.hasCrew = true;
   }
   return out;
 }
@@ -452,7 +477,163 @@ function withSegmentDefaults(base: Inputs, segment: Segment, touched: Set<InputI
   return next;
 }
 
-export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp = false, onLangChange }: CalculatorPageProps) {
+/* ---- persistence: answers + step in localStorage (this device only) ---- */
+
+interface CalcSnapshot {
+  niche: Niche;
+  selected: Track[];
+  crew: string;
+  revenue: string;
+  who: string;
+  whoLarge: string;
+  locations: string;
+  inputs: Inputs;
+  touched: InputId[];
+  quiz: Partial<Record<Track, QuizAnswer>>;
+  branch: BranchState;
+  ads: { spend: string; leads: string; missed: string };
+  stepIdx: number;
+}
+
+function storageKey(demo: boolean): string {
+  return demo ? 'lobsang-calculator-v1-demo' : 'lobsang-calculator-v1';
+}
+
+function pickAllowed(value: unknown, allowed: readonly string[]): string {
+  return typeof value === 'string' && allowed.includes(value) ? value : '';
+}
+
+/** Read and validate the saved snapshot; anything unexpected is dropped. */
+function loadSnapshot(demo: boolean): CalcSnapshot | null {
+  if (typeof window === 'undefined') return null;
+  let raw: string | null;
+  try {
+    raw = window.localStorage.getItem(storageKey(demo));
+  } catch {
+    return null;
+  }
+  if (!raw) return null;
+  let data: Record<string, unknown>;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+    data = parsed as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+  const niche = (Object.keys(PRESETS) as Niche[]).includes(data.niche as Niche)
+    ? (data.niche as Niche)
+    : 'home';
+  const savedSelected = Array.isArray(data.selected) ? data.selected : [];
+  const selected = TRACKS.filter((k) => savedSelected.includes(k));
+  const savedInputs = (data.inputs && typeof data.inputs === 'object'
+    ? data.inputs
+    : {}) as Record<string, unknown>;
+  const inputs = { ...PRESETS[niche].vals };
+  for (const id of INPUT_IDS) {
+    const v = savedInputs[id];
+    if (typeof v === 'number' && Number.isFinite(v) && v >= 0) {
+      inputs[id] = Math.min(v, 10000000);
+    }
+  }
+  const savedTouched = Array.isArray(data.touched) ? data.touched : [];
+  const touched = INPUT_IDS.filter((id) => savedTouched.includes(id));
+  const savedQuiz = (data.quiz && typeof data.quiz === 'object'
+    ? data.quiz
+    : {}) as Record<string, unknown>;
+  const quiz: Partial<Record<Track, QuizAnswer>> = {};
+  for (const k of TRACKS) {
+    const a = pickAllowed(savedQuiz[k], ['no', 'weak', 'covered']);
+    if (a) quiz[k] = a as QuizAnswer;
+  }
+  const savedBranch = (data.branch && typeof data.branch === 'object'
+    ? data.branch
+    : {}) as Record<string, unknown>;
+  const branch: BranchState = {
+    crmHasList: pickAllowed(savedBranch.crmHasList, ['yes', 'no', 'unsure']) as BranchState['crmHasList'],
+    speedHasLeads: pickAllowed(savedBranch.speedHasLeads, ['yes', 'no']) as BranchState['speedHasLeads'],
+    adsCapture: pickAllowed(savedBranch.adsCapture, ['well', 'some', 'many', 'none']) as BranchState['adsCapture'],
+  };
+  const savedAds = (data.ads && typeof data.ads === 'object'
+    ? data.ads
+    : {}) as Record<string, unknown>;
+  const adsField = (v: unknown): string =>
+    typeof v === 'string' && v.length <= 12 && /^[0-9]*\.?[0-9]*$/.test(v) ? v : '';
+  const stepRaw = typeof data.stepIdx === 'number' && Number.isFinite(data.stepIdx)
+    ? Math.floor(data.stepIdx)
+    : 0;
+  return {
+    niche,
+    selected,
+    crew: pickAllowed(data.crew, ['solo', '2-3', '4-9', '10+']),
+    revenue: pickAllowed(data.revenue, ['under10k', '10-50k', 'over50k', 'skip']),
+    who: pickAllowed(data.who, ['nobody', 'me', 'software', 'helper']),
+    whoLarge: pickAllowed(data.whoLarge, ['office', 'overflow', 'software', 'none']),
+    locations: pickAllowed(data.locations, ['1', '2-3', '4+']),
+    inputs,
+    touched,
+    quiz,
+    branch,
+    ads: {
+      spend: adsField(savedAds.spend),
+      leads: adsField(savedAds.leads),
+      missed: adsField(savedAds.missed),
+    },
+    stepIdx: Math.max(0, Math.min(stepRaw, 20)),
+  };
+}
+
+/**
+ * First-render state: saved answers restored, explicit query params win.
+ * A different niche or track selection in the URL starts at the picker
+ * with that niche's preset, matching a fresh shared link.
+ */
+function bootState(initial: InitialState, demo: boolean): CalcSnapshot {
+  const saved = loadSnapshot(demo);
+  const niche = initial.hasNiche ? initial.niche : saved?.niche ?? initial.niche;
+  const selected = initial.hasSelected
+    ? initial.selected
+    : saved?.selected ?? (demo ? ['missed'] : []);
+  const crew = initial.hasCrew ? initial.crew : saved?.crew ?? '';
+  const revenue = initial.hasRevenue ? initial.revenue : saved?.revenue ?? '';
+  const sameNiche = saved !== null && saved.niche === niche;
+  const touched = sameNiche ? saved.touched : [];
+  const inputs = sameNiche
+    ? withSegmentDefaults({ ...saved.inputs }, segmentFor(crew, revenue), new Set(touched))
+    : withSegmentDefaults(
+        { ...PRESETS[niche].vals },
+        segmentFor(crew, revenue),
+        new Set(),
+      );
+  const quiz = saved?.quiz ?? {};
+  const branch = saved?.branch ?? { crmHasList: '', speedHasLeads: '', adsCapture: '' };
+  const selectionChanged =
+    initial.hasSelected &&
+    (saved === null ||
+      saved.selected.length !== selected.length ||
+      saved.selected.some((k) => !selected.includes(k)));
+  const steps = buildSteps(selected, quiz, branch);
+  const stepIdx = demo || !saved || selectionChanged || !sameNiche || selected.length === 0
+    ? 0
+    : Math.min(saved.stepIdx, steps.length - 1);
+  return {
+    niche,
+    selected,
+    crew,
+    revenue,
+    who: saved?.who ?? '',
+    whoLarge: saved?.whoLarge ?? '',
+    locations: saved?.locations ?? '',
+    inputs,
+    touched,
+    quiz,
+    branch,
+    ads: saved?.ads ?? { spend: '', leads: '', missed: '' },
+    stepIdx,
+  };
+}
+
+export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp = false }: CalculatorPageProps) {
   const [initial] = useState<InitialState>(parseQuery);
   const demo = demoProp || initial.demo;
 
@@ -467,30 +648,23 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
   }, [langProp]);
   const t = STR[lang];
 
-  const [niche, setNiche] = useState<Niche>(initial.niche);
-  const [selected, setSelected] = useState<Track[]>(
-    initial.selected.length ? initial.selected : demo ? ['missed'] : [],
-  );
-  const [crew, setCrew] = useState(initial.crew);
-  const [revenue, setRevenue] = useState(initial.revenue);
-  const [who, setWho] = useState('');
-  const [whoLarge, setWhoLarge] = useState('');
-  const [locations, setLocations] = useState('');
+  const [boot] = useState<CalcSnapshot>(() => bootState(initial, demo));
+  const [niche, setNiche] = useState<Niche>(boot.niche);
+  const [selected, setSelected] = useState<Track[]>(boot.selected);
+  const [crew, setCrew] = useState(boot.crew);
+  const [revenue, setRevenue] = useState(boot.revenue);
+  const [who, setWho] = useState(boot.who);
+  const [whoLarge, setWhoLarge] = useState(boot.whoLarge);
+  const [locations, setLocations] = useState(boot.locations);
   const segment = segmentFor(crew, revenue);
 
-  const touched = useRef<Set<InputId>>(new Set());
-  const [inputs, setInputs] = useState<Inputs>(() =>
-    withSegmentDefaults(
-      { ...PRESETS[initial.niche].vals },
-      segmentFor(initial.crew, initial.revenue),
-      new Set(),
-    ),
-  );
-  const [quiz, setQuiz] = useState<Partial<Record<Track, QuizAnswer>>>({});
-  const [branch, setBranch] = useState<BranchState>({ crmHasList: '', speedHasLeads: '', adsCapture: '' });
-  const [ads, setAds] = useState({ spend: '', leads: '', missed: '' });
+  const touched = useRef<Set<InputId>>(new Set(boot.touched));
+  const [inputs, setInputs] = useState<Inputs>(boot.inputs);
+  const [quiz, setQuiz] = useState<Partial<Record<Track, QuizAnswer>>>(boot.quiz);
+  const [branch, setBranch] = useState<BranchState>(boot.branch);
+  const [ads, setAds] = useState(boot.ads);
 
-  const [stepIdx, setStepIdx] = useState(0);
+  const [stepIdx, setStepIdx] = useState(boot.stepIdx);
   const [pickerError, setPickerError] = useState('');
   const steps = useMemo(() => buildSteps(selected, quiz, branch), [selected, quiz, branch]);
   const step: Step = steps[Math.min(stepIdx, steps.length - 1)];
@@ -501,6 +675,107 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
     headingRef.current?.focus({ preventScroll: true });
     if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [stepIdx]);
+
+  /* Persist answers + step on every change (gate PII never saved). */
+  const skipSave = useRef(false);
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      if (skipSave.current) {
+        skipSave.current = false;
+        window.localStorage.removeItem(storageKey(demo));
+        return;
+      }
+      const snapshot: CalcSnapshot = {
+        niche, selected, crew, revenue, who, whoLarge, locations,
+        inputs, touched: [...touched.current], quiz, branch, ads, stepIdx,
+      };
+      window.localStorage.setItem(storageKey(demo), JSON.stringify(snapshot));
+    } catch {
+      /* private mode / quota: calculator still works for this visit */
+    }
+  }, [demo, niche, selected, crew, revenue, who, whoLarge, locations, inputs, quiz, branch, ads, stepIdx]);
+
+  /*
+   * Browser back/forward moves between calculator steps. Each step
+   * change pushes a same-URL history entry tagged with the step name;
+   * popstate restores that step (answers come from state/localStorage).
+   * Router state fields are preserved and idx advanced like a router
+   * push, so React Router treats it as a normal same-route entry.
+   */
+  const historyStepIdx = useRef(boot.stepIdx);
+  const historySeq = useRef(0);
+  const historyBackDepth = useRef(0);
+  const stepsRef = useRef(steps);
+  stepsRef.current = steps;
+  const stepIdxRef = useRef(stepIdx);
+  stepIdxRef.current = stepIdx;
+  useEffect(() => {
+    if (demo || typeof window === 'undefined') return;
+    const state = (window.history.state ?? {}) as Record<string, unknown>;
+    const seq = typeof state.calcSeq === 'number' ? state.calcSeq : 0;
+    historySeq.current = seq;
+    historyBackDepth.current = seq > 0 ? 1 : 0;
+    historyStepIdx.current = stepIdxRef.current;
+    try {
+      window.history.replaceState(
+        {
+          ...state,
+          calcStep: stepsRef.current[stepIdxRef.current],
+          calcStepIdx: stepIdxRef.current,
+          calcSeq: seq,
+        },
+        '',
+        window.location.href,
+      );
+    } catch {
+      /* history tagging is best-effort */
+    }
+    const onPopState = (event: PopStateEvent) => {
+      const s = event.state as Record<string, unknown> | null;
+      if (!s || typeof s.calcStep !== 'string') return;
+      const seqNow = typeof s.calcSeq === 'number' ? s.calcSeq : historySeq.current;
+      historyBackDepth.current = Math.max(
+        0,
+        historyBackDepth.current + (seqNow - historySeq.current),
+      );
+      historySeq.current = seqNow;
+      const currentSteps = stepsRef.current;
+      let target = currentSteps.indexOf(s.calcStep as Step);
+      if (target < 0) {
+        const fallback = typeof s.calcStepIdx === 'number' ? s.calcStepIdx : 0;
+        target = Math.max(0, Math.min(fallback, currentSteps.length - 1));
+      }
+      historyStepIdx.current = target;
+      if (target !== stepIdxRef.current) setStepIdx(target);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [demo]);
+  useEffect(() => {
+    if (demo || typeof window === 'undefined') return;
+    if (stepIdx === historyStepIdx.current) return;
+    historyStepIdx.current = stepIdx;
+    historySeq.current += 1;
+    historyBackDepth.current += 1;
+    const state = (window.history.state ?? {}) as Record<string, unknown>;
+    try {
+      window.history.pushState(
+        {
+          ...state,
+          ...(typeof state.idx === 'number' ? { idx: state.idx + 1 } : {}),
+          key: Math.random().toString(36).slice(2, 10),
+          calcStep: stepsRef.current[stepIdx] ?? 'picker',
+          calcStepIdx: stepIdx,
+          calcSeq: historySeq.current,
+        },
+        '',
+        window.location.href,
+      );
+    } catch {
+      /* history tagging is best-effort */
+    }
+  }, [demo, stepIdx]);
 
   const [gate, setGate] = useState({ name: '', business: '', email: '', phone: '' });
   const [gateInvalid, setGateInvalid] = useState<Record<string, boolean>>({});
@@ -551,6 +826,67 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
     }
     setPickerError('');
     setStepIdx((i) => Math.min(i + 1, steps.length - 1));
+  }
+
+  function goBack() {
+    if (stepIdx === 0) return;
+    // Prefer real history so browser forward still works; fall back to
+    // an in-page step change (restored step with no entries behind it).
+    if (!demo && historyBackDepth.current > 0 && typeof window !== 'undefined') {
+      window.history.back();
+      return;
+    }
+    const target = stepIdx - 1;
+    historyStepIdx.current = target;
+    if (typeof window !== 'undefined') {
+      try {
+        const state = (window.history.state ?? {}) as Record<string, unknown>;
+        window.history.replaceState(
+          { ...state, calcStep: steps[target], calcStepIdx: target, calcSeq: historySeq.current },
+          '',
+          window.location.href,
+        );
+      } catch {
+        /* best-effort */
+      }
+    }
+    setStepIdx(target);
+  }
+
+  /** Clear saved answers and return to the query/default starting point. */
+  function resetCalc() {
+    skipSave.current = true;
+    const freshNiche = initial.niche;
+    const freshSelected = initial.selected.length
+      ? initial.selected
+      : demo
+        ? (['missed'] as Track[])
+        : [];
+    touched.current = new Set();
+    setNiche(freshNiche);
+    setSelected(freshSelected);
+    setCrew(initial.crew);
+    setRevenue(initial.revenue);
+    setWho('');
+    setWhoLarge('');
+    setLocations('');
+    setInputs(withSegmentDefaults(
+      { ...PRESETS[freshNiche].vals },
+      segmentFor(initial.crew, initial.revenue),
+      new Set(),
+    ));
+    setQuiz({});
+    setBranch({ crmHasList: '', speedHasLeads: '', adsCapture: '' });
+    setAds({ spend: '', leads: '', missed: '' });
+    setGate({ name: '', business: '', email: '', phone: '' });
+    setGateInvalid({});
+    setGateError('');
+    setUnlocked(false);
+    setPickerError('');
+    setCopyLabel('');
+    setLinkLabel('');
+    setShareNote('');
+    setStepIdx(0);
   }
 
   function switchToMissed() {
@@ -1382,24 +1718,12 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
 
   return (
     <div className="calc-page" lang={lang}>
-      <div className="calc-lang" role="group" aria-label="Language / Idioma">
-        {(['en', 'es'] as CalcLang[]).map((code) => (
-          <button
-            key={code}
-            type="button"
-            aria-pressed={lang === code}
-            onClick={() => {
-              setLang(code);
-              onLangChange?.(code);
-            }}
-          >
-            {code.toUpperCase()}
-          </button>
-        ))}
-      </div>
-
       <h1>{t.title}</h1>
       <p className="calc-lede">{t.lede}</p>
+      <p className="calc-small">{t.savedNote}</p>
+      <div className="calc-presets">
+        <button type="button" onClick={resetCalc}>{t.startOver}</button>
+      </div>
 
       {!demo && (
         <div className="calc-progress">
@@ -1439,7 +1763,7 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
               type="button"
               disabled={stepIdx === 0}
               aria-disabled={stepIdx === 0}
-              onClick={() => setStepIdx((i) => Math.max(0, i - 1))}
+              onClick={goBack}
             >
               {t.back}
             </button>

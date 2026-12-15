@@ -322,6 +322,123 @@
     html{scroll-behavior:auto}
   }
 
+
+/* ============================================================
+   MAIN PAGES PARITY (Home / Automation / Enterprise / Staffing)
+   These pages use hero-inner/hero-copy/hero-actions/hero-doors,
+   door-content/badge/link, feature-grid/card, audit-grid/card,
+   check-list, tick-list, chip-row, hero-proof and btn-white.
+   Brand: navy #0A2540, bright blue #188bf6 (accents/large text),
+   white. Resting filled buttons use #0f6fd0 so white label text
+   passes WCAG AA (4.99:1; white on #188bf6 is only 3.46:1).
+   ============================================================ */
+/* Visible keyboard focus everywhere; lighter ring on navy. */
+:focus-visible{outline:3px solid var(--blue-dark);outline-offset:3px;border-radius:6px}
+header :focus-visible,footer :focus-visible,.hero :focus-visible,.about :focus-visible,.cta-band :focus-visible,.cta-card :focus-visible,.audit-card :focus-visible{outline-color:#8ec9ff}
+.btn svg{width:19px;height:19px;flex-shrink:0}
+.btn-white{background:#fff;color:var(--navy);border-color:#fff}
+.btn-white:hover{background:var(--blue-soft);border-color:var(--blue-soft)}
+.footer-links a{display:inline-flex;align-items:center;min-height:44px;padding:10px 2px}
+h1,h2,h3{overflow-wrap:break-word}
+/* Hero layout: copy + media on service pages; stacked, centred
+   copy above the three doors on the homepage. */
+.hero-inner{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:56px;align-items:center;padding:72px 0 80px}
+.hero-inner:has(> .hero-doors){display:block}
+.hero-inner:has(> .hero-doors) .hero-copy{max-width:880px;margin:0 auto;text-align:center}
+.hero-inner:has(> .hero-doors) .hero-sub{margin-left:auto;margin-right:auto}
+.hero-inner:has(> .hero-doors) .hero-actions{justify-content:center}
+.hero .kicker{color:#8ec9ff}
+.hero .answer-capsule{color:#c3cede;font-size:16px;line-height:1.65;margin:0 auto 30px}
+.hero .answer-capsule strong{color:#fff}
+.hero-copy .hero-sub{margin-bottom:14px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:28px}
+.hero-media>img{width:100%;height:520px;object-fit:cover;border-radius:22px}
+.hero-media .hero-card{left:20px}
+.hero-card-title{font-size:12.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--blue-dark);margin-bottom:10px}
+.hero-card-body{display:flex;align-items:flex-start;gap:11px}
+.hero-card-body strong{display:block;font-size:15.5px;line-height:1.4}
+.hero-card-body span{display:block;font-size:14.5px;color:var(--muted);line-height:1.5;margin-top:2px}
+.hc-dot{width:11px;height:11px;border-radius:50%;background:#1a9e54;flex-shrink:0;margin-top:5px}
+.hero-proof{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:38px;padding-top:26px;border-top:1px solid rgba(255,255,255,.16)}
+.proof-item strong{display:block;color:#fff;font-size:17px;line-height:1.35;margin-bottom:4px}
+.proof-item span{display:block;color:#aebdd2;font-size:14px;line-height:1.5}
+/* Homepage doors (whole card is a link). */
+.hero-doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:52px;text-align:left}
+a.door{text-decoration:none;color:var(--ink)}
+.door>img{width:100%;height:220px;object-fit:cover}
+.door-content{padding:28px;display:flex;flex-direction:column;flex:1}
+.door-badge{align-self:flex-start;background:var(--navy);color:#fff;font-weight:800;font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;padding:6px 12px;border-radius:999px;margin-bottom:16px}
+.door h2{font-size:26px;margin:0 0 10px;line-height:1.25}
+.door-content p{color:var(--muted);font-size:16px;margin:0 0 20px}
+.door-link{margin-top:auto;display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:800;color:var(--blue-dark)}
+.door-link svg{width:19px;height:19px;flex-shrink:0}
+a.door:hover .door-link{text-decoration:underline;text-underline-offset:3px}
+/* Feature / why sections. */
+.why{background:#f6f9fc;border-bottom:1px solid var(--line)}
+.why-sub{color:var(--muted);font-size:17.5px;line-height:1.65;max-width:44em;margin:0 0 40px}
+.feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.feature-card{border:1px solid var(--line);border-radius:var(--radius);background:#fff;padding:28px}
+.feature-card>svg{width:30px;height:30px;color:var(--blue-dark);margin-bottom:16px}
+.feature-num{display:inline-flex;align-items:center;min-height:32px;background:var(--blue-soft);color:var(--blue-dark);font-weight:800;font-size:14px;letter-spacing:.06em;padding:4px 12px;border-radius:999px;margin-bottom:16px}
+.feature-card h3{font-size:19px;font-weight:800;line-height:1.35;margin:0 0 8px}
+.feature-card p{color:var(--muted);font-size:15.5px;margin:0}
+.section-note{color:var(--muted);font-size:16.5px;font-weight:500;margin:28px 0 0;max-width:46em}
+.logo-row{display:flex;flex-wrap:wrap;gap:12px}
+.logo-row span{border:1px solid var(--line);background:#f6f9fc;border-radius:999px;padding:12px 22px;font-weight:800;font-size:16px;color:var(--navy);max-width:100%}
+/* Audit / get-started split with price card. */
+.audit-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:48px;align-items:start}
+.audit-grid h3{font-size:21px;font-weight:800;margin:0 0 20px}
+.check-list,.tick-list{list-style:none;margin:0 0 28px;padding:0;display:grid;gap:14px}
+.check-list li,.tick-list li{display:flex;gap:12px;align-items:flex-start;font-size:16px;font-weight:500;line-height:1.55}
+.check-list svg,.tick-list svg{width:22px;height:22px;flex-shrink:0;margin-top:2px}
+.check-list svg{color:var(--blue-dark)}
+.audit-card{background:var(--navy);color:#fff;border-radius:22px;padding:34px}
+.audit-card-label{color:#8ec9ff;font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 10px}
+.audit-card-price{font-size:48px;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:0}
+.audit-card-price span{font-size:18px;font-weight:700;color:#aebdd2;letter-spacing:0}
+.audit-card-note{color:#c3cede;font-size:16px;margin:6px 0 26px}
+.audit-card .tick-list{margin-bottom:24px}
+.audit-card .tick-list svg{color:#8ec9ff}
+.audit-card-foot{border-top:1px solid rgba(255,255,255,.16);padding-top:18px;color:#c3cede;font-size:15px;margin:0}
+/* Trade / role chips. */
+.chip-row{display:flex;flex-wrap:wrap;gap:12px}
+.chip{display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--line);background:#f6f9fc;border-radius:999px;padding:10px 18px;font-weight:700;font-size:15.5px;color:var(--navy);max-width:100%}
+/* Tablet and below. */
+@media (max-width:1024px){
+  .hero-doors{grid-template-columns:1fr;max-width:640px;margin-left:auto;margin-right:auto}
+  .door>img{height:200px}
+}
+@media (max-width:960px){
+  .hero-inner{grid-template-columns:minmax(0,1fr);gap:40px;padding:52px 0 60px}
+  .hero-media>img{height:380px}
+  .feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .audit-grid{grid-template-columns:minmax(0,1fr);gap:32px}
+}
+@media (max-width:860px){
+  .steps{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .feature-grid{grid-template-columns:minmax(0,1fr)}
+  .hero-proof{grid-template-columns:minmax(0,1fr);gap:16px}
+}
+/* Phones: full-width tap targets, no sideways scroll. */
+@media (max-width:520px){
+  .hero-inner{padding:44px 0 48px}
+  .hero-actions .btn{width:100%}
+  .hero-doors{margin-top:40px}
+  .door-content{padding:24px}
+  .door>img{height:190px}
+  .hero-media>img{height:280px}
+  .hero-media .hero-card{position:static;margin-top:14px;max-width:none;box-shadow:none}
+  .feature-card{padding:24px}
+  .audit-card{padding:26px 22px}
+  .audit-grid .btn{width:100%}
+  .logo-row span{padding:10px 16px;font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){
+  .btn,.door{transition:none}
+}
+
 /* ============================================================
    AUDIT PAGE (port of audit.html, scoped so its styles never
    leak into the rest of the site). Original used --navy:#0A2540.
@@ -377,7 +494,7 @@
 .simple-page h2{color:var(--navy);font-size:20px;margin-top:28px;margin-bottom:8px}
 .simple-page p{margin-bottom:14px}
 .simple-page a{color:var(--blue)}
-.simple-page .btn{display:inline-block;margin-top:8px;padding:12px 22px;background:var(--blue-dark);min-height:44px}color:#fff;text-decoration:none;border-radius:6px;font-weight:700}
+.simple-page .btn{display:inline-flex;align-items:center;margin-top:8px;padding:12px 22px;background:var(--blue-dark);min-height:44px;color:#fff;text-decoration:none;border-radius:6px;font-weight:700}
 .simple-page footer{background:var(--navy);color:#fff;padding:22px 20px 26px;text-align:center;border-top:none}
 .simple-page footer .fname{font-weight:700;font-size:16px}
 .simple-page footer .fmeta{font-size:14px;opacity:.85;margin-top:4px}

@@ -28,11 +28,6 @@ export default function HomePage() {
             <h1>Never miss a call. Never miss the right person for the job.</h1>
             <p className="hero-sub">
               Lobsang Solutions LLC helps local businesses answer every call
-              and book every job, and helps government and enterprise teams
-              find the people they need.
-            </p>
-            <p className="hero-sub">
-              Lobsang Solutions LLC helps local businesses answer every call
               and book every job. Government and enterprise teams get
               architects and engineers across cloud, AI, forward-deployed and
               production roles, at senior, manager and executive levels.

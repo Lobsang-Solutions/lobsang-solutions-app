@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } 
 import { Link, useSearchParams } from 'react-router-dom';
 import Seo from '../components/Seo';
 import { JOB_CATEGORIES, JOBS, OPEN_JOBS, type Job } from '../data/jobs';
-import { LangToggle, useLang, type Translator } from '../i18n';
+import { useLang, type Translator } from '../i18n';
 import { EMAIL, SITE_URL, STAFFING_BOOKING_PROPS } from '../site';
 import '../careers.css';
 
@@ -184,7 +184,8 @@ function JobCard({
 }
 
 export default function CareersPage() {
-  const { lang, setLang, t } = useLang();
+  // Language comes from the shared i18n store; the header owns the toggle.
+  const { lang, t } = useLang();
   const [searchParams] = useSearchParams();
   const wantedRole = searchParams.get('role');
   const preselected = JOBS.find((j) => j.id === wantedRole);
@@ -399,7 +400,6 @@ export default function CareersPage() {
         <div className="wrap">
           <div className="careers-hero-top">
             <span className="careers-tag">{t('careers.tag')}</span>
-            <LangToggle lang={lang} onChange={setLang} />
           </div>
           <h1>{t('careers.title')}</h1>
           <p>{t('careers.intro')}</p>
