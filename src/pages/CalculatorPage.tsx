@@ -237,6 +237,7 @@ const STR = {
     },
     gateTitle: 'See your full breakdown',
     gateTeaser: 'Your number is ready. Enter your name, business and email to see the full breakdown.',
+    gateUnlocks: ['Your total leak and what you could win back', 'Your biggest leak first, ranked 80/20', 'Your recommended next step and break-even'], 
     trackTeaser: 'Your number for this section is ready at the end. Enter your name, business and email there to see the full breakdown.',
     gateIntro: 'Your result is ready. Enter your name, business name and email. This opens your email app with your numbers filled in. Press send there and your full breakdown unlocks here. Phone is optional.',
     gateName: 'Your name', gateBusiness: 'Business name', gateEmail: 'Your email', gatePhone: 'Phone (optional)',
@@ -364,6 +365,7 @@ const STR = {
     },
     gateTitle: 'Vea su detalle completo',
     gateTeaser: 'Su número está listo. Escriba su nombre, su negocio y su correo para ver el detalle completo.',
+    gateUnlocks: ['Su pérdida total y lo que podría recuperar', 'Su mayor fuga primero, ordenada 80/20', 'Su siguiente paso recomendado y punto de equilibrio'],
     trackTeaser: 'Su número de esta sección está listo al final. Escriba su nombre, su negocio y su correo allí para ver el detalle completo.',
     gateIntro: 'Su resultado está listo. Escriba su nombre, el nombre de su negocio y su correo. Esto abre su aplicación de correo con sus números ya escritos. Presione enviar allí y su detalle completo se desbloquea aquí. El teléfono es opcional.',
     gateName: 'Su nombre', gateBusiness: 'Nombre de su negocio', gateEmail: 'Su correo', gatePhone: 'Teléfono (opcional)',
@@ -1484,6 +1486,9 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
           {t.gateTitle}
         </h2>
         <p><b>{t.gateTeaser}</b></p>
+        <ul>
+          {t.gateUnlocks.map((item) => <li key={item}>{item}</li>)}
+        </ul>
         <p>{t.gateIntro}</p>
         <div className="calc-gate-grid">
           {field('name', t.gateName, 'text', 'name', true)}
