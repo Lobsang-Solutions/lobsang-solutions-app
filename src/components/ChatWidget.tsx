@@ -10,22 +10,44 @@ import { useLang } from '../i18n';
 // the real widget never appears.
 const WIDGET_ID = '69268aae36936d7b94b620aa';
 /* HighLevel sets chat language per widget (Sites > Chat Widget >
-   Language Preference); the embed has no language parameter. When a
-   Spanish widget is created in HighLevel, put its ID here and the
-   loader switches automatically with the EN/ES toggle. Until then,
-   Spanish visitors get our translated fallback panel below and the
-   English widget stays hidden, so nothing shows in the wrong
-   language. */
-const WIDGET_ID_ES = '';
+   Language Preference); the embed has no language parameter. English
+   visitors load the English Jackie widget and Spanish visitors load
+   the Spanish Jackie widget. The translated fallback panel below is
+   only for a blocked or failed loader. */
+const WIDGET_ID_ES = '6b219c7d5e60cfe84a176328';
 const LOADER_SRC = 'https://widgets.leadconnectorhq.com/loader.js';
 const LOADER_RESOURCES = 'https://widgets.leadconnectorhq.com/chat-widget/loader.js';
 
 declare global {
   interface Window {
     leadConnector?: {
-      chatWidget?: { openWidget?: () => void };
+      chatWidget?: {
+        openWidget?: () => void;
+        closeWidget?: () => void;
+        isActive?: () => boolean;
+      };
     };
   }
+}
+
+/* One consistent Jackie avatar for the fallback in both languages.
+   The real HighLevel widgets carry their own Jackie picture; this is
+   only shown while a loader is blocked or still arriving. */
+function JackieAvatar() {
+  return (
+    <span className="chat-avatar" aria-hidden="true">
+      <svg viewBox="0 0 48 48" role="img">
+        <circle cx="24" cy="24" r="24" fill="#dbeafe" />
+        <path d="M13 39c1.8-6.2 5.8-9 11-9s9.2 2.8 11 9" fill="#188bf6" />
+        <path d="M15.5 20c0-6 3.7-10 8.5-10s8.5 4 8.5 10c0 3.2-.7 6.2-2 8.7-.7-4.8-2.8-7.2-6.5-7.2s-5.8 2.4-6.5 7.2c-1.3-2.5-2-5.5-2-8.7Z" fill="#5b3a29" />
+        <circle cx="24" cy="20" r="6.6" fill="#f2c9a4" />
+        <path d="M17.4 18.8c.7-4.5 3-6.8 6.6-6.8s5.9 2.3 6.6 6.8c-2-2.2-4.2-3.3-6.6-3.3s-4.6 1.1-6.6 3.3Z" fill="#5b3a29" />
+        <circle cx="21.6" cy="20.4" r=".8" fill="#243447" />
+        <circle cx="26.4" cy="20.4" r=".8" fill="#243447" />
+        <path d="M21.8 23.6c1.4 1.1 3 1.1 4.4 0" fill="none" stroke="#9a5b3c" strokeWidth="1.2" strokeLinecap="round" />
+      </svg>
+    </span>
+  );
 }
 
 function lcReady(): boolean {
@@ -48,6 +70,7 @@ export default function ChatWidget() {
   const [panelOpen, setPanelOpen] = useState(false);
   const [retired, setRetired] = useState(false);
   const retiredRef = useRef(false);
+  const activeWidgetRef = useRef('');
   const pathname = useLocation().pathname.replace(/\/+$/, '') || '/';
   const bookingProps = bookingPropsForPath(pathname);
   const phone = phoneForPath(pathname);
@@ -55,24 +78,40 @@ export default function ChatWidget() {
 
   useEffect(() => {
     const widgetId = lang === 'es' ? WIDGET_ID_ES : WIDGET_ID;
-    if (!widgetId) {
-      /* Spanish selected, no Spanish HighLevel widget yet: show the
-         translated fallback panel, hide the English widget. */
-      document.body.classList.add('chat-es-fallback');
+    document.body.classList.remove('chat-es-fallback');
+
+    /* Language switch: HighLevel language is per widget and its loader
+       is a page singleton. Remove the other language's widget/script
+       and global before loading this language's Jackie widget, and
+       bring the fallback back until the new widget reports loaded.
+       Without this, EN -> ES left the English widget on screen and
+       the fallback retired forever. */
+    if (activeWidgetRef.current && activeWidgetRef.current !== widgetId) {
+      try {
+        window.leadConnector?.chatWidget?.closeWidget?.();
+      } catch {
+        /* old widget may already be gone */
+      }
+      document.querySelectorAll('chat-widget').forEach((el) => el.remove());
+      document
+        .querySelectorAll('script[data-widget-id]')
+        .forEach((el) => el.remove());
+      delete window.leadConnector;
       retiredRef.current = false;
       setRetired(false);
-      return () => document.body.classList.remove('chat-es-fallback');
+      setPanelOpen(false);
     }
-    document.body.classList.remove('chat-es-fallback');
+    activeWidgetRef.current = widgetId;
+
     const retire = () => {
-      if (retiredRef.current) return;
+      if (activeWidgetRef.current !== widgetId || retiredRef.current) return;
       retiredRef.current = true;
       setRetired(true);
       setPanelOpen(false);
     };
 
-    // Load the provider loader script once, at the end of the document,
-    // so the button appears on every route.
+    // Load the provider loader script once per language, at the end
+    // of the document, so the button appears on every route.
     if (!document.querySelector(`script[data-widget-id="${widgetId}"]`)) {
       const s = document.createElement('script');
       s.src = LOADER_SRC;
@@ -86,7 +125,7 @@ export default function ChatWidget() {
     let tries = 0;
     const poll = window.setInterval(() => {
       tries++;
-      if (lcReady()) {
+      if (lcReady() && document.querySelector('chat-widget')) {
         retire();
         window.clearInterval(poll);
       } else if (tries > 40) {
@@ -103,13 +142,7 @@ export default function ChatWidget() {
   if (retired) return null;
 
   const onFabClick = () => {
-    /* Spanish fallback: the English HighLevel widget may already be
-       loaded (visitor switched EN -> ES) but it is hidden by
-       body.chat-es-fallback. Opening it here and retiring the fallback
-       made chat vanish entirely (Tenzin, Dec 15). In Spanish with no
-       Spanish widget, always toggle our translated panel. */
-    const useFallback = lang === 'es' && !WIDGET_ID_ES;
-    if (!useFallback && lcReady()) {
+    if (lcReady() && document.querySelector('chat-widget')) {
       try {
         window.leadConnector?.chatWidget?.openWidget?.();
         setRetired(true);
@@ -132,9 +165,7 @@ export default function ChatWidget() {
         aria-controls="chatPanel"
         onClick={onFabClick}
       >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z" />
-        </svg>
+        <JackieAvatar />
         {t('chat.button')}
       </button>
       <div
@@ -154,7 +185,7 @@ export default function ChatWidget() {
             <path d="M18 6L6 18M6 6l12 12" />
           </svg>
         </button>
-        <h3>{t('chat.title')}</h3>
+        <div className="chat-panel-head"><JackieAvatar /><h3>{t('chat.title')}</h3></div>
         <p>{t('chat.sub')}</p>
         {phone ? <><a className="chat-opt primary" href={phone.tel} onClick={() => setPanelOpen(false)}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
