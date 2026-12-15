@@ -1,44 +1,44 @@
 import { useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { bookingPropsForPath, PHONE_DISPLAY, PHONE_TEL } from '../site';
-import { LangToggle, useLang } from '../i18n';
+import { LangToggle, useLang, type TranslationKey } from '../i18n';
 
 export function scrollToSection(id: string) {
   const el = document.getElementById(id);
   if (el) el.scrollIntoView({ behavior: 'smooth' });
 }
 
-const NAV = [
-  { to: '/', label: 'Home', end: true },
-  { to: '/automation', label: 'Automation' },
-  { to: '/enterprise', label: 'Enterprise' },
-  { to: '/careers', label: 'Careers' },
-  { to: '/staffing', label: 'Staffing' },
+const NAV: { to: string; labelKey: TranslationKey; end?: boolean }[] = [
+  { to: '/', labelKey: 'nav.home', end: true },
+  { to: '/automation', labelKey: 'nav.automation' },
+  { to: '/enterprise', labelKey: 'nav.enterprise' },
+  { to: '/careers', labelKey: 'nav.careers' },
+  { to: '/staffing', labelKey: 'nav.staffing' },
 ];
 
 export default function Header() {
   const [open, setOpen] = useState(false);
   const bookingProps = bookingPropsForPath(useLocation().pathname);
-  const { lang, setLang } = useLang();
+  const { lang, setLang, t } = useLang();
   const close = () => setOpen(false);
 
   return (
     <header>
       <div className="wrap header-inner">
-        <Link className="brand" to="/" aria-label="Lobsang Solutions home" onClick={close}>
+        <Link className="brand" to="/" aria-label={t('nav.homeAria')} onClick={close}>
           <img src="/assets/logo-white.svg" alt="Lobsang Solutions" />
         </Link>
-        <nav className="main" aria-label="Main">
+        <nav className="main" aria-label={t('nav.main')}>
           {NAV.map((item) => (
             <NavLink key={item.to} to={item.to} end={item.end}>
-              {item.label}
+              {t(item.labelKey)}
             </NavLink>
           ))}
           <a href="#about" onClick={(e) => { e.preventDefault(); scrollToSection('about'); }}>
-            About
+            {t('nav.about')}
           </a>
           <a href="#contact" onClick={(e) => { e.preventDefault(); scrollToSection('contact'); }}>
-            Contact
+            {t('nav.contact')}
           </a>
         </nav>
         <div className="header-actions">
@@ -46,13 +46,13 @@ export default function Header() {
             {PHONE_DISPLAY}
           </a>
           <a className="btn btn-blue btn-small header-book" {...bookingProps}>
-            Book a call
+            {t('nav.bookCall')}
           </a>
           <LangToggle lang={lang} onChange={setLang} />
           <button
             className="menu-btn"
             type="button"
-            aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-label={open ? t('nav.closeMenu') : t('nav.openMenu')}
             aria-expanded={open ? 'true' : 'false'}
             aria-controls="mobileNav"
             onClick={() => setOpen((v) => !v)}
@@ -67,20 +67,20 @@ export default function Header() {
         <div className="wrap">
           {NAV.map((item) => (
             <NavLink key={item.to} to={item.to} end={item.end} onClick={close}>
-              {item.label}
+              {t(item.labelKey)}
             </NavLink>
           ))}
           <a href="#about" onClick={(e) => { e.preventDefault(); close(); scrollToSection('about'); }}>
-            About
+            {t('nav.about')}
           </a>
           <a href="#contact" onClick={(e) => { e.preventDefault(); close(); scrollToSection('contact'); }}>
-            Contact
+            {t('nav.contact')}
           </a>
           <a {...bookingProps} onClick={close}>
-            Book a call
+            {t('nav.bookCall')}
           </a>
           <a href={PHONE_TEL} onClick={close}>
-            Call {PHONE_DISPLAY}
+            {t('nav.call', { phone: PHONE_DISPLAY })}
           </a>
         </div>
       </div>

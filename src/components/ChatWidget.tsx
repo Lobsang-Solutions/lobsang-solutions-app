@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { bookingPropsForPath, EMAIL, PHONE_DISPLAY, PHONE_SMS, PHONE_TEL } from '../site';
+import { useLang } from '../i18n';
 
 // The chat widget is the provider's official install: the loader script
 // alone, carrying data-widget-id. Do NOT add a <chat-widget> element by
@@ -35,6 +36,7 @@ function lcReady(): boolean {
  * button takes over.
  */
 export default function ChatWidget() {
+  const { t } = useLang();
   const [panelOpen, setPanelOpen] = useState(false);
   const [retired, setRetired] = useState(false);
   const retiredRef = useRef(false);
@@ -106,52 +108,52 @@ export default function ChatWidget() {
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z" />
         </svg>
-        Chat with us
+        {t('chat.button')}
       </button>
       <div
         className="chat-panel"
         id="chatPanel"
         role="dialog"
-        aria-label="Ways to reach Lobsang Solutions"
+        aria-label={t('chat.aria')}
         hidden={!panelOpen}
       >
         <button
           className="chat-close"
           type="button"
-          aria-label="Close chat options"
+          aria-label={t('chat.close')}
           onClick={() => setPanelOpen(false)}
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
             <path d="M18 6L6 18M6 6l12 12" />
           </svg>
         </button>
-        <h3>How can we help?</h3>
-        <p>Pick the way that suits you. You will reach us directly.</p>
+        <h3>{t('chat.title')}</h3>
+        <p>{t('chat.sub')}</p>
         <a className="chat-opt primary" href={PHONE_TEL} onClick={() => setPanelOpen(false)}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.13.96.36 1.9.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0122 16.92z" />
           </svg>
-          Call {PHONE_DISPLAY}
+          {t('nav.call', { phone: PHONE_DISPLAY })}
         </a>
         <a className="chat-opt" href={PHONE_SMS} onClick={() => setPanelOpen(false)}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z" />
           </svg>
-          Text us
+          {t('chat.textUs')}
         </a>
         <a className="chat-opt" href={`mailto:${EMAIL}`} onClick={() => setPanelOpen(false)}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <rect x="2" y="4" width="20" height="16" rx="2" />
             <path d="M22 7l-10 6L2 7" />
           </svg>
-          Email us
+          {t('chat.emailUs')}
         </a>
         <a className="chat-opt" {...bookingProps} onClick={() => setPanelOpen(false)}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <rect x="3" y="4" width="18" height="18" rx="2" />
             <path d="M16 2v4M8 2v4M3 10h18" />
           </svg>
-          Book a call
+          {t('nav.bookCall')}
         </a>
       </div>
     </>

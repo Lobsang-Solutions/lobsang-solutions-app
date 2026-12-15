@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { PHONE_DISPLAY, PHONE_SMS, PHONE_TEL } from '../site';
+import { useLang } from '../i18n';
 
 /**
  * Call sheet: shown when a tap on a phone number did not hand off to
@@ -15,6 +16,7 @@ import { PHONE_DISPLAY, PHONE_SMS, PHONE_TEL } from '../site';
  * happen and the call sheet opens.
  */
 export default function CallSheet() {
+  const { t } = useLang();
   const [open, setOpen] = useState(false);
   const [copyMsg, setCopyMsg] = useState<string | null>(null);
   const timerRef = useRef<number | null>(null);
@@ -105,8 +107,8 @@ export default function CallSheet() {
     const showResult = (ok: boolean) => {
       setCopyMsg(
         ok
-          ? 'Number copied. Paste it into your phone app to dial.'
-          : 'Copy did not work here. Dial +1 (737) 271-0776 from your phone app.',
+          ? t('call.copied')
+          : t('call.copyFailed'),
       );
     };
     const legacyCopy = () => {
@@ -140,17 +142,16 @@ export default function CallSheet() {
   return (
     <div className="call-sheet-wrap">
       <div className="call-sheet-backdrop" onClick={() => setOpen(false)} />
-      <div className="call-sheet" role="dialog" aria-modal="true" aria-label="Call Lobsang Solutions">
-        <button className="cs-close" type="button" onClick={() => setOpen(false)} aria-label="Close">
+      <div className="call-sheet" role="dialog" aria-modal="true" aria-label={t('call.aria')}>
+        <button className="cs-close" type="button" onClick={() => setOpen(false)} aria-label={t('call.close')}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
             <path d="M18 6L6 18M6 6l12 12" />
           </svg>
         </button>
-        <p className="cs-label">Call us</p>
+        <p className="cs-label">{t('call.label')}</p>
         <p className="cs-num">{PHONE_DISPLAY}</p>
         <p className="cs-note">
-          If your dialer did not open, tap Call now to try again, or copy the
-          number and dial it from your phone app.
+          {t('call.note')}
         </p>
         <a
           className="btn btn-blue"
@@ -159,14 +160,14 @@ export default function CallSheet() {
           rel="noopener"
           data-call-direct={PHONE_TEL}
         >
-          Call now
+          {t('call.now')}
         </a>
         <div className="call-sheet-row">
           <button className="cs-alt" type="button" onClick={copyNumber}>
-            Copy number
+            {t('call.copy')}
           </button>
           <a className="cs-alt" href={PHONE_SMS} target="_blank" rel="noopener" data-call-direct={PHONE_SMS}>
-            Text us
+            {t('chat.textUs')}
           </a>
         </div>
         {copyMsg ? <p className="cs-copy-msg">{copyMsg}</p> : null}

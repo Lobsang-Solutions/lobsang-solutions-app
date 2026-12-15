@@ -1,44 +1,42 @@
 import { Link } from 'react-router-dom';
 import { ADDRESS, EMAIL, PHONE_DISPLAY, PHONE_TEL } from '../site';
+import { useLang } from '../i18n';
 
 export default function Footer() {
+  const { t } = useLang();
   return (
     <footer>
       <div className="wrap">
         <div className="footer-inner">
           <div>
-            <Link className="brand" to="/" aria-label="Lobsang Solutions home">
+            <Link className="brand" to="/" aria-label={t('nav.homeAria')}>
               <img src="/assets/logo-white.svg" alt="Lobsang Solutions" />
             </Link>
             <div className="footer-links">
-              <Link to="/">Home</Link>
-              <Link to="/automation">Automation</Link>
-              <Link to="/enterprise">Enterprise</Link>
-              <Link to="/staffing">Staffing</Link>
+              <Link to="/">{t('nav.home')}</Link>
+              <Link to="/automation">{t('nav.automation')}</Link>
+              <Link to="/enterprise">{t('nav.enterprise')}</Link>
+              <Link to="/staffing">{t('nav.staffing')}</Link>
               <a href="#about" onClick={(e) => { e.preventDefault(); document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' }); }}>
-                About
+                {t('nav.about')}
               </a>
               <a href="#contact" onClick={(e) => { e.preventDefault(); document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' }); }}>
-                Contact
+                {t('nav.contact')}
               </a>
-              <Link to="/privacy-policy">Privacy Policy</Link>
-              <Link to="/terms-of-service">Terms of Service</Link>
+              <Link to="/privacy-policy">{t('footer.privacy')}</Link>
+              <Link to="/terms-of-service">{t('footer.terms')}</Link>
             </div>
           </div>
           <div className="footer-meta">
             <div style={{ maxWidth: '34em', marginBottom: 10 }}>
-              Our team brings together architects and engineers across cloud, AI,
-              forward-deployed and production roles, at senior, manager and
-              executive levels, people who have worked with multinational
-              companies and organizations of various sizes. We staff government
-              and enterprise teams across Texas and nationwide, and help local
-              shops across the Austin area never miss a call.
+              {t('footer.blurb')}
             </div>
             <div>
               <a href={PHONE_TEL}>{PHONE_DISPLAY}</a> ·{' '}
               <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
             </div>
             <div>{ADDRESS}</div>
+            <div>{t('footer.serviceArea')}</div>
           </div>
         </div>
       </div>

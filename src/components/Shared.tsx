@@ -8,6 +8,7 @@ import {
   PHONE_TEL,
   STAFFING_BOOKING_PROPS,
 } from '../site';
+import { useLang } from '../i18n';
 
 /* ---------- small inline icons (same strokes as the live site) ---------- */
 
@@ -47,14 +48,15 @@ export function ArrowLeftIcon() {
 /* ---------- back bar (breadcrumb + back link) ---------- */
 
 export function BackBar({ crumbLabel }: { crumbLabel: string }) {
+  const { t } = useLang();
   return (
     <div className="back-bar">
       <div className="wrap back-bar-inner">
         <Link className="back-link" to="/">
-          <ArrowLeftIcon /> Back to homepage
+          <ArrowLeftIcon /> {t('shared.backHome')}
         </Link>
         <span className="crumb">
-          Home <span aria-hidden="true">/</span> <strong>{crumbLabel}</strong>
+          {t('nav.home')} <span aria-hidden="true">/</span> <strong>{crumbLabel}</strong>
         </span>
       </div>
     </div>
@@ -98,6 +100,7 @@ export function CtaBand({
   orCall?: boolean;
   bookingProps?: typeof AUTOMATION_BOOKING_PROPS | typeof STAFFING_BOOKING_PROPS;
 }) {
+  const { t } = useLang();
   return (
     <div className="cta-band">
       <div>
@@ -110,7 +113,7 @@ export function CtaBand({
         </a>
         {orCall ? (
           <p className="or">
-            or call <a href={PHONE_TEL}>{PHONE_DISPLAY}</a>
+            {t('shared.orCall')} <a href={PHONE_TEL}>{PHONE_DISPLAY}</a>
           </p>
         ) : null}
       </div>
@@ -121,6 +124,7 @@ export function CtaBand({
 /* ---------- shared About section ---------- */
 
 export function AboutSection() {
+  const { t } = useLang();
   return (
     <section className="section about" id="about">
       <div className="wrap about-grid">
@@ -128,27 +132,17 @@ export function AboutSection() {
           <img src="/assets/sunburst-white.svg" alt="" />
         </div>
         <div>
-          <p className="kicker">About</p>
-          <h2>About Lobsang Solutions</h2>
+          <p className="kicker">{t('about.kicker')}</p>
+          <h2>{t('about.title')}</h2>
           <blockquote>
             <p style={{ margin: '0 0 16px' }}>
-              We are based in Austin, Texas, in the Capital Area, at 1005
-              Congress Avenue, Suite 925. We serve two distinct groups of
-              clients, based on their needs.
+              {t('about.p1')}
             </p>
             <p style={{ margin: '0 0 16px' }}>
-              For our local businesses in Austin, Travis County and beyond, we
-              provide a tried and tested revenue generation system. Your
-              assistant answers in the business name, texts callers back in
-              under a minute, and books jobs on the calendar, and handles
-              everything in between, with your permission.
+              {t('about.p2')}
             </p>
             <p style={{ margin: 0 }}>
-              For government and enterprise teams, we provide IT staffing
-              across Texas and nationwide: architects and engineers across
-              cloud, AI, forward-deployed and production roles, at senior,
-              manager and executive levels, along with web developers and
-              front-end developers.
+              {t('about.p3')}
             </p>
           </blockquote>
           <p className="sign">Lobsang Solutions LLC · Austin, Texas</p>
@@ -161,13 +155,14 @@ export function AboutSection() {
 /* ---------- shared Contact section ---------- */
 
 export function ContactSection() {
+  const { t } = useLang();
   return (
     <section className="section" id="contact">
       <div className="wrap">
         <div className="section-head">
-          <p className="kicker">Contact</p>
-          <h2>Get in touch</h2>
-          <p>Call, email, or book a time. You will reach us directly.</p>
+          <p className="kicker">{t('contact.kicker')}</p>
+          <h2>{t('contact.title')}</h2>
+          <p>{t('contact.sub')}</p>
         </div>
         <div className="contact-grid">
           <div className="contact-card">
@@ -177,7 +172,7 @@ export function ContactSection() {
                 <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.13.96.36 1.9.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0122 16.92z" />
               </svg>
               <div>
-                <div className="cl-label">Phone</div>
+                <div className="cl-label">{t('contact.phone')}</div>
                 <a href={PHONE_TEL}>{PHONE_DISPLAY}</a>
               </div>
             </div>
@@ -187,7 +182,7 @@ export function ContactSection() {
                 <path d="M22 7l-10 6L2 7" />
               </svg>
               <div>
-                <div className="cl-label">Email</div>
+                <div className="cl-label">{t('contact.email')}</div>
                 <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
               </div>
             </div>
@@ -197,7 +192,7 @@ export function ContactSection() {
                 <circle cx="12" cy="10" r="3" />
               </svg>
               <div>
-                <div className="cl-label">Office</div>
+                <div className="cl-label">{t('contact.office')}</div>
                 <span className="val">{ADDRESS}</span>
               </div>
             </div>
@@ -207,32 +202,30 @@ export function ContactSection() {
                 <path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z" />
               </svg>
               <div>
-                <div className="cl-label">Service area</div>
+                <div className="cl-label">{t('contact.serviceArea')}</div>
                 <span className="val" style={{ fontSize: '15.5px', fontWeight: 600 }}>
-                  Local: Austin, Travis County and beyond · Staffing: Texas &amp; nationwide
+                  {t('footer.serviceArea')}
                 </span>
               </div>
             </div>
           </div>
           <div className="cta-card">
-            <h3>Ready to talk?</h3>
+            <h3>{t('home.ctaTitle')}</h3>
             <p>
-              Book a short call and tell us what you need. Local shops can
-              start with a free missed-call audit. Staffing teams can start
-              with a conversation about the role.
+              {t('home.ctaText')}
             </p>
             <a className="btn btn-blue" {...AUTOMATION_BOOKING_PROPS}>
-              Book a missed-call audit
+              {t('home.bookAudit')}
             </a>
             <a
               className="btn btn-blue"
               {...STAFFING_BOOKING_PROPS}
               style={{ marginTop: '10px' }}
             >
-              Book a staffing call
+              {t('home.bookStaffingCall')}
             </a>
             <p className="or">
-              or call <a href={PHONE_TEL}>{PHONE_DISPLAY}</a>
+              {t('shared.orCall')} <a href={PHONE_TEL}>{PHONE_DISPLAY}</a>
             </p>
           </div>
         </div>
@@ -244,6 +237,7 @@ export function ContactSection() {
 /* ---------- simple page shell (privacy, terms, confirmation, discovery) ---------- */
 
 export function SimpleShell({ children }: { children: ReactNode }) {
+  const { t } = useLang();
   return (
     <div className="simple-page">
       <header>
@@ -263,9 +257,9 @@ export function SimpleShell({ children }: { children: ReactNode }) {
             <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
           </p>
           <p className="flinks">
-            <Link to="/">Home</Link>
-            <Link to="/privacy-policy">Privacy Policy</Link>
-            <Link to="/terms-of-service">Terms of Service</Link>
+            <Link to="/">{t('nav.home')}</Link>
+            <Link to="/privacy-policy">{t('footer.privacy')}</Link>
+            <Link to="/terms-of-service">{t('footer.terms')}</Link>
           </p>
         </div>
       </footer>
