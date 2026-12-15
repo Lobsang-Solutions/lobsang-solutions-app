@@ -89,6 +89,7 @@ const en = {
   'nav.about': 'About',
   'nav.contact': 'Contact',
   'nav.bookCall': 'Book a call',
+  'nav.bookCallShort': 'Book',
   'nav.call': 'Call {phone}',
   'nav.openMenu': 'Open menu',
   'nav.closeMenu': 'Close menu',
@@ -306,7 +307,10 @@ const es: Record<TranslationKey, string> = {
   'nav.staffing': 'Personal',
   'nav.about': 'Nosotros',
   'nav.contact': 'Contacto',
-  'nav.bookCall': 'Reservar una llamada',
+  /* Short form so the header button fits beside logo + EN/ES on
+     phones and beside the full Spanish nav on desktop. */
+  'nav.bookCall': 'Reservar llamada',
+  'nav.bookCallShort': 'Reservar',
   'nav.call': 'Llamar al {phone}',
   'nav.openMenu': 'Abrir menú',
   'nav.closeMenu': 'Cerrar menú',

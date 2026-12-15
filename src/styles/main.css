@@ -22,15 +22,23 @@
   [hidden]{display:none !important}
   /* Header */
   header{position:sticky;top:0;z-index:50;background:var(--navy);border-bottom:1px solid rgba(255,255,255,.08)}
-  .header-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;min-width:0}
-  .brand{display:flex;align-items:center;text-decoration:none;flex-shrink:1;min-width:0}
-  .brand img{height:54px;width:auto;max-width:100%}
-  nav.main{display:flex;align-items:center;gap:2px;flex-shrink:1;min-width:0}
-  nav.main a{color:#d6deeb;text-decoration:none;font-weight:600;font-size:15px;padding:10px 10px;border-radius:10px;min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
+  /* Header gets a wider wrap than page content: seven nav links plus
+     phone, Book button and EN/ES toggle need ~1210px in Spanish
+     (Automatización / Reservar una llamada), which overflowed the
+     1180px content wrap and pushed Contacto over the phone number.
+     flex-wrap is a safety net only: if a font renders wider than
+     estimated, actions drop to a second row instead of overlapping. */
+  header .wrap{width:min(1320px,calc(100% - 40px))}
+  .header-inner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;min-width:0;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;text-decoration:none;flex-shrink:0;min-width:0}
+  .brand img{height:48px;width:auto;max-width:100%}
+  nav.main{display:flex;align-items:center;gap:2px;flex-shrink:0;min-width:0}
+  nav.main a{color:#d6deeb;text-decoration:none;font-weight:600;font-size:14.5px;padding:10px 7px;border-radius:10px;min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
   nav.main a:hover{color:#fff;background:rgba(255,255,255,.07)}
   nav.main a.active{color:#fff;background:rgba(24,139,246,.22)}
-  .header-actions{display:flex;align-items:center;gap:12px;flex-shrink:0;margin-left:auto}
-  .header-book{white-space:nowrap;flex-shrink:0;border-color:rgba(255,255,255,.35);box-shadow:0 2px 10px rgba(0,0,0,.25)}
+  .header-actions{display:flex;align-items:center;gap:10px;flex-shrink:0;margin-left:auto}
+  .header-book{white-space:nowrap;flex-shrink:0;padding:10px 14px;border-color:rgba(255,255,255,.35);box-shadow:0 2px 10px rgba(0,0,0,.25)}
+  .book-label-short{display:none}
   .lang-toggle{flex-shrink:0}
   .lang-toggle button{min-height:44px}
   .lang-toggle button[aria-pressed="false"]{color:#d6deeb}
@@ -265,9 +273,16 @@
   .role,.experience-name{max-width:100%}
   /* Responsive ladder: every width from small phones to wide desktops
      gets a layout made for it, and nothing ever scrolls sideways. */
-  /* The full header (logo, five links, phone, button) crowds and can
-     overflow well before phone widths, so switch to the menu button
-     while there is still room to spare. */
+  /* Spanish nav + Book button need the room the phone number takes
+     below ~1320px viewport, so the header phone hides there (it
+     stays in the menu, contact section and footer) instead of
+     Contacto overlapping it. Wide desktops keep the number. */
+  @media (max-width:1319px){
+    .header-phone{display:none}
+  }
+  /* The full header (logo, seven links, button, toggle) crowds and
+     can overflow well before phone widths, so switch to the menu
+     button while there is still room to spare. */
   @media (max-width:1120px){
     nav.main{display:none}
     .header-phone{display:none}
@@ -328,9 +343,14 @@
     .crumb{display:none}
   }
   @media (max-width:430px){
-    .brand img{width:96px;height:auto}
-    .header-book{padding:10px 10px;font-size:13.5px}
+    .brand img{width:88px;height:auto}
+    .header-book{padding:10px 8px;font-size:13px}
     .header-actions{gap:6px}
+    .lang-toggle button{padding:8px 9px !important;min-width:38px !important}
+    /* Short Book label so logo + button + EN/ES + menu fit one row
+       in Spanish on small phones; full label stays the aria-label. */
+    .book-label-full{display:none}
+    .book-label-short{display:inline}
   }
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}

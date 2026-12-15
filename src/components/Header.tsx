@@ -45,8 +45,9 @@ export default function Header() {
           <a className="header-phone" href={PHONE_TEL}>
             {PHONE_DISPLAY}
           </a>
-          <a className="btn btn-blue btn-small header-book" {...bookingProps}>
-            {t('nav.bookCall')}
+          <a className="btn btn-blue btn-small header-book" {...bookingProps} aria-label={t('nav.bookCall')}>
+            <span className="book-label-full">{t('nav.bookCall')}</span>
+            <span className="book-label-short" aria-hidden="true">{t('nav.bookCallShort')}</span>
           </a>
           <LangToggle lang={lang} onChange={setLang} />
           <button
