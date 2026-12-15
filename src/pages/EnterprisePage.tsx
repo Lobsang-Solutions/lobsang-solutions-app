@@ -9,6 +9,7 @@ import {
   TickIcon,
 } from '../components/Shared';
 import { STAFFING_BOOKING_PROPS, PHONE_TEL, SEO } from '../site';
+import { useLang } from '../i18n';
 
 /**
  * Enterprise page: the government and enterprise buyer pitch. Port of the
@@ -18,10 +19,19 @@ import { STAFFING_BOOKING_PROPS, PHONE_TEL, SEO } from '../site';
  * on /staffing.
  */
 export default function EnterprisePage() {
+  const { lang, t } = useLang();
   return (
     <>
       <Seo seo={SEO.enterprise} />
       <BackBar crumbLabel="Enterprise" />
+      {lang === 'es' && (
+        <div className="wrap">
+          <p className="es-body-note" lang="es">
+            Nota: esta página está en inglés por ahora. Llámenos o
+            escríbanos y con gusto le ayudamos en español.
+          </p>
+        </div>
+      )}
 
       <section className="hero" id="enterprise">
         <div className="wrap hero-inner">
@@ -61,7 +71,7 @@ export default function EnterprisePage() {
             </div>
           </div>
           <div className="hero-media">
-            <img src="/assets/door-enterprise.svg" alt="Team of engineers collaborating around monitors" />
+            <img src="/assets/door-enterprise.svg" alt={t('home.enterpriseAlt')} />
             <div className="hero-card">
               <div className="hero-card-title">A role to fill?</div>
               <div className="hero-card-body">

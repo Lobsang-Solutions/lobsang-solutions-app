@@ -8,6 +8,7 @@ import {
   TickIcon,
 } from '../components/Shared';
 import { STAFFING_BOOKING_PROPS, PHONE_TEL, SEO } from '../site';
+import { useLang } from '../i18n';
 
 /**
  * Staffing page: the IT staffing service. NEW page, built from the brief
@@ -22,10 +23,19 @@ import { STAFFING_BOOKING_PROPS, PHONE_TEL, SEO } from '../site';
  * Enterprise keeps the buyer pitch; this page is the service detail.
  */
 export default function StaffingPage() {
+  const { lang, t } = useLang();
   return (
     <>
       <Seo seo={SEO.staffing} />
       <BackBar crumbLabel="Staffing" />
+      {lang === 'es' && (
+        <div className="wrap">
+          <p className="es-body-note" lang="es">
+            Nota: esta página está en inglés por ahora. Llámenos o
+            escríbanos y con gusto le ayudamos en español.
+          </p>
+        </div>
+      )}
 
       <section className="hero" id="staffing">
         <div className="wrap hero-inner">
@@ -69,7 +79,7 @@ export default function StaffingPage() {
             </div>
           </div>
           <div className="hero-media">
-            <img src="/assets/door-enterprise.svg" alt="Team of engineers collaborating around monitors" />
+            <img src="/assets/door-enterprise.svg" alt={t('home.staffingAlt')} />
             <div className="hero-card">
               <div className="hero-card-title">A role to fill?</div>
               <div className="hero-card-body">

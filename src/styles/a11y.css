@@ -1,0 +1,40 @@
+/* Accessibility helpers kept out of main.css so they can ship
+   independently: skip link, route-change focus target, and the
+   Spanish body note shown on pages whose body copy is still English. */
+
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -100px;
+  z-index: 1000;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 0 0 10px 10px;
+  background: #0e2f52;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.skip-link:focus-visible {
+  top: 0;
+  outline: 3px solid #188bf6;
+  outline-offset: 2px;
+}
+
+/* main receives programmatic focus on route change (App.tsx) and via
+   the skip link; it is not an interactive element, so no ring. */
+main#main-content:focus {
+  outline: none;
+}
+
+.es-body-note {
+  margin: 18px 0 0;
+  padding: 12px 16px;
+  border-left: 4px solid #188bf6;
+  background: #eef6fe;
+  color: #0e2f52;
+  font-weight: 600;
+}

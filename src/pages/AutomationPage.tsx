@@ -8,6 +8,7 @@ import {
   TickIcon,
 } from '../components/Shared';
 import { AUTOMATION_BOOKING_PROPS, PHONE_TEL, SEO } from '../site';
+import { useLang } from '../i18n';
 
 /**
  * Automation page: the missed-call assistant for local home-service
@@ -15,10 +16,19 @@ import { AUTOMATION_BOOKING_PROPS, PHONE_TEL, SEO } from '../site';
  * structure, same $495/month after a free 30-day pilot.
  */
 export default function AutomationPage() {
+  const { lang } = useLang();
   return (
     <>
       <Seo seo={SEO.automation} />
       <BackBar crumbLabel="Automation" />
+      {lang === 'es' && (
+        <div className="wrap">
+          <p className="es-body-note" lang="es">
+            Nota: esta página está en inglés por ahora. Llámenos o
+            escríbanos y con gusto le ayudamos en español.
+          </p>
+        </div>
+      )}
 
       <section className="hero" id="local">
         <div className="wrap hero-inner">
@@ -61,7 +71,7 @@ export default function AutomationPage() {
             </div>
           </div>
           <div className="hero-media">
-            <img src="/assets/local-hero.svg" alt="Tradesperson holding ductwork and talking on the phone" />
+            <img src="/assets/local-hero.svg" alt={lang === 'es' ? 'Trabajador sosteniendo ductos y hablando por teléfono' : 'Tradesperson holding ductwork and talking on the phone'} />
             <div className="hero-card">
               <div className="hero-card-title">Missed call at 2:14 PM</div>
               <div className="hero-card-body">
