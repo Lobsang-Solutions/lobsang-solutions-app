@@ -150,6 +150,23 @@ const en = {
   'home.whyTitle': 'Built for the teams who keep things running',
   'home.whySub':
     'Local businesses and large teams both face the same problem: the right call, or the right person, slips away while you are busy doing the work. We close that gap.',
+  'home.calcCta': 'See what missed calls cost you',
+  'home.localAlt': 'Plumber fixing copper pipes in a home',
+  'home.enterpriseAlt': 'Team of engineers collaborating around monitors',
+  'home.card1Title': 'Every call answered',
+  'home.card1Body':
+    'Your assistant answers in your business name, texts callers back in under a minute, and books jobs on your calendar.',
+  'home.card2Title': 'Right people, vetted by people who did the work',
+  'home.card2Body':
+    'Our team brings decades of software contracting experience, so candidates are checked against the actual role, not a keyword list.',
+  'home.card3Title': 'Fast, with a straight answer',
+  'home.card3Body':
+    'Book a call and tell us what you need. We say plainly whether we are the right fit, and what happens next.',
+  'home.faqKicker': 'Questions',
+  'home.faqTitle': 'Frequently asked questions',
+  'home.ctaTitle': 'Ready to talk?',
+  'home.ctaText':
+    'Book a short call and tell us what you need. Local shops can start with a free missed-call audit. Staffing teams can start with a conversation about the role.',
 
   /* careers */
   'careers.seoTitle': 'Careers & Contract Roles | Lobsang Solutions LLC',
@@ -319,6 +336,23 @@ const es: Record<TranslationKey, string> = {
   'home.whyTitle': 'Hecho para los equipos que mantienen todo funcionando',
   'home.whySub':
     'Los negocios locales y los equipos grandes tienen el mismo problema: la llamada correcta, o la persona correcta, se escapa mientras usted está ocupado trabajando. Nosotros cerramos esa brecha.',
+  'home.calcCta': 'Vea cuánto le cuestan las llamadas perdidas',
+  'home.localAlt': 'Plomero reparando tuberías de cobre en una casa',
+  'home.enterpriseAlt': 'Equipo de ingenieros colaborando frente a monitores',
+  'home.card1Title': 'Cada llamada contestada',
+  'home.card1Body':
+    'Su asistente contesta con el nombre de su negocio, responde por texto en menos de un minuto y reserva trabajos en su calendario.',
+  'home.card2Title': 'Las personas indicadas, verificadas por quienes hicieron el trabajo',
+  'home.card2Body':
+    'Nuestro equipo trae décadas de experiencia en contratos de software, así que los candidatos se verifican contra el puesto real, no contra una lista de palabras clave.',
+  'home.card3Title': 'Rápido, con una respuesta directa',
+  'home.card3Body':
+    'Reserve una llamada y cuéntenos qué necesita. Le decimos con claridad si somos la opción indicada y qué sigue.',
+  'home.faqKicker': 'Preguntas',
+  'home.faqTitle': 'Preguntas frecuentes',
+  'home.ctaTitle': '¿Listo para hablar?',
+  'home.ctaText':
+    'Reserve una llamada corta y cuéntenos qué necesita. Los negocios locales pueden empezar con una revisión gratuita de llamadas perdidas. Los equipos que buscan personal pueden empezar con una conversación sobre el puesto.',
 
   'careers.seoTitle': 'Empleos y puestos por contrato | Lobsang Solutions LLC',
   'careers.seoDescription':

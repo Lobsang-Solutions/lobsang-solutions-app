@@ -1,0 +1,58 @@
+/* FB Lead config admin prototype, scoped .fbc-* so nothing leaks. */
+.fbc-page{background:#f6f9fc;color:var(--ink);min-height:100vh}
+.fbc-wrap{width:min(1240px,calc(100% - 40px));margin:0 auto}
+.fbc-header{background:var(--navy);color:#fff;padding:44px 0 36px}
+.fbc-eyebrow{color:#8ec9ff;font-weight:800;font-size:13px;letter-spacing:.07em;text-transform:uppercase;margin:0 0 10px}
+.fbc-header h1{font-size:clamp(30px,4vw,44px);margin:0 0 12px}
+.fbc-lede{color:#c3cede;font-size:17px;max-width:46em;margin:0}
+.fbc-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(340px,.85fr);gap:28px;padding:32px 0 56px;align-items:start}
+.fbc-form{display:grid;gap:22px;min-width:0}
+.fbc-form fieldset,.fbc-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:24px;margin:0;min-width:0}
+.fbc-form legend{font-weight:800;font-size:19px;color:var(--navy);padding:0 8px}
+.fbc-fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.fbc-fields label,.fbc-block{display:grid;gap:7px;font-weight:700;font-size:14.5px;color:var(--navy);min-width:0}
+.fbc-wide{grid-column:1/-1}
+.fbc-block{margin-top:4px}
+.fbc-page input,.fbc-page select,.fbc-page textarea{font:inherit;font-weight:500;color:var(--ink);background:#fff;border:1px solid #c8d3e0;border-radius:10px;padding:11px 12px;min-height:44px;width:100%;min-width:0}
+.fbc-page textarea{resize:vertical;line-height:1.5}
+.fbc-page input:focus-visible,.fbc-page select:focus-visible,.fbc-page textarea:focus-visible,.fbc-page button:focus-visible,.fbc-file-btn:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+.fbc-checks{display:grid;gap:10px;margin-top:18px}
+.fbc-checks label{display:flex;gap:10px;align-items:center;font-weight:600;font-size:15px;min-height:44px}
+.fbc-checks input{width:22px;height:22px;min-height:22px;flex-shrink:0;accent-color:var(--blue-dark)}
+.fbc-total{background:var(--blue-soft);border:1px solid #bcd9f8;border-radius:12px;padding:14px 16px;font-size:16px;margin:18px 0 0}
+.fbc-total strong{font-size:22px;color:var(--navy)}
+.fbc-total span{color:var(--muted)}
+.fbc-side{display:grid;gap:22px;position:sticky;top:20px;min-width:0}
+.fbc-card h2{font-size:24px;margin:0 0 16px}
+.fbc-card h3{font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:var(--blue-dark);margin:20px 0 8px}
+.fbc-bubble{background:#e7f6ec;border:1px solid #bfe6cc;border-radius:16px 16px 16px 4px;padding:14px 16px;margin:0;overflow-wrap:anywhere}
+.fbc-ad{border:1px solid var(--line);border-radius:14px;padding:16px;overflow-wrap:anywhere}
+.fbc-ad p{margin:0 0 10px}
+.fbc-ad img{width:100%;max-height:320px;object-fit:cover;border-radius:10px;margin:4px 0 12px}
+.fbc-ad-page{font-weight:800;color:var(--navy)}
+.fbc-ad-headline{font-weight:800;font-size:17px;color:var(--navy)}
+.fbc-ad-desc{color:var(--muted)}
+.fbc-ad-cta{display:inline-flex;align-items:center;min-height:44px;background:var(--navy);color:#fff;font-weight:700;border-radius:10px;padding:10px 18px}
+.fbc-media-preview{margin-top:18px;max-width:360px}
+.fbc-media-preview img,.fbc-media-preview video{width:100%;border-radius:14px;border:1px solid var(--line)}
+.fbc-media-preview p{color:var(--muted);font-size:14px}
+.fbc-warnings{background:#fff7e6;border:1px solid #f2d492;border-radius:12px;padding:14px 14px 14px 34px;margin:16px 0 0}
+.fbc-warnings li{margin:4px 0}
+.fbc-ok{background:#e7f6ec;border:1px solid #bfe6cc;border-radius:12px;padding:12px 14px;margin:16px 0 0;font-weight:600}
+.fbc-status{background:var(--blue-soft);border-radius:12px;padding:12px 14px;margin:14px 0 0;font-weight:600}
+.fbc-actions{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}
+.fbc-btn-ghost{background:#fff;color:var(--navy);border-color:#c8d3e0}
+.fbc-btn-ghost:hover{border-color:var(--blue-dark)}
+.fbc-file-btn{display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:15px;border:1px solid #c8d3e0;border-radius:10px;padding:10px 18px;cursor:pointer;background:#fff;color:var(--navy)}
+.fbc-file-btn input{position:absolute;opacity:0;width:1px;height:1px;min-height:1px}
+.fbc-note{color:var(--muted);font-size:14.5px;margin:14px 0 0}
+@media (max-width:980px){
+  .fbc-grid{grid-template-columns:1fr}
+  .fbc-side{position:static}
+}
+@media (max-width:560px){
+  .fbc-wrap{width:calc(100% - 28px)}
+  .fbc-fields{grid-template-columns:1fr}
+  .fbc-form fieldset,.fbc-card{padding:18px}
+  .fbc-actions .btn,.fbc-file-btn{width:100%;justify-content:center}
+}

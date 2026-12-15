@@ -19,8 +19,9 @@ const routes = [
   ['/staffing-discovery-call', 'staffing-discovery-call/index.html', 'Book a Staffing and Solutions Discovery Call | Lobsang Solutions LLC'],
   ['/privacy-policy', 'privacy-policy/index.html', 'Privacy Policy | Lobsang Solutions LLC'],
   ['/terms-of-service', 'terms-of-service/index.html', 'Terms of Service | Lobsang Solutions LLC'],
+  ['/admin/fb-lead-config', 'admin/fb-lead-config/index.html', 'FB Lead Master Config | Lobsang Solutions LLC'],
 ];
-const noindex = new Set(['/calc', '/discovery-call', '/staffing-discovery-call']);
+const noindex = new Set(['/calc', '/discovery-call', '/staffing-discovery-call', '/admin/fb-lead-config']);
 
 for (const [url, file, title] of routes) {
   let html = template.replace(/<title>.*?<\/title>/, `<title>${title}</title>`);

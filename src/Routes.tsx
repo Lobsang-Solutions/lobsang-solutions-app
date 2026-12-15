@@ -14,6 +14,7 @@ import ConfirmationPage from './pages/ConfirmationPage';
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
 import TermsOfServicePage from './pages/TermsOfServicePage';
 import NotFoundPage from './pages/NotFoundPage';
+import FbLeadConfigPage from './pages/FbLeadConfigPage';
 
 /**
  * All routes in one place, with no router wrapper of its own, so the
@@ -72,6 +73,8 @@ export default function SiteRoutes() {
       <Route path="/confirmation-493436" element={<ConfirmationPage />} />
       <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
       <Route path="/terms-of-service" element={<TermsOfServicePage />} />
+      {/* Admin prototype: noindex, not in public nav or sitemap. */}
+      <Route path="/admin/fb-lead-config" element={<FbLeadConfigPage />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );

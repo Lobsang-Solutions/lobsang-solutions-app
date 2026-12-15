@@ -111,6 +111,12 @@ export const SEO: Record<string, SeoData> = {
     description: 'Terms of Service for Lobsang Solutions LLC.',
     canonical: SITE_URL + '/terms-of-service',
   },
+  fbLeadConfig: {
+    title: 'FB Lead Master Config | Lobsang Solutions LLC',
+    description: 'Internal client config form for the Facebook Lead Master template.',
+    canonical: SITE_URL + '/admin/fb-lead-config',
+    noindex: true,
+  },
   notFound: {
     title: 'Page Not Found | Lobsang Solutions LLC',
     description: 'The page you are looking for is not here.',
