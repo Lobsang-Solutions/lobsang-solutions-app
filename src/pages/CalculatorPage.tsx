@@ -116,7 +116,7 @@ interface FieldDef {
   min: number;
   max: number;
   step: number;
-  unit: '$' | '%' | 'pts' | '';
+  unit: '$' | '%' | 'pts' | '/10' | '';
 }
 
 const F = (
@@ -127,45 +127,45 @@ const F = (
 /** Live field labels and slider ranges (home preset HTML). */
 const FIELDS: Record<Track, FieldDef[]> = {
   missed: [
-    F('missed', 'Missed calls per week', 'Llamadas perdidas por semana', 30),
-    F('value', 'Average job value', 'Valor promedio del trabajo', 10000, '$', 50),
-    F('close', 'Calls you book when you answer', 'Llamadas que reserva cuando contesta', 100, '%'),
-    F('recover', 'Missed calls your assistant recovers', 'Llamadas perdidas que recupera su asistente', 100, '%'),
+    F('missed', 'Out of those, how many do you miss on an average day?', 'De esas, ¿cuántas pierde en un día promedio?', 10, '', 0.5),
+    F('value', 'What is your average job worth?', '¿Cuánto vale su trabajo promedio?', 10000, '$', 50),
+    F('close', 'When you answer, how many out of 10 callers book?', 'Llamadas que reserva cuando contesta', 10, '/10', 0.5),
+    F('recover', 'Out of 10 missed calls, how many could your assistant save?', 'Llamadas perdidas que recupera su asistente', 10, '/10', 0.5),
   ],
   reviews: [
-    F('revJobs', 'Jobs finished per month', 'Trabajos terminados por mes', 600),
-    F('revNow', 'Customers who review you now', 'Clientes que hoy dejan una reseña', 100, '%'),
-    F('revTarget', 'Target with review texts sent for you', 'Meta con mensajes de reseña enviados por usted', 100, '%'),
-    F('revValue', 'Average job value', 'Valor promedio del trabajo', 10000, '$', 50, 100),
-    F('revCalls', 'Extra calls a month from stronger reviews (estimate)', 'Llamadas extra al mes por mejores reseñas (estimado)', 30),
-    F('revClose', 'Extra calls you book', 'Llamadas extra que reserva', 100, '%'),
+    F('revJobs', 'How many jobs do you finish in a month?', 'Trabajos terminados por mes', 600),
+    F('revNow', 'Out of 10 customers, how many leave you a review now?', 'Clientes que hoy dejan una reseña', 10, '/10', 0.5),
+    F('revTarget', 'With review texts sent for you, how many out of 10 would review?', 'Meta con mensajes de reseña enviados por usted', 10, '/10', 0.5),
+    F('revValue', 'What is your average job worth?', '¿Cuánto vale su trabajo promedio?', 10000, '$', 50, 100),
+    F('revCalls', 'How many extra calls a month could stronger reviews bring?', 'Llamadas extra al mes por mejores reseñas (estimado)', 30),
+    F('revClose', 'Out of 10 extra calls, how many would you book?', 'Llamadas extra que reserva', 10, '/10', 0.5),
   ],
   voice: [
-    F('ahCalls', 'After hours calls per week', 'Llamadas fuera de horario por semana', 30),
-    F('ahValue', 'Average job value', 'Valor promedio del trabajo', 10000, '$', 50, 100),
-    F('ahClose', 'Calls you book when you answer', 'Llamadas que reserva cuando contesta', 100, '%'),
-    F('ahRecover', 'After hours calls your assistant saves', 'Llamadas fuera de horario que salva su asistente', 100, '%'),
+    F('ahCalls', 'How many calls do you get after hours on an average day?', '¿Cuántas llamadas recibe fuera de horario en un día promedio?', 10, '', 0.5),
+    F('ahValue', 'What is your average job worth?', '¿Cuánto vale su trabajo promedio?', 10000, '$', 50, 100),
+    F('ahClose', 'When you answer, how many out of 10 callers book?', 'Llamadas que reserva cuando contesta', 10, '/10', 0.5),
+    F('ahRecover', 'Out of 10 after-hours calls, how many could your assistant save?', 'Llamadas fuera de horario que salva su asistente', 10, '/10', 0.5),
   ],
   quotes: [
-    F('qCount', 'Open quotes sent per month', 'Cotizaciones abiertas enviadas por mes', 100),
-    F('qValue', 'Average quote value', 'Valor promedio de la cotización', 20000, '$', 100, 100),
-    F('qClose', 'Quotes you win now', 'Cotizaciones que gana hoy', 100, '%'),
-    F('qLift', 'Extra wins with steady follow up (points)', 'Trabajos extra con seguimiento constante (puntos)', 30, 'pts'),
+    F('qCount', 'How many quotes do you send in a month?', 'Cotizaciones abiertas enviadas por mes', 100),
+    F('qValue', 'What is your average quote worth?', 'Valor promedio de la cotización', 20000, '$', 100, 100),
+    F('qClose', 'Out of 10 quotes, how many do you win now?', 'Cotizaciones que gana hoy', 10, '/10', 0.5),
+    F('qLift', 'With steady follow-up, how many extra quotes out of 10 would you win?', 'Trabajos extra con seguimiento constante (puntos)', 10, '/10', 0.5),
   ],
   speed: [
-    F('webLeads', 'Website and Google leads per month', 'Clientes potenciales del sitio web y Google por mes', 200),
-    F('webHours', 'Your usual reply time (hours)', 'Su tiempo normal de respuesta (horas)', 48),
-    F('webValue', 'Average job value', 'Valor promedio del trabajo', 10000, '$', 50, 100),
-    F('webClose', 'Leads you win now', 'Clientes que gana hoy', 100, '%'),
-    F('webLift', 'Extra wins by replying in under a minute (points)', 'Trabajos extra al responder en menos de un minuto (puntos)', 30, 'pts'),
+    F('webLeads', 'How many website or Google leads do you get in a month?', 'Clientes potenciales del sitio web y Google por mes', 200),
+    F('webHours', 'How many hours do you usually take to reply?', 'Su tiempo normal de respuesta (horas)', 48),
+    F('webValue', 'What is your average job worth?', '¿Cuánto vale su trabajo promedio?', 10000, '$', 50, 100),
+    F('webClose', 'Out of 10 leads, how many do you win now?', 'Clientes que gana hoy', 10, '/10', 0.5),
+    F('webLift', 'Replying in under a minute, how many extra leads out of 10 would you win?', 'Trabajos extra al responder en menos de un minuto (puntos)', 10, '/10', 0.5),
   ],
   crm: [
-    F('crmOld', 'Old customers and leads in your database', 'Clientes y contactos anteriores en su base de datos', 5000, '', 50),
-    F('crmReach', 'Still reachable by text or email', 'Aún alcanzables por mensaje o correo', 100, '%'),
-    F('crmReply', 'Who reply to a friendly offer', 'Que responden a una oferta amable', 100, '%'),
-    F('crmBook', 'Replies that book a job', 'Respuestas que reservan un trabajo', 100, '%'),
-    F('crmValue', 'Average job value', 'Valor promedio del trabajo', 10000, '$', 50, 50),
-    F('crmRepeat', 'Booked customers who repeat monthly', 'Clientes reservados que repiten cada mes', 100, '%'),
+    F('crmOld', 'How many old customers and leads are on your list?', 'Clientes y contactos anteriores en su base de datos', 5000, '', 50),
+    F('crmReach', 'Out of 10, how many can you still reach by text or email?', 'Aún alcanzables por mensaje o correo', 10, '/10', 0.5),
+    F('crmReply', 'Out of 10 you reach, how many would reply to a friendly offer?', 'Que responden a una oferta amable', 10, '/10', 0.5),
+    F('crmBook', 'Out of 10 replies, how many would book a job?', 'Respuestas que reservan un trabajo', 10, '/10', 0.5),
+    F('crmValue', 'What is your average job worth?', '¿Cuánto vale su trabajo promedio?', 10000, '$', 50, 50),
+    F('crmRepeat', 'Out of 10 booked customers, how many come back each month?', 'Clientes reservados que repiten cada mes', 10, '/10', 0.5),
   ],
 };
 
@@ -174,9 +174,9 @@ const STR = {
     title: 'Where is your shop leaking revenue?',
     lede: 'Pick one track, or pick a few. We only ask about what you pick. Your assistant plugs the leaks for you, starting with a free 30 day pilot.',
     pickTitle: 'What do you want to check?',
-    pickHelp: 'Pick one, or pick a few. One track means a short quiz about that track only.',
+    pickHelp: 'Pick one, or pick a few. Short quiz: one question at a time. No long form.',
     everything: 'Show me everything / biggest leak',
-    pickError: 'Pick at least one track, or tap Show me everything.',
+    pickError: 'Pick at least one to check.',
     sizeTitle: 'How big is your shop? Optional',
     sizeHelp: 'This only sets sensible ranges and defaults. A solo handyman and a large crew should not get the same questions or numbers. You can change every number.',
     crew: 'Crew size, including you', justMe: 'Just me',
@@ -199,7 +199,7 @@ const STR = {
     adsCapture: 'Are leads captured, followed up and booked, or falling through?',
     adsPick: 'Pick one', adsWell: 'We capture and follow up well', adsSome: 'Some fall through',
     adsMany: 'Many fall through, no real follow up or booking system', adsNone: 'We do not run ads',
-    back: 'Back', next: 'Next', seeResult: 'See my result',
+    back: 'Back', next: 'Next', seeResult: 'Get your free result',
     savedNote: 'Your answers are saved on this device as you go, so a refresh will not lose them.',
     startOver: 'Start over',
     stepOf: (a: number, b: number) => `Step ${a} of ${b}`,
@@ -237,13 +237,13 @@ const STR = {
       oneTime: 'One time revenue (estimate)', monthlyRepeat: 'Monthly revenue if they repeat (estimate)',
       counted: 'Counted in total, per month',
     },
-    gateTitle: 'See your full breakdown',
+    gateTitle: 'Get your free missed-call report',
     gateTeaser: 'Your number is ready. Enter your name, business and email to see the full breakdown.',
     gateUnlocks: ['Your total leak and what you could win back', 'Your biggest leak first, ranked 80/20', 'Your recommended next step and break-even'], 
     trackTeaser: 'Your number for this section is ready at the end. Enter your name, business and email there to see the full breakdown.',
-    gateIntro: 'Your result is ready. Enter your name, business name and email. This opens your email app with your numbers filled in. Press send there and your full breakdown unlocks here. Phone is optional.',
+    gateIntro: 'Which email should we send it to? Just fill this form: your name, business and email below to get your result and full breakdown. Phone is optional.',
     gateName: 'Your name', gateBusiness: 'Business name', gateEmail: 'Your email', gatePhone: 'Phone (optional)',
-    gateBtn: 'Open my email app and unlock',
+    gateBtn: 'Unlock your free revenue leak result',
     gateError: 'Please add your name, business name and a valid email. Phone is optional.',
     gateHonest: 'Nothing is captured until you send that email. We use your email only to follow up on your numbers. No spam.',
     gateSubject: 'My revenue leak breakdown',
@@ -281,10 +281,10 @@ const STR = {
     paretoTop: (n: number, total: number, cum: number) => `The top ${n} of ${total} leaks make about ${cum}% of the money.`,
     coveredList: 'Already covered, lower priority:',
     excludedNote: 'After-hours and speed to lead are left out of this total so the same job is not counted twice.',
-    book: 'Book my free pilot call',
-    pilotBox: 'Free 30 day pilot. $0 setup.',
+    book: 'Book your free setup',
+    pilotBox: 'Free 30-day pilot. $0 setup. No cost to start.',
     pilotBoxText: 'Your assistant answers every call, texts customers back within a minute, asks happy customers for reviews, and follows up on quotes. After the pilot it is $495 a month. Judge it by booked jobs, not promises.',
-    note: 'These are estimates based on the numbers you enter, not a promise of results. Defaults are set low on purpose. A month counts as 52 weeks divided by 12.',
+    note: 'These are estimates based on the numbers you enter, not a promise of results. Defaults are set low on purpose. A month counts as 30 days.',
     summaryLabel: 'Your results summary',
     copySummary: 'Copy summary', copied: 'Copied',
     share: 'Share', shareEmail: 'Share by email', shareText: 'Share by text',
@@ -1363,17 +1363,6 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
             </label>
           ))}
         </div>
-        <button
-          type="button"
-          className="calc-everything"
-          onClick={() => {
-            setSelected([...TRACKS]);
-            setPickerError('');
-            if (!demo) setStepIdx(1);
-          }}
-        >
-          {t.everything}
-        </button>
         {pickerError && <p className="calc-error" role="alert">{pickerError}</p>}
 
         <fieldset>

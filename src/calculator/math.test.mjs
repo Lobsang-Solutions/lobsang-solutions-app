@@ -31,7 +31,7 @@ const near = (a, b, eps = 1e-9) => Math.abs(a - b) < eps;
    Leak 65 * 0.30 * 110 = 2145. Recovered 2145 * 0.50 = 1072.5 -> $1,073.
    Break-even ceil(495/110) = 5 jobs; calls ceil(495/(110*.3*.5)) = 30. */
 check('Ronald exact: 65/mo, $110, leak 2145, recovered 1073, break-even 5', () => {
-  const inputs = { ...PRESETS.home.vals, missed: 15, value: 110, close: 30, recover: 50 };
+  const inputs = { ...PRESETS.home.vals, missed: 65/30, value: 110, close: 3, recover: 5 };
   const r = calculate(inputs, ['missed']);
   assert.equal(r.detail.missed.extra.callsPerMonth, 65);
   assert.equal(r.detail.missed.gross, 7150);
@@ -48,36 +48,36 @@ check('Ronald exact: 65/mo, $110, leak 2145, recovered 1073, break-even 5', () =
 
 check('home preset per-track recovered matches live formulas', () => {
   const r = calculate(PRESETS.home.vals, TRACKS);
-  assert.ok(near(r.detail.missed.recovered, 4875)); // 5/wk,30%,$1500,50%
+  assert.ok(near(r.detail.missed.recovered, 4792.5)); // 5/wk,30%,$1500,50%
   assert.ok(near(r.detail.reviews.recovered, 1350)); // 3 calls,30%,$1500
-  assert.ok(near(r.detail.voice.recovered, 1950)); // 2/wk,30%,$1500,50%
+  assert.ok(near(r.detail.voice.recovered, 1957.5)); // 2/wk,30%,$1500,50%
   assert.ok(near(r.detail.quotes.recovered, 1800)); // 20 quotes,+3pts,$3000
   assert.ok(near(r.detail.speed.recovered, 1500)); // 20 leads,+5pts,4h,$1500
   assert.ok(near(r.detail.crm.recovered, 1575)); // (9000+11*900)/12
-  assert.ok(near(r.gaining, 4875 + 1350 + 1950 + 1800 + 1500 + 1575));
+  assert.ok(near(r.gaining, 4792.5 + 1350 + 1957.5 + 1800 + 1500 + 1575));
   assert.ok(near(r.netYear, r.gaining * 12 - PRICE * 11));
 });
 
 check('losing uses leak for missed/voice, recovered for the rest', () => {
   const r = calculate(PRESETS.home.vals, ['missed'], ['missed', 'voice', 'quotes']);
-  assert.ok(near(r.losing, 9750 + 3900 + 1800));
-  assert.ok(near(r.gaining, 4875));
+  assert.ok(near(r.losing, 9585 + 3915 + 1800));
+  assert.ok(near(r.gaining, 4792.5));
 });
 
 check('reviews: target not above current counts zero', () => {
-  const inputs = { ...PRESETS.home.vals, revNow: 20, revTarget: 20 };
+  const inputs = { ...PRESETS.home.vals, revNow: 2, revTarget: 2 };
   assert.equal(calculate(inputs, ['reviews']).detail.reviews.recovered, 0);
 });
 
 check('quotes/speed lift capped at 30 points and at 100-close', () => {
-  const q = { ...PRESETS.home.vals, qCount: 10, qClose: 90, qLift: 30, qValue: 1000 };
+  const q = { ...PRESETS.home.vals, qCount: 10, qClose: 9, qLift: 3, qValue: 1000 };
   assert.ok(near(calculate(q, ['quotes']).detail.quotes.extraJobs, 1)); // 10 * 10pts
-  const s = { ...PRESETS.home.vals, webLeads: 10, webClose: 0, webLift: 99, webHours: 4, webValue: 1000 };
+  const s = { ...PRESETS.home.vals, webLeads: 10, webClose: 0, webLift: 3, webHours: 4, webValue: 1000 };
   assert.ok(near(calculate(s, ['speed']).detail.speed.extraJobs, 3)); // 10 * 30pts
 });
 
 check('speed lift scaled by reply time, zero at 0 hours, full at 4+', () => {
-  const base = { ...PRESETS.home.vals, webLeads: 20, webClose: 20, webLift: 5, webValue: 1500 };
+  const base = { ...PRESETS.home.vals, webLeads: 20, webClose: 2, webLift: 0.5, webValue: 1500 };
   assert.equal(calculate({ ...base, webHours: 0 }, ['speed']).detail.speed.recovered, 0);
   assert.ok(near(calculate({ ...base, webHours: 2 }, ['speed']).detail.speed.recovered, 750));
   assert.ok(near(calculate({ ...base, webHours: 9 }, ['speed']).detail.speed.recovered, 1500));
@@ -92,7 +92,7 @@ check('crm one-time spread over 12 months, no double count', () => {
 });
 
 check('break-even caution when recovered jobs do not cover $495', () => {
-  const inputs = { ...PRESETS.home.vals, missed: 1, value: 110, close: 30, recover: 50 };
+  const inputs = { ...PRESETS.home.vals, missed: 0.2, value: 110, close: 3, recover: 5 };
   const r = calculate(inputs, ['missed']);
   assert.equal(r.breakEven.jobs, 5);
   assert.equal(r.breakEven.caution, true);
