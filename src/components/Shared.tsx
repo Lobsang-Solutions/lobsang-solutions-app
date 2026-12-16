@@ -163,7 +163,7 @@ export function ContactSection() {
   const phone = phoneForPath(pathname);
   const isEnterprise = pathname === '/enterprise';
   const isStaffing = pathname === '/staffing';
-  const isCareers = pathname === '/careers';
+  const isCareers = pathname === '/careers' || pathname.startsWith('/careers/');
   const isAutomation = ['/automation','/missed-call-calculator','/calc','/audit','/discovery-call'].includes(pathname);
   return (
     <section className="section" id="contact">
@@ -171,7 +171,7 @@ export function ContactSection() {
         <div className="section-head">
           <p className="kicker">{t('contact.kicker')}</p>
           <h2>{t('contact.title')}</h2>
-          <p>{t('contact.sub')}</p>
+          <p>{phone ? t('contact.sub') : t('contact.subNoPhone')}</p>
         </div>
         <div className="contact-grid">
           <div className="contact-card">

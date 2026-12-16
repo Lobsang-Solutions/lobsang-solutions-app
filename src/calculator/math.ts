@@ -9,6 +9,9 @@
  */
 
 export const PRICE = 495;
+/** A month counts as 30 days everywhere (missed/after-hours per-day inputs). */
+export const DAYS_PER_MONTH = 30;
+/** @deprecated Kept only so old imports do not break; do not use for monthly math. */
 export const WEEKS_PER_MONTH = 52 / 12;
 
 export type Track = 'missed' | 'voice' | 'reviews' | 'quotes' | 'crm' | 'speed';
@@ -41,7 +44,7 @@ export const TRACK_TO_SLUG: Record<Track, string> = {
 
 /** Every numeric input id from the live page (line 407), same names. */
 export type InputId =
-  | 'missed' | 'value' | 'close' | 'recover'
+  | 'calls' | 'missed' | 'value' | 'close' | 'recover'
   | 'revJobs' | 'revNow' | 'revTarget' | 'revValue' | 'revCalls' | 'revClose'
   | 'ahCalls' | 'ahValue' | 'ahClose' | 'ahRecover'
   | 'qCount' | 'qValue' | 'qClose' | 'qLift'
@@ -49,7 +52,7 @@ export type InputId =
   | 'crmOld' | 'crmReach' | 'crmReply' | 'crmBook' | 'crmValue' | 'crmRepeat';
 
 export const INPUT_IDS: InputId[] = [
-  'missed', 'value', 'close', 'recover',
+  'calls', 'missed', 'value', 'close', 'recover',
   'revJobs', 'revNow', 'revTarget', 'revValue', 'revCalls', 'revClose',
   'ahCalls', 'ahValue', 'ahClose', 'ahRecover',
   'qCount', 'qValue', 'qClose', 'qLift',
@@ -90,13 +93,13 @@ export const PRESETS: Record<Niche, Preset> = {
   home: {
     label: 'Roofing, HVAC and plumbing',
     labelEs: 'Techos, aire acondicionado y plomería',
-    vals: { missed: 0.71, value: 1500, close: 3, recover: 5, revJobs: 40, revNow: 0.5, revTarget: 2, revValue: 1500, revCalls: 3, revClose: 3, ahCalls: 0.29, ahValue: 1500, ahClose: 3, ahRecover: 5, qCount: 20, qValue: 3000, qClose: 2.5, qLift: 0.3, webLeads: 20, webHours: 4, webValue: 1500, webClose: 2, webLift: 0.5, crmOld: 500, crmReach: 6, crmReply: 1, crmBook: 2, crmValue: 1500, crmRepeat: 1 },
+    vals: { calls: 5, missed: 0.71, value: 1500, close: 3, recover: 5, revJobs: 40, revNow: 0.5, revTarget: 2, revValue: 1500, revCalls: 3, revClose: 3, ahCalls: 0.29, ahValue: 1500, ahClose: 3, ahRecover: 5, qCount: 20, qValue: 3000, qClose: 2.5, qLift: 0.3, webLeads: 20, webHours: 4, webValue: 1500, webClose: 2, webLift: 0.5, crmOld: 500, crmReach: 6, crmReply: 1, crmBook: 2, crmValue: 1500, crmRepeat: 1 },
     inc: { missed: true, reviews: true, voice: false, quotes: true, speed: false, crm: false },
   },
   dental: {
     label: 'Dental and clinics',
     labelEs: 'Dental y clínicas',
-    vals: { missed: 0.86, value: 800, close: 5, recover: 5, revJobs: 200, revNow: 0.5, revTarget: 2, revValue: 800, revCalls: 6, revClose: 5, ahCalls: 0.43, ahValue: 800, ahClose: 5, ahRecover: 5, qCount: 30, qValue: 2000, qClose: 4, qLift: 0.5, webLeads: 40, webHours: 4, webValue: 800, webClose: 3, webLift: 0.5, crmOld: 2000, crmReach: 6, crmReply: 0.8, crmBook: 2.5, crmValue: 400, crmRepeat: 2 },
+    vals: { calls: 8, missed: 0.86, value: 800, close: 5, recover: 5, revJobs: 200, revNow: 0.5, revTarget: 2, revValue: 800, revCalls: 6, revClose: 5, ahCalls: 0.43, ahValue: 800, ahClose: 5, ahRecover: 5, qCount: 30, qValue: 2000, qClose: 4, qLift: 0.5, webLeads: 40, webHours: 4, webValue: 800, webClose: 3, webLift: 0.5, crmOld: 2000, crmReach: 6, crmReply: 0.8, crmBook: 2.5, crmValue: 400, crmRepeat: 2 },
     inc: { missed: true, reviews: true, voice: false, quotes: true, speed: false, crm: true },
   },
   /* Med spa and salon are separate options: med spa defaults are
@@ -105,19 +108,19 @@ export const PRESETS: Record<Niche, Preset> = {
   medspa: {
     label: 'Med spa',
     labelEs: 'Med spa (spa médico)',
-    vals: { missed: 0.86, value: 600, close: 5, recover: 6, revJobs: 150, revNow: 0.5, revTarget: 2.5, revValue: 600, revCalls: 8, revClose: 5, ahCalls: 0.43, ahValue: 600, ahClose: 5, ahRecover: 6, qCount: 15, qValue: 1200, qClose: 3, qLift: 0.5, webLeads: 50, webHours: 3, webValue: 600, webClose: 4, webLift: 0.8, crmOld: 800, crmReach: 7, crmReply: 1.2, crmBook: 3, crmValue: 500, crmRepeat: 2.5 },
+    vals: { calls: 8, missed: 0.86, value: 600, close: 5, recover: 6, revJobs: 150, revNow: 0.5, revTarget: 2.5, revValue: 600, revCalls: 8, revClose: 5, ahCalls: 0.43, ahValue: 600, ahClose: 5, ahRecover: 6, qCount: 15, qValue: 1200, qClose: 3, qLift: 0.5, webLeads: 50, webHours: 3, webValue: 600, webClose: 4, webLift: 0.8, crmOld: 800, crmReach: 7, crmReply: 1.2, crmBook: 3, crmValue: 500, crmRepeat: 2.5 },
     inc: { missed: true, reviews: true, voice: true, quotes: false, speed: false, crm: true },
   },
   salon: {
     label: 'Salon',
     labelEs: 'Salón',
-    vals: { missed: 0.86, value: 250, close: 6, recover: 6, revJobs: 200, revNow: 0.5, revTarget: 2.5, revValue: 250, revCalls: 10, revClose: 6, ahCalls: 0.43, ahValue: 250, ahClose: 6, ahRecover: 6, qCount: 15, qValue: 600, qClose: 3, qLift: 0.5, webLeads: 50, webHours: 3, webValue: 250, webClose: 4, webLift: 0.8, crmOld: 800, crmReach: 7, crmReply: 1.2, crmBook: 3, crmValue: 250, crmRepeat: 3 },
+    vals: { calls: 10, missed: 0.86, value: 250, close: 6, recover: 6, revJobs: 200, revNow: 0.5, revTarget: 2.5, revValue: 250, revCalls: 10, revClose: 6, ahCalls: 0.43, ahValue: 250, ahClose: 6, ahRecover: 6, qCount: 15, qValue: 600, qClose: 3, qLift: 0.5, webLeads: 50, webHours: 3, webValue: 250, webClose: 4, webLift: 0.8, crmOld: 800, crmReach: 7, crmReply: 1.2, crmBook: 3, crmValue: 250, crmRepeat: 3 },
     inc: { missed: true, reviews: true, voice: true, quotes: false, speed: false, crm: true },
   },
   restaurant: {
     label: 'Restaurant',
     labelEs: 'Restaurante',
-    vals: { missed: 0.57, value: 400, close: 5, recover: 5, revJobs: 600, revNow: 0.2, revTarget: 1, revValue: 120, revCalls: 20, revClose: 5, ahCalls: 0.71, ahValue: 400, ahClose: 5, ahRecover: 5, qCount: 10, qValue: 1500, qClose: 3, qLift: 0.5, webLeads: 30, webHours: 4, webValue: 400, webClose: 3, webLift: 0.5, crmOld: 1000, crmReach: 6, crmReply: 1, crmBook: 3, crmValue: 80, crmRepeat: 3 },
+    vals: { calls: 12, missed: 0.57, value: 400, close: 5, recover: 5, revJobs: 600, revNow: 0.2, revTarget: 1, revValue: 120, revCalls: 20, revClose: 5, ahCalls: 0.71, ahValue: 400, ahClose: 5, ahRecover: 5, qCount: 10, qValue: 1500, qClose: 3, qLift: 0.5, webLeads: 30, webHours: 4, webValue: 400, webClose: 3, webLift: 0.5, crmOld: 1000, crmReach: 6, crmReply: 1, crmBook: 3, crmValue: 80, crmRepeat: 3 },
     inc: { missed: true, reviews: true, voice: true, quotes: true, speed: false, crm: true },
   },
 };
@@ -144,16 +147,16 @@ export function segmentFor(crew: string, revenue: string): Segment {
 
 /** Live DEFAULTS per segment (only fields the segment overrides). */
 export const SEGMENT_DEFAULTS: Record<Exclude<Segment, 'unknown'>, Partial<Inputs>> = {
-  small: { missed: 0.71, value: 250, revJobs: 40, revValue: 250, revCalls: 3, ahCalls: 0.29, ahValue: 250, qCount: 10, qValue: 400, webLeads: 10, webValue: 250, crmOld: 300, crmValue: 250 },
-  growing: { missed: 1.14, value: 1500, revJobs: 100, revValue: 1500, revCalls: 5, ahCalls: 0.57, ahValue: 1500, qCount: 25, qValue: 3000, webLeads: 40, webValue: 1500, crmOld: 1000, crmValue: 1500 },
-  large: { missed: 3.57, value: 6000, revJobs: 400, revValue: 6000, revCalls: 15, ahCalls: 2.14, ahValue: 6000, qCount: 80, qValue: 12000, webLeads: 150, webValue: 6000, crmOld: 5000, crmValue: 6000 },
+  small: { calls: 3, missed: 0.71, value: 250, revJobs: 40, revValue: 250, revCalls: 3, ahCalls: 0.29, ahValue: 250, qCount: 10, qValue: 400, webLeads: 10, webValue: 250, crmOld: 300, crmValue: 250 },
+  growing: { calls: 6, missed: 1.14, value: 1500, revJobs: 100, revValue: 1500, revCalls: 5, ahCalls: 0.57, ahValue: 1500, qCount: 25, qValue: 3000, webLeads: 40, webValue: 1500, crmOld: 1000, crmValue: 1500 },
+  large: { calls: 15, missed: 3.57, value: 6000, revJobs: 400, revValue: 6000, revCalls: 15, ahCalls: 2.14, ahValue: 6000, qCount: 80, qValue: 12000, webLeads: 150, webValue: 6000, crmOld: 5000, crmValue: 6000 },
 };
 
 /** Live RANGES per segment (slider maximums). */
 export const SEGMENT_RANGES: Record<Exclude<Segment, 'unknown'>, Partial<Record<InputId, number>>> = {
-  small: { missed: 4.29, value: 1000, revJobs: 150, revValue: 1000, revCalls: 20, ahCalls: 4.29, ahValue: 1000, qCount: 50, qValue: 5000, webLeads: 100, webValue: 1000, crmOld: 2000, crmValue: 1000 },
-  growing: { missed: 8.57, value: 10000, revJobs: 400, revValue: 10000, revCalls: 30, ahCalls: 8.57, ahValue: 10000, qCount: 150, qValue: 20000, webLeads: 300, webValue: 10000, crmOld: 10000, crmValue: 10000 },
-  large: { missed: 21.43, value: 25000, revJobs: 1500, revValue: 25000, revCalls: 60, ahCalls: 21.43, ahValue: 25000, qCount: 400, qValue: 50000, webLeads: 1000, webValue: 25000, crmOld: 50000, crmValue: 25000 },
+  small: { calls: 15, missed: 4.29, value: 1000, revJobs: 150, revValue: 1000, revCalls: 20, ahCalls: 4.29, ahValue: 1000, qCount: 50, qValue: 5000, webLeads: 100, webValue: 1000, crmOld: 2000, crmValue: 1000 },
+  growing: { calls: 30, missed: 8.57, value: 10000, revJobs: 400, revValue: 10000, revCalls: 30, ahCalls: 8.57, ahValue: 10000, qCount: 150, qValue: 20000, webLeads: 300, webValue: 10000, crmOld: 10000, crmValue: 10000 },
+  large: { calls: 60, missed: 21.43, value: 25000, revJobs: 1500, revValue: 25000, revCalls: 60, ahCalls: 21.43, ahValue: 25000, qCount: 400, qValue: 50000, webLeads: 1000, webValue: 25000, crmOld: 50000, crmValue: 25000 },
 };
 
 /* ---- core math (live calc(), lines 408-453) ---- */
@@ -207,7 +210,7 @@ export interface CalcResult {
 }
 
 /**
- * @param inputs   all 29 numeric inputs (percent fields are 0-100 numbers)
+ * @param inputs   all numeric inputs (percent fields are 0-100 numbers)
  * @param included tracks counted in the gaining total
  * @param effective tracks the user actually walked through (for losing);
  *                  defaults to included
@@ -219,8 +222,12 @@ export function calculate(
 ): CalcResult {
   const i = inputs;
 
-  // Missed calls (line 409)
-  const mM = v(i.missed) * 30; // missed per day -> per month
+  // Missed calls: missed/day can never exceed calls/day. A month is
+  // 30 days. Old saved answers without calls fall back to missed only
+  // when calls is missing (undefined), never when the user entered 0.
+  const callsPerDay = i.calls === undefined ? v(i.missed) : v(i.calls);
+  const missedPerDay = Math.min(v(i.missed), callsPerDay);
+  const mM = missedPerDay * DAYS_PER_MONTH; // missed per day -> per month
   const mJobs = mM * pct(i.close);
   const mLeak = mJobs * v(i.value);
   const mGain = mLeak * pct(i.recover);
@@ -232,7 +239,7 @@ export function calculate(
   const rGain = rJobs * v(i.revValue);
 
   // After-hours voice (line 419)
-  const aM = v(i.ahCalls) * 30;
+  const aM = v(i.ahCalls) * DAYS_PER_MONTH;
   const aJobs = aM * pct(i.ahClose);
   const aLeak = aJobs * v(i.ahValue);
   const aGain = aLeak * pct(i.ahRecover);
@@ -260,7 +267,7 @@ export function calculate(
     missed: {
       gross: mM * v(i.value), leak: mLeak, recovered: mGain,
       extraJobs: mJobs * pct(i.recover),
-      extra: { callsPerMonth: mM, callsPerYear: v(i.missed) * 365, jobsLost: mJobs },
+      extra: { callsPerMonth: mM, callsPerYear: missedPerDay * 365, jobsLost: mJobs, totalCallsPerMonth: callsPerDay * DAYS_PER_MONTH, missedPerDay, callsPerDay },
     },
     voice: {
       gross: aM * v(i.ahValue), leak: aLeak, recovered: aGain,

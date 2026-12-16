@@ -74,7 +74,7 @@ export default function ChatWidget() {
   const pathname = useLocation().pathname.replace(/\/+$/, '') || '/';
   const bookingProps = bookingPropsForPath(pathname);
   const phone = phoneForPath(pathname);
-  const bookLabel = pathname === '/enterprise' ? t('enterprise.ctaButton') : pathname === '/staffing' || pathname === '/careers' ? t('staffing.ctaButton') : pathname === '/automation' ? t('automation.ctaButton') : t('nav.bookCall');
+  const bookLabel = pathname === '/enterprise' ? t('enterprise.ctaButton') : pathname === '/staffing' || pathname === '/careers' || pathname.startsWith('/careers/') ? t('staffing.ctaButton') : pathname === '/automation' ? t('automation.ctaButton') : t('nav.bookCall');
 
   useEffect(() => {
     const widgetId = lang === 'es' ? WIDGET_ID_ES : WIDGET_ID;
@@ -206,7 +206,7 @@ export default function ChatWidget() {
           </svg>
           {t('chat.emailUs')}
         </a>
-        {pathname !== '/careers' ? <a className="chat-opt" {...bookingProps} onClick={() => setPanelOpen(false)}>
+        {pathname !== '/careers' && !pathname.startsWith('/careers/') ? <a className="chat-opt" {...bookingProps} onClick={() => setPanelOpen(false)}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <rect x="3" y="4" width="18" height="18" rx="2" />
             <path d="M16 2v4M8 2v4M3 10h18" />

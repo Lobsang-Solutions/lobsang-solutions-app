@@ -37,18 +37,30 @@ export const BOOKING_PROPS = AUTOMATION_BOOKING_PROPS;
 /** Shared chrome (header, chat) follows the page audience. */
 export function bookingPropsForPath(raw: string) {
   const pathname = raw.length > 1 ? raw.replace(/\/+$/, '') : raw;
-  return pathname === '/enterprise' || pathname === '/staffing' || pathname === '/careers'
+  return pathname === '/enterprise' ||
+    pathname === '/staffing' ||
+    pathname === '/careers' ||
+    pathname.startsWith('/careers/')
     ? STAFFING_BOOKING_PROPS
     : AUTOMATION_BOOKING_PROPS;
 }
-/* One phone per audience, never listed together (Dec 15). Automation
-   737 only. Enterprise/staffing 844 only after routing verified, so
-   until then no phone displayed on those pages (email + booking). */
+/* One phone per audience, never listed together (Dec 15). The local
+   automation number is for automation/local pages only. The enterprise
+   toll-free number is NOT published anywhere until routing is verified
+   (it is deliberately absent from this codebase), so enterprise,
+   staffing and careers pages show calendar/email/form only. */
 export const ENTERPRISE_PHONE_VERIFIED = false;
 export function phoneForPath(raw: string) {
   const pathname = raw.length > 1 ? raw.replace(/\/+$/, '') : raw;
-  if (pathname === '/enterprise' || pathname === '/staffing' || pathname === '/careers' || pathname === '/staffing-discovery-call') {
-    return ENTERPRISE_PHONE_VERIFIED ? { display: '+1 (844) 484-3939', tel: 'tel:+18444843939', sms: 'sms:+18444843939' } : null;
+  if (
+    pathname === '/enterprise' ||
+    pathname === '/staffing' ||
+    pathname === '/careers' ||
+    pathname.startsWith('/careers/') ||
+    pathname === '/staffing-discovery-call' ||
+    pathname.startsWith('/confirmation')
+  ) {
+    return null;
   }
   return { display: PHONE_DISPLAY, tel: PHONE_TEL, sms: PHONE_SMS };
 }

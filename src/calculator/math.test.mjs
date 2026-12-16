@@ -5,6 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import {
+  DAYS_PER_MONTH,
   PRICE,
   PRESETS,
   TRACKS,
@@ -27,11 +28,11 @@ const near = (a, b, eps = 1e-9) => Math.abs(a - b) < eps;
 
 /* Ronald Hill exact case (plan Phase 1 gate):
    65 missed calls/month, $110 job, home-preset defaults close 30%,
-   recovery 50%. 65/mo = 15/week at 52/12 weeks per month.
+   recovery 50%. A month counts as 30 days, so 65/mo = 65/30 per day.
    Leak 65 * 0.30 * 110 = 2145. Recovered 2145 * 0.50 = 1072.5 -> $1,073.
    Break-even ceil(495/110) = 5 jobs; calls ceil(495/(110*.3*.5)) = 30. */
 check('Ronald exact: 65/mo, $110, leak 2145, recovered 1073, break-even 5', () => {
-  const inputs = { ...PRESETS.home.vals, missed: 65/30, value: 110, close: 3, recover: 5 };
+  const inputs = { ...PRESETS.home.vals, calls: 5, missed: 65/30, value: 110, close: 3, recover: 5 };
   const r = calculate(inputs, ['missed']);
   assert.equal(r.detail.missed.extra.callsPerMonth, 65);
   assert.equal(r.detail.missed.gross, 7150);
@@ -159,6 +160,23 @@ check('money formatting matches live (round half up, negative sign)', () => {
   assert.equal(money(-495), '-$495');
   assert.equal(money(0), '$0');
   assert.equal(money(NaN), '$0');
+});
+
+
+check('month is 30 days and missed/day clamps to calls/day', () => {
+  assert.equal(DAYS_PER_MONTH, 30);
+  const base = { ...PRESETS.home.vals, calls: 2, missed: 5, value: 100, close: 10, recover: 10 };
+  const r = calculate(base, ['missed']);
+  assert.equal(r.detail.missed.extra.missedPerDay, 2);
+  assert.equal(r.detail.missed.extra.callsPerMonth, 60); // 2/day x 30 days
+  assert.equal(r.detail.missed.extra.totalCallsPerMonth, 60);
+  assert.equal(r.detail.missed.leak, 6000);
+  const zero = calculate({ ...base, calls: 0 }, ['missed']);
+  assert.equal(zero.detail.missed.leak, 0);
+  // Every preset: calls/day covers missed/day.
+  for (const preset of Object.values(PRESETS)) {
+    assert.ok(preset.vals.calls >= preset.vals.missed);
+  }
 });
 
 console.log(`\n${passed} tests passed`);

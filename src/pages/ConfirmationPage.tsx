@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Seo from '../components/Seo';
 import { SimpleShell } from '../components/Shared';
-import { EMAIL, PHONE_DISPLAY, PHONE_TEL, SEO } from '../site';
+import { EMAIL, SEO } from '../site';
 
 /**
  * Confirmation page: port of confirmation-493436.html ("You are booked.").
@@ -28,8 +28,7 @@ export default function ConfirmationPage() {
           forward to talking with you.
         </p>
         <p>
-          If you need to change or cancel, call{' '}
-          <a href={PHONE_TEL}>{PHONE_DISPLAY}</a> or email{' '}
+          If you need to change or cancel, email{' '}
           <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.
         </p>
         <Link className="btn" to="/">

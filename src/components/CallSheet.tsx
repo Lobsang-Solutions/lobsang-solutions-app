@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { PHONE_DISPLAY, PHONE_SMS, PHONE_TEL } from '../site';
+import { useLocation } from 'react-router-dom';
+import { phoneForPath } from '../site';
 import { useLang } from '../i18n';
 
 /**
@@ -17,6 +18,9 @@ import { useLang } from '../i18n';
  */
 export default function CallSheet() {
   const { t } = useLang();
+  /* Audience-specific: no phone sheet on enterprise/staffing/careers,
+     where no phone number is published. */
+  const phone = phoneForPath(useLocation().pathname);
   const [open, setOpen] = useState(false);
   const [copyMsg, setCopyMsg] = useState<string | null>(null);
   const timerRef = useRef<number | null>(null);
@@ -113,7 +117,7 @@ export default function CallSheet() {
     };
     const legacyCopy = () => {
       const ta = document.createElement('textarea');
-      ta.value = '+17372710776';
+      ta.value = phone ? phone.tel.replace('tel:', '') : '';
       ta.setAttribute('readonly', '');
       ta.style.position = 'fixed';
       ta.style.opacity = '0';
@@ -130,14 +134,14 @@ export default function CallSheet() {
     };
     if (navigator.clipboard?.writeText) {
       navigator.clipboard
-        .writeText('+17372710776')
+        .writeText(phone ? phone.tel.replace('tel:', '') : '')
         .then(() => showResult(true), () => showResult(legacyCopy()));
     } else {
       showResult(legacyCopy());
     }
   };
 
-  if (!open) return null;
+  if (!open || !phone) return null;
 
   return (
     <div className="call-sheet-wrap">
@@ -149,16 +153,16 @@ export default function CallSheet() {
           </svg>
         </button>
         <p className="cs-label">{t('call.label')}</p>
-        <p className="cs-num">{PHONE_DISPLAY}</p>
+        <p className="cs-num">{phone.display}</p>
         <p className="cs-note">
           {t('call.note')}
         </p>
         <a
           className="btn btn-blue"
-          href={PHONE_TEL}
+          href={phone.tel}
           target="_blank"
           rel="noopener"
-          data-call-direct={PHONE_TEL}
+          data-call-direct={phone.tel}
         >
           {t('call.now')}
         </a>
@@ -166,7 +170,7 @@ export default function CallSheet() {
           <button className="cs-alt" type="button" onClick={copyNumber}>
             {t('call.copy')}
           </button>
-          <a className="cs-alt" href={PHONE_SMS} target="_blank" rel="noopener" data-call-direct={PHONE_SMS}>
+          <a className="cs-alt" href={phone.sms} target="_blank" rel="noopener" data-call-direct={phone.sms}>
             {t('chat.textUs')}
           </a>
         </div>

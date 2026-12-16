@@ -22,6 +22,17 @@ export default function Header() {
   const bookingProps = bookingPropsForPath(pathname);
   const phone = phoneForPath(pathname);
   const { lang, setLang, t } = useLang();
+  const isCareers = pathname === '/careers' || pathname.startsWith('/careers/');
+  /* One label per audience, never mixed: enterprise project scoping,
+     staffing talent planning, automation missed-call audit. */
+  const bookLabel =
+    pathname === '/enterprise'
+      ? t('enterprise.ctaButton')
+      : pathname === '/staffing'
+        ? t('staffing.ctaButton')
+        : pathname === '/automation' || pathname === '/missed-call-calculator' || pathname === '/calc'
+          ? t('automation.ctaButton')
+          : t('nav.bookCall');
   const close = () => setOpen(false);
 
   return (
@@ -45,8 +56,8 @@ export default function Header() {
         </nav>
         <div className="header-actions">
           {phone ? <a className="header-phone" href={phone.tel}>{phone.display}</a> : null}
-{pathname !== '/careers' ? <a className="btn btn-blue btn-small header-book" {...bookingProps} aria-label={t('nav.bookCall')}>
-            <span className="book-label-full">{t('nav.bookCall')}</span>
+{!isCareers ? <a className="btn btn-blue btn-small header-book" {...bookingProps} aria-label={bookLabel}>
+            <span className="book-label-full">{bookLabel}</span>
             <span className="book-label-short" aria-hidden="true">{t('nav.bookCallShort')}</span>
           </a> : null}
           <LangToggle lang={lang} onChange={setLang} />
@@ -77,7 +88,7 @@ export default function Header() {
           <a href="#contact" onClick={(e) => { e.preventDefault(); close(); scrollToSection('contact'); }}>
             {t('nav.contact')}
           </a>
-          {pathname !== '/careers' ? <a {...bookingProps} onClick={close}>{t('nav.bookCall')}</a> : null}
+          {!isCareers ? <a {...bookingProps} onClick={close}>{bookLabel}</a> : null}
           {phone ? <a href={phone.tel} onClick={close}>{t('nav.call', { phone: phone.display })}</a> : null}
         </div>
       </div>

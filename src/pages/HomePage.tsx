@@ -4,7 +4,6 @@ import { ArrowRightIcon, CtaBand, FaqList, type FaqEntry } from '../components/S
 import { useLang, type Lang } from '../i18n';
 import {
   AUTOMATION_BOOKING_PROPS,
-  PHONE_TEL,
   SEO,
   STAFFING_BOOKING_PROPS,
 } from '../site';
@@ -25,7 +24,7 @@ const FAQ: Record<Lang, FaqEntry[]> = {
   en: [
     {
       q: 'What does Lobsang Solutions LLC do?',
-      a: 'Lobsang Solutions LLC does three things. For local businesses in Austin, Travis County and beyond, it provides a missed-call assistant that answers in the business name, texts callers back in under a minute, and books jobs onto the calendar. For government and enterprise teams, it provides IT staffing across Texas and nationwide, including architects and engineers across cloud, AI, forward-deployed and production roles, at senior, manager and executive levels, along with web developers and front-end developers. And for teams that need people, it sources and vets candidates for the role once the team describes it.',
+      a: 'Lobsang Solutions LLC does two things. For local businesses in Austin, Travis County and beyond, it provides a missed-call assistant that answers in the business name, texts callers back in under a minute, and books jobs onto the calendar. For government and enterprise teams, it provides IT staffing across Texas and nationwide, including architects and engineers across cloud, AI, forward-deployed and production roles, at senior, manager and executive levels, along with web developers and front-end developers.',
     },
     {
       q: 'What happens when a local business misses a call?',
@@ -57,7 +56,7 @@ const FAQ: Record<Lang, FaqEntry[]> = {
     },
     {
       q: 'How do I contact Lobsang Solutions LLC?',
-      a: 'Call +1 (737) 271-0776, email contact@lobsangsolutions.com, or book a call online. The office is at 1005 Congress Avenue, Suite 925, Austin, TX.',
+      a: 'Email contact@lobsangsolutions.com or book a call online. The office is at 1005 Congress Avenue, Suite 925, Austin, TX.',
     },
     {
       q: 'How does pricing work for the missed-call assistant?',
@@ -77,7 +76,7 @@ const FAQ: Record<Lang, FaqEntry[]> = {
     },
     {
       q: 'How do government and enterprise teams get started?',
-      a: 'Book a talent planning call or email contact@lobsangsolutions.com. The first step is a short conversation about the role you need filled.',
+      a: 'Book a project scoping call, schedule a capability briefing for government work, or email contact@lobsangsolutions.com. The first step is a short conversation about the role you need filled.',
     },
     {
       q: 'What types of staffing does Lobsang Solutions offer?',
@@ -107,7 +106,7 @@ const FAQ: Record<Lang, FaqEntry[]> = {
   es: [
     {
       q: '¿Qué hace Lobsang Solutions LLC?',
-      a: 'Lobsang Solutions LLC hace tres cosas. Para negocios locales en Austin, el condado de Travis y más allá, ofrece un asistente de llamadas perdidas que contesta con el nombre del negocio, responde por texto en menos de un minuto y reserva trabajos en el calendario. Para equipos de gobierno y empresas, ofrece personal de tecnología en Texas y todo el país, incluyendo arquitectos e ingenieros de nube, inteligencia artificial, roles integrados con el cliente y producción, en niveles senior, gerencial y ejecutivo, además de desarrolladores web y front-end. Y para equipos que necesitan personal, busca y verifica candidatos para el puesto cuando el equipo lo describe.',
+      a: 'Lobsang Solutions LLC hace dos cosas. Para negocios locales en Austin, el condado de Travis y más allá, ofrece un asistente de llamadas perdidas que contesta con el nombre del negocio, responde por texto en menos de un minuto y reserva trabajos en el calendario. Para equipos de gobierno y empresas, ofrece personal de tecnología en Texas y todo el país, incluyendo arquitectos e ingenieros de nube, roles integrados con el cliente y producción, en niveles senior, gerencial y ejecutivo, además de desarrolladores web y front-end.',
     },
     {
       q: '¿Qué pasa cuando un negocio local pierde una llamada?',
@@ -127,7 +126,7 @@ const FAQ: Record<Lang, FaqEntry[]> = {
     },
     {
       q: '¿Qué puestos de tecnología cubre Lobsang Solutions?',
-      a: 'Arquitectos e ingenieros de nube, inteligencia artificial, roles integrados con el cliente y producción, en niveles senior, gerencial y ejecutivo, además de desarrolladores web y front-end.',
+      a: 'Arquitectos e ingenieros de nube, roles integrados con el cliente y producción, en niveles senior, gerencial y ejecutivo, además de desarrolladores web y front-end.',
     },
     {
       q: '¿Dónde ofrece Lobsang Solutions personal de tecnología?',
@@ -139,7 +138,7 @@ const FAQ: Record<Lang, FaqEntry[]> = {
     },
     {
       q: '¿Cómo contacto a Lobsang Solutions LLC?',
-      a: 'Llame al +1 (737) 271-0776, escriba a contact@lobsangsolutions.com o reserve una llamada en línea. La oficina está en 1005 Congress Avenue, Suite 925, Austin, TX.',
+      a: 'Escriba a contact@lobsangsolutions.com o reserve una llamada en línea. La oficina está en 1005 Congress Avenue, Suite 925, Austin, TX.',
     },
     {
       q: '¿Cómo funciona el precio del asistente de llamadas perdidas?',
@@ -159,7 +158,7 @@ const FAQ: Record<Lang, FaqEntry[]> = {
     },
     {
       q: '¿Cómo empiezan los equipos de gobierno y empresas?',
-      a: 'Reserve una llamada para planificar personal o escriba a contact@lobsangsolutions.com. El primer paso es una conversación corta sobre el puesto que necesita cubrir.',
+      a: 'Reserve una llamada para definir su proyecto, programe una presentación de capacidades para trabajo de gobierno o escriba a contact@lobsangsolutions.com. El primer paso es una conversación corta sobre el puesto que necesita cubrir.',
     },
     {
       q: '¿Qué tipos de personal ofrece Lobsang Solutions?',
@@ -307,9 +306,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      <p hidden>
-        Phone <a href={PHONE_TEL}>+1 (737) 271-0776</a>.
-      </p>
     </>
   );
 }

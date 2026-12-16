@@ -25,7 +25,7 @@ check('gate: track rows, break-even and ads line render only when visible', () =
   assert.match(src, /showResult \? \(\s*<div className="calc-rows"/);
   assert.match(src, /showResult && track === 'missed' && breakEvenText\(\)/);
   assert.match(src, /showResult && adsLine\(\)/);
-  assert.match(src, /step === 'result' && \(showResult \? renderResult\(\) : renderGate\(\)\)/);
+  assert.match(src, /step === 'result'.*showResult \? renderResult\(\) : renderGate\(\)/);
   assert.match(src, /if \(!showResult\) return null;/); // print sheet
   assert.doesNotMatch(src, /unlocked.*localStorage|localStorage.*unlocked/);
 });
@@ -51,26 +51,26 @@ check('med spa and salon are separate niches with separate defaults', () => {
 
 check('dental wording: patients and appointments, never jobs', () => {
   assert.match(fieldLabel('dental', 'en', 'value', ''), /new patient appointment/);
-  assert.match(fieldLabel('dental', 'en', 'revJobs', ''), /Appointments per month/);
+  assert.match(fieldLabel('dental', 'en', 'revJobs', ''), /How many appointments/);
   assert.match(fieldLabel('dental', 'es', 'value', ''), /paciente nuevo/);
-  assert.match(fieldLabel('dental', 'es', 'revJobs', ''), /Citas por mes/);
+  assert.match(fieldLabel('dental', 'es', 'revJobs', ''), /¿Cuántas citas/);
   assert.match(STR_OVERRIDES.dental.en.rows.gross, /appointment/);
   assert.match(trackText('dental', 'en', 'missed', 'why', ''), /new patient/);
 });
 
 check('med spa treatments/clients vs salon services/appointments', () => {
   assert.match(fieldLabel('medspa', 'en', 'value', ''), /treatment/);
-  assert.match(fieldLabel('medspa', 'es', 'revJobs', ''), /Tratamientos/);
+  assert.match(fieldLabel('medspa', 'es', 'revJobs', ''), /tratamientos/);
   assert.match(fieldLabel('salon', 'en', 'value', ''), /service/);
-  assert.match(fieldLabel('salon', 'en', 'revJobs', ''), /Appointments/);
+  assert.match(fieldLabel('salon', 'en', 'revJobs', ''), /appointments/);
   assert.match(STR_OVERRIDES.medspa.en.rows.jobsLost, /Treatments/);
   assert.match(STR_OVERRIDES.salon.en.rows.jobsLost, /Appointments/);
 });
 
 check('restaurant wording: orders and guests', () => {
   assert.match(fieldLabel('restaurant', 'en', 'value', ''), /order/);
-  assert.match(fieldLabel('restaurant', 'en', 'revJobs', ''), /Orders and guests/);
-  assert.match(fieldLabel('restaurant', 'es', 'crmOld', ''), /Invitados/);
+  assert.match(fieldLabel('restaurant', 'en', 'revJobs', ''), /orders and guests/);
+  assert.match(fieldLabel('restaurant', 'es', 'crmOld', ''), /invitados/);
   assert.match(STR_OVERRIDES.restaurant.en.rows.gross, /order/);
 });
 

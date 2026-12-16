@@ -29,6 +29,15 @@ for (const [url, file, title] of routes) {
     /<link rel="canonical" href="[^"]*" \/>/,
     `<link rel="canonical" href="https://lobsangsolutions.com${url === '/' ? '/' : url}" />`,
   );
+  const noPhoneRoutes = new Set(['/enterprise', '/staffing', '/careers', '/staffing-discovery-call']);
+  if (noPhoneRoutes.has(url)) {
+    // Audience separation: the local automation number must not appear
+    // anywhere on enterprise/staffing/careers pages, including the
+    // shared JSON-LD schema in the template head.
+    html = html
+      .replace(/\s*"telephone": "\+1-737-271-0776",/g, '')
+      .replaceAll('Book a free missed-call audit or call +1 (737) 271-0776.', 'Book a free missed-call audit online.');
+  }
   if (noindex.has(url)) {
     html = html.replace(/<meta name="robots" content="[^"]*" \/>/, '<meta name="robots" content="noindex" />');
   }

@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-server && node scripts/prerender.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "node src/calculator/math.test.mjs && node src/calculator/nicheTerms.test.mjs && node src/admin/fbLeadConfig.test.mjs"
+    "test": "node src/calculator/math.test.mjs && node src/calculator/nicheTerms.test.mjs && node src/calculator/flow.test.mjs && node src/admin/fbLeadConfig.test.mjs",
+    "test:e2e": "node scripts/e2e-dec16.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

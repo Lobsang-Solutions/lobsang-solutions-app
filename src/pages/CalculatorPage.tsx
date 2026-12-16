@@ -10,7 +10,7 @@ import {
   TRACKS,
   TRACK_SLUGS,
   TRACK_TO_SLUG,
-  WEEKS_PER_MONTH,
+  DAYS_PER_MONTH,
   adsInsight,
   calculate,
   count,
@@ -22,6 +22,10 @@ import {
   segmentFor,
 } from '../calculator/math';
 import { STR_OVERRIDES, fieldLabel, trackText } from '../calculator/nicheTerms';
+import { FIELDS } from '../calculator/fields';
+import type { FieldDef } from '../calculator/fields';
+import { buildSteps, hiddenFieldIds } from '../calculator/steps';
+import type { Step } from '../calculator/steps';
 import type {
   BranchState,
   InputId,
@@ -62,7 +66,6 @@ export interface CalculatorPageProps {
   onLangChange?: (lang: CalcLang) => void;
 }
 
-type Step = 'picker' | 'quiz' | Track | 'result';
 
 const BOOKING_URL = 'https://lobsangsolutions.com/discovery-call';
 const CONTACT_EMAIL = 'contact@lobsangsolutions.com';
@@ -110,74 +113,20 @@ const TRACK_INFO: Record<
   },
 };
 
-interface FieldDef {
-  id: InputId;
-  label: Record<CalcLang, string>;
-  min: number;
-  max: number;
-  step: number;
-  unit: '$' | '%' | 'pts' | '/10' | '';
-}
-
-const F = (
-  id: InputId, en: string, es: string, max: number,
-  unit: FieldDef['unit'] = '', step = 1, min = 0,
-): FieldDef => ({ id, label: { en, es }, min, max, step, unit });
-
-/** Live field labels and slider ranges (home preset HTML). */
-const FIELDS: Record<Track, FieldDef[]> = {
-  missed: [
-    F('missed', 'Out of those, how many do you miss on an average day?', 'De esas, ¿cuántas pierde en un día promedio?', 10, '', 0.5),
-    F('value', 'What is your average job worth?', '¿Cuánto vale su trabajo promedio?', 10000, '$', 50),
-    F('close', 'When you answer, how many out of 10 callers book?', 'Llamadas que reserva cuando contesta', 10, '/10', 0.5),
-    F('recover', 'Out of 10 missed calls, how many could your assistant save?', 'Llamadas perdidas que recupera su asistente', 10, '/10', 0.5),
-  ],
-  reviews: [
-    F('revJobs', 'How many jobs do you finish in a month?', 'Trabajos terminados por mes', 600),
-    F('revNow', 'Out of 10 customers, how many leave you a review now?', 'Clientes que hoy dejan una reseña', 10, '/10', 0.5),
-    F('revTarget', 'With review texts sent for you, how many out of 10 would review?', 'Meta con mensajes de reseña enviados por usted', 10, '/10', 0.5),
-    F('revValue', 'What is your average job worth?', '¿Cuánto vale su trabajo promedio?', 10000, '$', 50, 100),
-    F('revCalls', 'How many extra calls a month could stronger reviews bring?', 'Llamadas extra al mes por mejores reseñas (estimado)', 30),
-    F('revClose', 'Out of 10 extra calls, how many would you book?', 'Llamadas extra que reserva', 10, '/10', 0.5),
-  ],
-  voice: [
-    F('ahCalls', 'How many calls do you get after hours on an average day?', '¿Cuántas llamadas recibe fuera de horario en un día promedio?', 10, '', 0.5),
-    F('ahValue', 'What is your average job worth?', '¿Cuánto vale su trabajo promedio?', 10000, '$', 50, 100),
-    F('ahClose', 'When you answer, how many out of 10 callers book?', 'Llamadas que reserva cuando contesta', 10, '/10', 0.5),
-    F('ahRecover', 'Out of 10 after-hours calls, how many could your assistant save?', 'Llamadas fuera de horario que salva su asistente', 10, '/10', 0.5),
-  ],
-  quotes: [
-    F('qCount', 'How many quotes do you send in a month?', 'Cotizaciones abiertas enviadas por mes', 100),
-    F('qValue', 'What is your average quote worth?', 'Valor promedio de la cotización', 20000, '$', 100, 100),
-    F('qClose', 'Out of 10 quotes, how many do you win now?', 'Cotizaciones que gana hoy', 10, '/10', 0.5),
-    F('qLift', 'With steady follow-up, how many extra quotes out of 10 would you win?', 'Trabajos extra con seguimiento constante (puntos)', 10, '/10', 0.5),
-  ],
-  speed: [
-    F('webLeads', 'How many website or Google leads do you get in a month?', 'Clientes potenciales del sitio web y Google por mes', 200),
-    F('webHours', 'How many hours do you usually take to reply?', 'Su tiempo normal de respuesta (horas)', 48),
-    F('webValue', 'What is your average job worth?', '¿Cuánto vale su trabajo promedio?', 10000, '$', 50, 100),
-    F('webClose', 'Out of 10 leads, how many do you win now?', 'Clientes que gana hoy', 10, '/10', 0.5),
-    F('webLift', 'Replying in under a minute, how many extra leads out of 10 would you win?', 'Trabajos extra al responder en menos de un minuto (puntos)', 10, '/10', 0.5),
-  ],
-  crm: [
-    F('crmOld', 'How many old customers and leads are on your list?', 'Clientes y contactos anteriores en su base de datos', 5000, '', 50),
-    F('crmReach', 'Out of 10, how many can you still reach by text or email?', 'Aún alcanzables por mensaje o correo', 10, '/10', 0.5),
-    F('crmReply', 'Out of 10 you reach, how many would reply to a friendly offer?', 'Que responden a una oferta amable', 10, '/10', 0.5),
-    F('crmBook', 'Out of 10 replies, how many would book a job?', 'Respuestas que reservan un trabajo', 10, '/10', 0.5),
-    F('crmValue', 'What is your average job worth?', '¿Cuánto vale su trabajo promedio?', 10000, '$', 50, 50),
-    F('crmRepeat', 'Out of 10 booked customers, how many come back each month?', 'Clientes reservados que repiten cada mes', 10, '/10', 0.5),
-  ],
-};
 
 const STR = {
   en: {
     title: 'Where is your shop leaking revenue?',
     lede: 'Pick one track, or pick a few. We only ask about what you pick. Your assistant plugs the leaks for you, starting with a free 30 day pilot.',
     pickTitle: 'What do you want to check?',
-    pickHelp: 'Pick one, or pick a few. Short quiz: one question at a time. No long form.',
+    pickHelp: 'Pick one, or pick a few. Then one question at a time. No long form.',
     everything: 'Show me everything / biggest leak',
     pickError: 'Pick at least one to check.',
-    sizeTitle: 'How big is your shop? Optional',
+    sizeTitle: 'How big is your shop? (Optional)',
+    crewTitle: 'How many people are on your crew, including you? (Optional)',
+    revenueTitle: 'What is your monthly revenue? (Optional)',
+    optionalSkip: 'Optional. Tap Next to skip.',
+    missedClamp: 'Missed calls cannot be more than your calls per day, so we cap them at your calls per day. A month counts as 30 days.',
     sizeHelp: 'This only sets sensible ranges and defaults. A solo handyman and a large crew should not get the same questions or numbers. You can change every number.',
     crew: 'Crew size, including you', justMe: 'Just me',
     revenue: 'Monthly revenue, optional', under10k: 'Under $10k', over50k: 'Over $50k', preferNot: 'Prefer not to say',
@@ -194,7 +143,7 @@ const STR = {
     qNo: 'No', qWeak: 'Yes, but not working well', qCovered: 'Yes, and it works well',
     coveredBadge: 'Covered, lower priority',
     adsTitle: 'Your ads and leads',
-    adsSpend: 'Ad spend per month ($)', adsLeads: 'Leads per month from ads and Google',
+    adsSpend: 'How much do you spend on ads per month? ($)', adsLeads: 'How many leads per month do you get from ads and Google?',
     adsMissed: 'How many of those leads do you think you miss each month?',
     adsCapture: 'Are leads captured, followed up and booked, or falling through?',
     adsPick: 'Pick one', adsWell: 'We capture and follow up well', adsSome: 'Some fall through',
@@ -205,7 +154,7 @@ const STR = {
     stepOf: (a: number, b: number) => `Step ${a} of ${b}`,
     pickStep: 'Pick what you want to check',
     missedMonth: 'Or missed calls per month',
-    missedMonthHelp: 'Use whichever you know. Changing one updates the other. Example: 65 missed calls a month is about 15 a week.',
+    missedMonthHelp: 'Use whichever you know. Changing one updates the other. A month counts as 30 days, so 65 missed calls a month is a little over 2 a day.',
     grossNote: 'Gross is calls times job value. Leak applies your close rate. Recovered applies your recovery rate. All three are shown separately after the email step.',
     noMissed: 'No missed calls, so no leak here. We skip close and recovery questions.',
     noAfter: 'No after-hours calls, so we skip the rest of this section.',
@@ -241,9 +190,9 @@ const STR = {
     gateTeaser: 'Your number is ready. Enter your name, business and email to see the full breakdown.',
     gateUnlocks: ['Your total leak and what you could win back', 'Your biggest leak first, ranked 80/20', 'Your recommended next step and break-even'], 
     trackTeaser: 'Your number for this section is ready at the end. Enter your name, business and email there to see the full breakdown.',
-    gateIntro: 'Which email should we send it to? Just fill this form: your name, business and email below to get your result and full breakdown. Phone is optional.',
+    gateIntro: 'Your result is ready. Enter your name, business name and email. This opens your email app with your numbers already written. Press send there and your full breakdown unlocks here. Phone is optional.',
     gateName: 'Your name', gateBusiness: 'Business name', gateEmail: 'Your email', gatePhone: 'Phone (optional)',
-    gateBtn: 'Unlock your free revenue leak result',
+    gateBtn: 'Open my email and unlock',
     gateError: 'Please add your name, business name and a valid email. Phone is optional.',
     gateHonest: 'Nothing is captured until you send that email. We use your email only to follow up on your numbers. No spam.',
     gateSubject: 'My revenue leak breakdown',
@@ -294,7 +243,7 @@ const STR = {
     summaryTitle: 'Revenue leak estimate',
     summaryFor: 'for',
     tracksChecked: 'Tracks checked', businessType: 'Business type',
-    seeCalc: 'See the calculator', bookFree: 'Book a free pilot call',
+    seeCalc: 'See the calculator', bookFree: 'Book your free setup',
     printFoot: 'Estimates based on the numbers entered, not a promise of results. Lobsang Solutions LLC, 1005 Congress Avenue, Suite 925, Austin, TX.',
     demoNote: 'Demo mode. Breakdown unlocked.',
   },
@@ -302,10 +251,14 @@ const STR = {
     title: '¿Dónde está perdiendo ingresos su negocio?',
     lede: 'Elija una opción, o varias. Solo preguntamos sobre lo que elija. Su asistente tapa esas fugas por usted, empezando con una prueba gratuita de 30 días.',
     pickTitle: '¿Qué quiere revisar?',
-    pickHelp: 'Elija una, o varias. Una sola opción significa un cuestionario corto solo sobre eso.',
+    pickHelp: 'Elija una, o varias. Luego, una pregunta a la vez. Sin formularios largos.',
     everything: 'Mostrar todo / la mayor fuga',
     pickError: 'Elija al menos una opción, o toque Mostrar todo.',
-    sizeTitle: '¿Qué tamaño tiene su negocio? Opcional',
+    sizeTitle: '¿Qué tamaño tiene su negocio? (Opcional)',
+    crewTitle: '¿Cuántas personas hay en su equipo, incluyéndolo a usted? (Opcional)',
+    revenueTitle: '¿Cuáles son sus ingresos mensuales? (Opcional)',
+    optionalSkip: 'Opcional. Toque Siguiente para saltar.',
+    missedClamp: 'Las llamadas perdidas no pueden ser más que sus llamadas por día, así que las limitamos a sus llamadas por día. Un mes cuenta como 30 días.',
     sizeHelp: 'Esto solo ajusta rangos y valores sensatos. Un trabajador solo y un equipo grande no deben recibir las mismas preguntas ni números. Puede cambiar cada número.',
     crew: 'Tamaño del equipo, incluyéndolo a usted', justMe: 'Solo yo',
     revenue: 'Ingresos mensuales, opcional', under10k: 'Menos de $10k', over50k: 'Más de $50k', preferNot: 'Prefiero no decir',
@@ -314,7 +267,7 @@ const STR = {
     whoLarge: 'Negocio más grande: ¿cómo se manejan hoy llamadas y contactos?',
     whoOffice: 'Oficina / despachador', whoOverflow: 'Oficina, pero se pierden llamadas extra',
     whoSoftwareLarge: 'Software, sin seguimiento humano', whoNone: 'Sin responsable claro',
-    locations: '¿Cuántas ubicaciones o equipos?',
+    locations: '¿Cuántas ubicaciones o equipos tiene?',
     nicheTitle: 'Elija su tipo de negocio',
     nicheDefaultsNote: 'Los números iniciales son solo ejemplos editables, no estadísticas del sector. Cambie cada número por el suyo.',
     quizTitle: 'Revisión rápida: ¿dónde está su mayor fuga?',
@@ -322,18 +275,18 @@ const STR = {
     qNo: 'No', qWeak: 'Sí, pero no funciona bien', qCovered: 'Sí, y funciona bien',
     coveredBadge: 'Ya cubierto, menor prioridad',
     adsTitle: 'Sus anuncios y clientes potenciales',
-    adsSpend: 'Gasto en anuncios por mes ($)', adsLeads: 'Clientes por mes de anuncios y Google',
+    adsSpend: '¿Cuánto gasta en anuncios por mes? ($)', adsLeads: '¿Cuántos contactos por mes recibe de anuncios y Google?',
     adsMissed: '¿Cuántos de esos clientes cree que pierde cada mes?',
     adsCapture: '¿Los clientes se capturan, reciben seguimiento y reservan, o se pierden?',
     adsPick: 'Elija uno', adsWell: 'Capturamos y damos seguimiento bien', adsSome: 'Algunos se pierden',
     adsMany: 'Muchos se pierden, sin sistema real de seguimiento o reservas', adsNone: 'No usamos anuncios',
-    back: 'Atrás', next: 'Siguiente', seeResult: 'Ver mi resultado',
+    back: 'Atrás', next: 'Siguiente', seeResult: 'Ver mi resultado gratis',
     savedNote: 'Sus respuestas se guardan en este dispositivo mientras avanza, así que al actualizar la página no se pierden.',
     startOver: 'Empezar de nuevo',
     stepOf: (a: number, b: number) => `Paso ${a} de ${b}`,
     pickStep: 'Elija qué quiere revisar',
     missedMonth: 'O llamadas perdidas por mes',
-    missedMonthHelp: 'Use el que sepa. Al cambiar uno se actualiza el otro. Ejemplo: 65 llamadas perdidas al mes son unas 15 por semana.',
+    missedMonthHelp: 'Use el que sepa. Al cambiar uno se actualiza el otro. Un mes cuenta como 30 días, así que 65 llamadas perdidas al mes son poco más de 2 al día.',
     grossNote: 'Bruto es llamadas por valor del trabajo. Fuga aplica su porcentaje de cierre. Recuperado aplica su porcentaje de recuperación. Los tres se muestran por separado después del paso del correo.',
     noMissed: 'Sin llamadas perdidas, no hay fuga aquí. Saltamos cierre y recuperación.',
     noAfter: 'Sin llamadas fuera de horario, saltamos el resto de esta sección.',
@@ -409,10 +362,10 @@ const STR = {
     paretoTop: (n: number, total: number, cum: number) => `Las ${n} mayores de ${total} fugas hacen cerca del ${cum}% del dinero.`,
     coveredList: 'Ya cubierto, menor prioridad:',
     excludedNote: 'Fuera de horario y respuesta rápida quedan fuera de este total para no contar el mismo trabajo dos veces.',
-    book: 'Reservar mi llamada gratuita de prueba',
+    book: 'Reserve su configuración gratuita',
     pilotBox: 'Prueba gratuita de 30 días. $0 de instalación.',
     pilotBoxText: 'Su asistente contesta cada llamada, responde a los clientes por mensaje en menos de un minuto, pide reseñas a clientes contentos y da seguimiento a cotizaciones. Después de la prueba cuesta $495 al mes. Júzguelo por trabajos reservados, no por promesas.',
-    note: 'Son estimados según los números que usted escriba, no una promesa de resultados. Los valores iniciales son bajos a propósito. Un mes cuenta como 52 semanas entre 12.',
+    note: 'Son estimados según los números que usted escriba, no una promesa de resultados. Los valores iniciales son bajos a propósito. Un mes cuenta como 30 días.',
     summaryLabel: 'Resumen de sus resultados',
     copySummary: 'Copiar resumen', copied: 'Copiado',
     share: 'Compartir', shareEmail: 'Compartir por correo', shareText: 'Compartir por mensaje',
@@ -422,7 +375,7 @@ const STR = {
     summaryTitle: 'Estimado de ingresos perdidos',
     summaryFor: 'para',
     tracksChecked: 'Opciones revisadas', businessType: 'Tipo de negocio',
-    seeCalc: 'Ver la calculadora', bookFree: 'Reservar una llamada gratuita de prueba',
+    seeCalc: 'Ver la calculadora', bookFree: 'Reserve su configuración gratuita',
     printFoot: 'Estimados según los números escritos, no una promesa de resultados. Lobsang Solutions LLC, 1005 Congress Avenue, Suite 925, Austin, TX.',
     demoNote: 'Modo de demostración. Detalle desbloqueado.',
   },
@@ -471,11 +424,6 @@ function parseQuery(): InitialState {
     out.hasCrew = true;
   }
   return out;
-}
-
-function buildSteps(selected: Track[], quiz: Partial<Record<Track, QuizAnswer>>, branch: BranchState): Step[] {
-  const eff = effectiveTracks(selected, quiz, branch);
-  return ['picker', ...(selected.length > 1 ? (['quiz'] as Step[]) : []), ...eff, 'result'];
 }
 
 /** Segment defaults applied over a preset, untouched fields only (live). */
@@ -619,7 +567,7 @@ function bootState(initial: InitialState, demo: boolean): CalcSnapshot {
     (saved === null ||
       saved.selected.length !== selected.length ||
       saved.selected.some((k) => !selected.includes(k)));
-  const steps = buildSteps(selected, quiz, branch);
+  const steps = buildSteps(selected, quiz, branch, inputs, crew, revenue);
   const stepIdx = demo || !saved || selectionChanged || !sameNiche || selected.length === 0
     ? 0
     : Math.min(saved.stepIdx, steps.length - 1);
@@ -679,7 +627,10 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
 
   const [stepIdx, setStepIdx] = useState(boot.stepIdx);
   const [pickerError, setPickerError] = useState('');
-  const steps = useMemo(() => buildSteps(selected, quiz, branch), [selected, quiz, branch]);
+  const steps = useMemo(
+    () => buildSteps(selected, quiz, branch, inputs, crew, revenue),
+    [selected, quiz, branch, inputs, crew, revenue],
+  );
   const step: Step = steps[Math.min(stepIdx, steps.length - 1)];
   const headingRef = useRef<HTMLHeadingElement | null>(null);
   const firstStep = useRef(true);
@@ -810,7 +761,14 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
 
   function setInput(id: InputId, value: number) {
     touched.current.add(id);
-    setInputs((prev) => ({ ...prev, [id]: Number.isFinite(value) ? Math.max(0, value) : 0 }));
+    const clean = Number.isFinite(value) ? Math.max(0, value) : 0;
+    setInputs((prev) => {
+      const next = { ...prev, [id]: clean };
+      // Missed/day can never exceed calls/day, whichever was just edited.
+      if (id === 'calls' && next.missed > clean) next.missed = clean;
+      if (id === 'missed' && clean > prev.calls) next.missed = prev.calls;
+      return next;
+    });
   }
 
   function applySize(nextCrew: string, nextRevenue: string) {
@@ -905,14 +863,18 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
 
   function switchToMissed() {
     setSelected(['missed']);
-    setStepIdx(1);
+    const nextSteps = buildSteps(['missed'], quiz, branch, inputs, crew, revenue);
+    const idx = nextSteps.indexOf('field:missed:calls');
+    setStepIdx(idx >= 0 ? idx : 0);
   }
 
   function addTrack(track: Track) {
     const next = TRACKS.filter((k) => k === track || selected.includes(k));
     setSelected(next);
-    const nextSteps = buildSteps(next, quiz, branch);
-    const idx = nextSteps.indexOf(track);
+    const nextSteps = buildSteps(next, quiz, branch, inputs, crew, revenue);
+    const idx = nextSteps.findIndex(
+      (st) => st === `gate:${track}` || st.startsWith(`field:${track}:`),
+    );
     setStepIdx(idx >= 0 ? idx : 0);
   }
 
@@ -970,6 +932,11 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
       `${t.couldWinBack}: ${money(result.gaining)} ${t.perMo} (${money(result.gainingYear)}${lang === 'es' ? ' al año' : ' a year'})`,
       `${t.netGain} ${lang === 'es' ? 'después de' : 'after'} $495${lang === 'es' ? ' al mes' : ' a month'}: ${money(result.net)} ${t.perMo}`,
     ];
+    if (included.includes('missed')) {
+      lines.push(lang === 'es'
+        ? `Llamadas por día: ${count(inputs.calls)}; perdidas por día: ${count(result.detail.missed.extra.missedPerDay)} (${count(result.detail.missed.extra.callsPerMonth)} al mes, mes de 30 días)`
+        : `Calls per day: ${count(inputs.calls)}; missed per day: ${count(result.detail.missed.extra.missedPerDay)} (${count(result.detail.missed.extra.callsPerMonth)} a month, 30-day month)`);
+    }
     for (const k of included) lines.push(`${TRACK_INFO[k].label[lang]}: ${money(result.detail[k].recovered)} ${t.perMo}`);
     if (ranking.rows.length) {
       const top = ranking.rows[0];
@@ -1091,24 +1058,7 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
   }
 
   function hiddenFields(track: Track): InputId[] {
-    const i = inputs;
-    switch (track) {
-      case 'missed': return i.missed <= 0 ? ['close', 'recover'] : [];
-      case 'voice': return i.ahCalls <= 0 ? ['ahValue', 'ahClose', 'ahRecover'] : [];
-      case 'reviews': return i.revJobs <= 0 ? ['revNow', 'revTarget', 'revValue', 'revCalls', 'revClose'] : [];
-      case 'quotes':
-        if (i.qCount <= 0) return ['qValue', 'qClose', 'qLift'];
-        if (i.qCount <= 2) return ['qLift'];
-        return [];
-      case 'crm':
-        if (branch.crmHasList === 'no') return FIELDS.crm.map((f) => f.id);
-        if (i.crmOld <= 0) return ['crmReach', 'crmReply', 'crmBook', 'crmValue', 'crmRepeat'];
-        return [];
-      case 'speed':
-        if (branch.speedHasLeads === 'no') return FIELDS.speed.map((f) => f.id);
-        if (i.webLeads <= 0) return ['webHours', 'webValue', 'webClose', 'webLift'];
-        return [];
-    }
+    return hiddenFieldIds(track, inputs, branch);
   }
 
   function trackNote(track: Track): { text: string; switchBtn?: boolean } | null {
@@ -1171,17 +1121,20 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
     }
   }
 
-  function renderAdsFields() {
-    const setAdsField = (key: 'spend' | 'leads' | 'missed', value: string) => {
-      setAds((prev) => ({ ...prev, [key]: value }));
-      // Live: ad leads prefill speed-to-lead leads until edited by hand.
-      if (key === 'leads' && selected.includes('speed') && !touched.current.has('webLeads')) {
-        const n = parseFloat(value);
-        if (Number.isFinite(n) && n > 0) {
-          setInputs((prev) => ({ ...prev, webLeads: n }));
-        }
+  function setAdsField(key: 'spend' | 'leads' | 'missed', value: string) {
+    setAds((prev) => ({ ...prev, [key]: value }));
+    // Live: ad leads prefill speed-to-lead leads until edited by hand.
+    if (key === 'leads' && selected.includes('speed') && !touched.current.has('webLeads')) {
+      const n = parseFloat(value);
+      if (Number.isFinite(n) && n > 0) {
+        setInputs((prev) => ({ ...prev, webLeads: n }));
       }
-    };
+    }
+  }
+
+  /* Demo (/calc) only: all ads fields in one card. Public flow asks
+     one ads question per screen via renderAdsItem. */
+  function renderAdsFields() {
     return (
       <fieldset>
         <legend>{t.adsTitle}</legend>
@@ -1222,13 +1175,164 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
     );
   }
 
+  function renderAdsItem(key: 'capture' | 'spend' | 'leads' | 'missed') {
+    const stepId = `ads:${key}`;
+    if (key === 'capture') {
+      return (
+        <section className="calc-card" aria-labelledby="calc-ads-capture-title">
+          <h2 id="calc-ads-capture-title" ref={step === stepId && !demo ? headingRef : undefined} tabIndex={-1}>
+            {t.adsCapture}
+          </h2>
+          {radioOpts('calc-adsCapture', branch.adsCapture,
+            (v) => setBranch((b) => ({ ...b, adsCapture: v as BranchState['adsCapture'] })),
+            [['well', t.adsWell], ['some', t.adsSome], ['many', t.adsMany], ['none', t.adsNone]],
+            'calc-ads-capture-title')}
+        </section>
+      );
+    }
+    const label = key === 'spend' ? t.adsSpend : key === 'leads' ? t.adsLeads : t.adsMissed;
+    return (
+      <section className="calc-card" aria-labelledby={`calc-ads-${key}-title`}>
+        <h2 id={`calc-ads-${key}-title`} ref={step === stepId && !demo ? headingRef : undefined} tabIndex={-1}>
+          {label}
+        </h2>
+        <div className="calc-ads-grid">
+          <label>
+            {label}
+            <input type="number" min={0} step={key === 'spend' ? 50 : 1} inputMode="numeric"
+              placeholder={key === 'spend' ? '1000' : key === 'leads' ? '40' : '10'}
+              value={ads[key]} onChange={(e) => setAdsField(key, e.target.value)} />
+          </label>
+        </div>
+      </section>
+    );
+  }
+
+  /* Same missed-calls question in monthly units (30-day month), shown
+     under the per-day field. Changing one updates the other, capped
+     at calls per day x 30. */
+  function renderMissedMonth() {
+    return (
+      <div className="calc-field">
+        <label htmlFor="calc-missed-month">
+          <span>{t.missedMonth}</span>
+          <span className="calc-num">
+            <input
+              id="calc-missed-month"
+              type="number"
+              min={0}
+              step={1}
+              inputMode="numeric"
+              value={Math.round(inputs.missed * DAYS_PER_MONTH)}
+              onChange={(e) => {
+                const m = parseFloat(e.target.value);
+                if (Number.isFinite(m)) {
+                  touched.current.add('missed');
+                  setInputs((prev) => ({
+                    ...prev,
+                    missed: Math.min(
+                      Math.round((Math.max(0, m) / DAYS_PER_MONTH) * 100) / 100,
+                      prev.calls,
+                    ),
+                  }));
+                }
+              }}
+            />
+          </span>
+        </label>
+        <p className="calc-small">{t.missedMonthHelp}</p>
+        <p className="calc-small">{t.missedClamp}</p>
+      </div>
+    );
+  }
+
+  function renderBranchGate(track: Track) {
+    const note = trackNote(track);
+    const excluded =
+      (track === 'crm' && branch.crmHasList === 'no') ||
+      (track === 'speed' && branch.speedHasLeads === 'no');
+    return (
+      <section className="calc-card" aria-labelledby={`calc-gate-${track}-title`}>
+        <p className="calc-small">{TRACK_INFO[track].label[lang]}</p>
+        <h2 id={`calc-gate-${track}-title`} ref={step === `gate:${track}` && !demo ? headingRef : undefined} tabIndex={-1}>
+          {track === 'crm' ? t.crmGate : t.speedGate}
+        </h2>
+        {track === 'speed' && radioOpts('calc-speedHasLeads', branch.speedHasLeads,
+          (v) => setBranch((b) => ({ ...b, speedHasLeads: v as BranchState['speedHasLeads'] })),
+          [['yes', t.yes], ['no', t.noPhone]], `calc-gate-${track}-title`)}
+        {track === 'crm' && radioOpts('calc-crmHasList', branch.crmHasList,
+          (v) => setBranch((b) => ({ ...b, crmHasList: v as BranchState['crmHasList'] })),
+          [['yes', t.yes], ['no', t.noListYet], ['unsure', t.notSure]], `calc-gate-${track}-title`)}
+        {excluded && note && (
+          <div className="calc-note" role="note">
+            {note.text}
+            {note.switchBtn && (
+              <>
+                <br />
+                <button type="button" onClick={switchToMissed}>{t.switchMissed}</button>
+              </>
+            )}
+          </div>
+        )}
+      </section>
+    );
+  }
+
+  /* One numeric field per screen. Track note + teaser/rows only on the
+     track's last field, and rows only after the gate (or in demo). */
+  function renderFieldStep(track: Track, def: FieldDef) {
+    const stepId = `field:${track}:${def.id}`;
+    const laterField = steps
+      .slice(Math.min(stepIdx, steps.length - 1) + 1)
+      .some((st) => st.startsWith(`field:${track}:`));
+    const note = trackNote(track);
+    return (
+      <section className="calc-card" aria-labelledby={`calc-${track}-${def.id}-title`}>
+        <p className="calc-small">
+          {TRACK_INFO[track].label[lang]}
+          {quiz[track] === 'covered' && <span className="calc-covered-badge">{t.coveredBadge}</span>}
+        </p>
+        <h2 id={`calc-${track}-${def.id}-title`} ref={step === stepId && !demo ? headingRef : undefined} tabIndex={-1} className="calc-sr-only">
+          {fieldLabel(niche, lang, def.id, def.label[lang])}
+        </h2>
+        {renderField(def)}
+        {def.id === 'missed' && renderMissedMonth()}
+        {def.id === 'calls' && <p className="calc-small">{t.missedClamp}</p>}
+        {!laterField && note && (
+          <div className="calc-note" role="note">
+            {note.text}
+            {note.switchBtn && (
+              <>
+                <br />
+                <button type="button" onClick={switchToMissed}>{t.switchMissed}</button>
+              </>
+            )}
+          </div>
+        )}
+        {!laterField && (showResult ? (
+          <div className="calc-rows" aria-live="polite">
+            {trackRows(track).map(([label, value]) => (
+              <div className="calc-row" key={label}><span>{label}</span><b>{value}</b></div>
+            ))}
+          </div>
+        ) : (
+          <p className="calc-note" role="note">{t.trackTeaser}</p>
+        ))}
+        {!laterField && showResult && track === 'missed' && breakEvenText() && (
+          <p className="calc-note" role="note">{breakEvenText()}</p>
+        )}
+      </section>
+    );
+  }
+
+  /* Demo (/calc) only: a whole track in one card. */
   function renderTrack(track: Track) {
     const hidden = hiddenFields(track);
     const note = trackNote(track);
     const fields = FIELDS[track].filter((f) => !hidden.includes(f.id));
     return (
       <section className="calc-card" key={track} aria-labelledby={`calc-${track}-title`}>
-        <h2 id={`calc-${track}-title`} ref={step === track && !demo ? headingRef : undefined} tabIndex={-1}>
+        <h2 id={`calc-${track}-title`} tabIndex={-1}>
           {TRACK_INFO[track].label[lang]}
           {quiz[track] === 'covered' && <span className="calc-covered-badge">{t.coveredBadge}</span>}
         </h2>
@@ -1276,34 +1380,9 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
         {fields.map((def) => (
           <div key={def.id}>
             {renderField(def)}
-            {def.id === 'missed' && (
-              <div className="calc-field">
-                <label htmlFor="calc-missed-month">
-                  <span>{t.missedMonth}</span>
-                  <span className="calc-num">
-                    <input
-                      id="calc-missed-month"
-                      type="number"
-                      min={0}
-                      step={1}
-                      inputMode="numeric"
-                      value={Math.round(inputs.missed * WEEKS_PER_MONTH)}
-                      onChange={(e) => {
-                        const m = parseFloat(e.target.value);
-                        if (Number.isFinite(m)) {
-                          touched.current.add('missed');
-                          setInputs((prev) => ({ ...prev, missed: Math.round((m / WEEKS_PER_MONTH) * 100) / 100 }));
-                        }
-                      }}
-                    />
-                  </span>
-                </label>
-                <p className="calc-small">{t.missedMonthHelp}</p>
-              </div>
-            )}
+            {def.id === 'missed' && renderMissedMonth()}
           </div>
         ))}
-        {track === 'speed' && selected.length === 1 && renderAdsFields()}
         {showResult ? (
           <div className="calc-rows" aria-live="polite">
             {trackRows(track).map(([label, value]) => (
@@ -1364,39 +1443,76 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
           ))}
         </div>
         {pickerError && <p className="calc-error" role="alert">{pickerError}</p>}
+      </section>
+    );
+  }
 
-        <fieldset>
-          <legend>{t.sizeTitle}</legend>
-          <p className="calc-small">{t.sizeHelp}</p>
-          <p id="calc-crew-label"><b>{t.crew}</b></p>
-          {radioOpts('calc-sizeCrew', crew, (v) => applySize(v, revenue),
-            [['solo', t.justMe], ['2-3', '2-3'], ['4-9', '4-9'], ['10+', '10+']], 'calc-crew-label')}
-          <p id="calc-revenue-label"><b>{t.revenue}</b></p>
-          {radioOpts('calc-sizeRevenue', revenue, (v) => applySize(crew, v),
-            [['under10k', t.under10k], ['10-50k', '$10k-$50k'], ['over50k', t.over50k], ['skip', t.preferNot]],
-            'calc-revenue-label')}
-          {segment === 'small' && (
-            <div className="calc-branch">
-              <p id="calc-who-label">{t.whoSmall}</p>
-              {radioOpts('calc-whoAnswers', who, setWho,
-                [['nobody', t.whoNobody], ['me', t.whoMe], ['software', t.whoSoftware], ['helper', t.whoHelper]],
-                'calc-who-label')}
-            </div>
-          )}
-          {(segment === 'growing' || segment === 'large') && (
-            <div className="calc-branch">
-              <p id="calc-who-large-label">{t.whoLarge}</p>
-              {radioOpts('calc-whoAnswersLarge', whoLarge, setWhoLarge,
-                [['office', t.whoOffice], ['overflow', t.whoOverflow], ['software', t.whoSoftwareLarge], ['none', t.whoNone]],
-                'calc-who-large-label')}
-              <p id="calc-locations-label" style={{ marginTop: 12 }}>{t.locations}</p>
-              {radioOpts('calc-locations', locations, setLocations,
-                [['1', '1'], ['2-3', '2-3'], ['4+', '4+']], 'calc-locations-label')}
-            </div>
-          )}
-        </fieldset>
+  function renderCrew() {
+    return (
+      <section className="calc-card" aria-labelledby="calc-crew-title">
+        <h2 id="calc-crew-title" ref={step === 'crew' && !demo ? headingRef : undefined} tabIndex={-1}>
+          {t.crewTitle}
+        </h2>
+        <p className="calc-small">{t.sizeHelp}</p>
+        <p className="calc-small">{t.optionalSkip}</p>
+        {radioOpts('calc-sizeCrew', crew, (v) => applySize(v, revenue),
+          [['solo', t.justMe], ['2-3', '2-3'], ['4-9', '4-9'], ['10+', '10+']], 'calc-crew-title')}
+      </section>
+    );
+  }
 
-        <p><b>{t.nicheTitle}</b></p>
+  function renderRevenue() {
+    return (
+      <section className="calc-card" aria-labelledby="calc-revenue-title">
+        <h2 id="calc-revenue-title" ref={step === 'revenue' && !demo ? headingRef : undefined} tabIndex={-1}>
+          {t.revenueTitle}
+        </h2>
+        <p className="calc-small">{t.optionalSkip}</p>
+        {radioOpts('calc-sizeRevenue', revenue, (v) => applySize(crew, v),
+          [['under10k', t.under10k], ['10-50k', '$10k-$50k'], ['over50k', t.over50k], ['skip', t.preferNot]],
+          'calc-revenue-title')}
+      </section>
+    );
+  }
+
+  function renderWho() {
+    const large = segment === 'growing' || segment === 'large';
+    return (
+      <section className="calc-card" aria-labelledby="calc-who-title">
+        <h2 id="calc-who-title" ref={step === 'who' && !demo ? headingRef : undefined} tabIndex={-1}>
+          {large ? t.whoLarge : t.whoSmall}
+        </h2>
+        <p className="calc-small">{t.optionalSkip}</p>
+        {large
+          ? radioOpts('calc-whoAnswersLarge', whoLarge, setWhoLarge,
+              [['office', t.whoOffice], ['overflow', t.whoOverflow], ['software', t.whoSoftwareLarge], ['none', t.whoNone]],
+              'calc-who-title')
+          : radioOpts('calc-whoAnswers', who, setWho,
+              [['nobody', t.whoNobody], ['me', t.whoMe], ['software', t.whoSoftware], ['helper', t.whoHelper]],
+              'calc-who-title')}
+      </section>
+    );
+  }
+
+  function renderLocations() {
+    return (
+      <section className="calc-card" aria-labelledby="calc-locations-title">
+        <h2 id="calc-locations-title" ref={step === 'locations' && !demo ? headingRef : undefined} tabIndex={-1}>
+          {t.locations}
+        </h2>
+        <p className="calc-small">{t.optionalSkip}</p>
+        {radioOpts('calc-locations', locations, setLocations,
+          [['1', '1'], ['2-3', '2-3'], ['4+', '4+']], 'calc-locations-title')}
+      </section>
+    );
+  }
+
+  function renderNiche() {
+    return (
+      <section className="calc-card" aria-labelledby="calc-niche-title">
+        <h2 id="calc-niche-title" ref={step === 'niche' && !demo ? headingRef : undefined} tabIndex={-1}>
+          {t.nicheTitle}
+        </h2>
         <div className="calc-presets" role="group" aria-label={t.nicheTitle}>
           {(Object.keys(PRESETS) as Niche[]).map((key) => (
             <button
@@ -1414,35 +1530,30 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
     );
   }
 
-  function renderQuiz() {
+  function renderQuizItem(track: Track) {
     return (
-      <section className="calc-card" aria-labelledby="calc-quiz-title">
-        <h2 id="calc-quiz-title" ref={step === 'quiz' && !demo ? headingRef : undefined} tabIndex={-1}>
-          {t.quizTitle}
+      <section className="calc-card" aria-labelledby={`calc-quiz-${track}-title`}>
+        <p className="calc-small">{t.quizTitle}</p>
+        <h2 id={`calc-quiz-${track}-title`} ref={step === `quiz:${track}` && !demo ? headingRef : undefined} tabIndex={-1}>
+          {TRACK_INFO[track].quiz[lang]}
         </h2>
         <p className="calc-small">{t.quizHelp}</p>
-        {selected.map((track) => (
-          <fieldset key={track}>
-            <legend>{TRACK_INFO[track].quiz[lang]}</legend>
-            <div className="calc-opts">
-              {([['no', t.qNo], ['weak', t.qWeak], ['covered', t.qCovered]] as Array<[QuizAnswer, string]>).map(
-                ([val, label]) => (
-                  <label key={val}>
-                    <input
-                      type="radio"
-                      name={`calc-q-${track}`}
-                      value={val}
-                      checked={quiz[track] === val}
-                      onChange={() => setQuiz((q) => ({ ...q, [track]: val }))}
-                    />
-                    {label}
-                  </label>
-                ),
-              )}
-            </div>
-          </fieldset>
-        ))}
-        {selected.includes('speed') && renderAdsFields()}
+        <div className="calc-opts" role="radiogroup" aria-labelledby={`calc-quiz-${track}-title`}>
+          {([['no', t.qNo], ['weak', t.qWeak], ['covered', t.qCovered]] as Array<[QuizAnswer, string]>).map(
+            ([val, label]) => (
+              <label key={val}>
+                <input
+                  type="radio"
+                  name={`calc-q-${track}`}
+                  value={val}
+                  checked={quiz[track] === val}
+                  onChange={() => setQuiz((q) => ({ ...q, [track]: val }))}
+                />
+                {label}
+              </label>
+            ),
+          )}
+        </div>
       </section>
     );
   }
@@ -1761,15 +1872,39 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
       {demo ? (
         <>
           {renderPicker()}
-          {selected.length > 1 && renderQuiz()}
+          {renderCrew()}
+          {renderRevenue()}
+          {segment !== 'unknown' && renderWho()}
+          {(segment === 'growing' || segment === 'large') && renderLocations()}
+          {renderNiche()}
+          {selected.length > 1 &&
+            TRACKS.filter((k) => selected.includes(k)).map((track) => (
+              <div key={track}>{renderQuizItem(track)}</div>
+            ))}
+          {selected.includes('speed') && (
+            <section className="calc-card">{renderAdsFields()}</section>
+          )}
           {effective.map((track) => renderTrack(track))}
           {renderResult()}
         </>
       ) : (
         <>
           {step === 'picker' && renderPicker()}
-          {step === 'quiz' && renderQuiz()}
-          {step !== 'picker' && step !== 'quiz' && step !== 'result' && renderTrack(step)}
+          {step === 'crew' && renderCrew()}
+          {step === 'revenue' && renderRevenue()}
+          {step === 'who' && renderWho()}
+          {step === 'locations' && renderLocations()}
+          {step === 'niche' && renderNiche()}
+          {step.startsWith('quiz:') && renderQuizItem(step.slice(5) as Track)}
+          {step.startsWith('ads:') &&
+            renderAdsItem(step.slice(4) as 'capture' | 'spend' | 'leads' | 'missed')}
+          {step.startsWith('gate:') && renderBranchGate(step.slice(5) as Track)}
+          {step.startsWith('field:') &&
+            (() => {
+              const [, track, fieldId] = step.split(':') as [string, Track, InputId];
+              const def = FIELDS[track].find((f) => f.id === fieldId);
+              return def ? renderFieldStep(track, def) : null;
+            })()}
           {step === 'result' && (showResult ? renderResult() : renderGate())}
           <nav className="calc-nav" aria-label={lang === 'es' ? 'Pasos de la calculadora' : 'Calculator steps'}>
             <button
