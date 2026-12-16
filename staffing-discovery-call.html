@@ -22,7 +22,7 @@ src="https://www.facebook.com/tr?id=2970169813349265&ev=PageView&noscript=1"
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta http-equiv="refresh" content="0; url=https://api.leadconnectorhq.com/widget/booking/rvHMrcj5QZsVc9W12LCz">
-<title>Book a Staffing Discovery Call | Lobsang Solutions LLC</title>
+<title>Book a Talent Planning Call | Lobsang Solutions LLC</title>
 <script>
   window.location.replace("https://api.leadconnectorhq.com/widget/booking/rvHMrcj5QZsVc9W12LCz");
 </script>
@@ -38,7 +38,14 @@ src="https://www.facebook.com/tr?id=2970169813349265&ev=PageView&noscript=1"
   h1 { color:var(--navy); font-size:28px; margin-bottom:14px; }
   p { margin-bottom:14px; }
   a { color:var(--blue); }
-  .btn { display:inline-block; margin-top:8px; padding:12px 22px; background:var(--blue); color:var(--white); text-decoration:none; border-radius:6px; font-weight:700; }
+  .btn { position:relative; overflow:hidden; display:inline-flex; align-items:center; justify-content:center; margin-top:8px; padding:11px 20px; min-height:48px; background:#0f6fd0; color:var(--white); text-decoration:none; border-radius:10px; font-weight:700; box-shadow:0 2px 10px rgba(10,37,64,.18); transition:background-color .25s ease,transform .15s ease,box-shadow .25s ease; }
+  .btn:hover { background:#0b5cab; box-shadow:0 4px 14px rgba(10,37,64,.24); }
+  .btn:active { transform:translateY(1px); }
+  .btn:focus-visible { outline:3px solid #188bf6; outline-offset:3px; }
+  .btn::after { content:""; position:absolute; top:0; bottom:0; left:0; width:45%; pointer-events:none; background:linear-gradient(105deg,transparent 0%,rgba(255,255,255,.28) 38%,rgba(245,197,66,.55) 50%,rgba(255,255,255,.28) 62%,transparent 100%); transform:translateX(-160%) skewX(-18deg); animation:lobsangShine 4.5s ease-in-out infinite; }
+  @keyframes lobsangShine { 0%,72%{transform:translateX(-160%) skewX(-18deg)} 88%,100%{transform:translateX(340%) skewX(-18deg)} }
+  @media(prefers-reduced-motion:reduce){ .btn{transition:none} .btn::after{animation:none} .btn:active{transform:none} }
+  @media(max-width:760px){ .btn{width:100%;max-width:100%;box-sizing:border-box} }
   footer { background:var(--navy); color:var(--white); padding:22px 20px 26px; text-align:center; }
   footer .fname { font-weight:700; font-size:16px; }
   footer .fmeta { font-size:14px; opacity:.85; margin-top:4px; }
@@ -54,16 +61,16 @@ src="https://www.facebook.com/tr?id=2970169813349265&ev=PageView&noscript=1"
   </div>
 </header>
 <main>
-<h1>Book a staffing discovery call.</h1>
+<h1>Book a talent planning call.</h1>
 <p>Taking you to the booking page. Pick a time that works for you and we will send a confirmation email with your Zoom link.</p>
-<p><a class="btn" href="https://api.leadconnectorhq.com/widget/booking/rvHMrcj5QZsVc9W12LCz">Book your staffing call</a></p>
-<p>Prefer to talk first? Call us at <a href="tel:+17372710776">+1 (737) 271-0776</a>.</p>
+<p><a class="btn" href="https://api.leadconnectorhq.com/widget/booking/rvHMrcj5QZsVc9W12LCz">Book a talent planning call</a></p>
+<p>Prefer email first? Write to <a href="mailto:contact@lobsangsolutions.com">contact@lobsangsolutions.com</a>.</p>
 </main>
 <footer>
   <div class="wrap">
     <p class="fname">Lobsang Solutions LLC</p>
     <p class="fmeta">1005 Congress Avenue, Suite 925, Austin, TX</p>
-    <p class="fmeta"><a href="tel:+17372710776">+1 (737) 271-0776</a> &middot; <a href="mailto:contact@lobsangsolutions.com">contact@lobsangsolutions.com</a></p>
+    <p class="fmeta"><a href="mailto:contact@lobsangsolutions.com">contact@lobsangsolutions.com</a></p>
     <p class="flinks"><a href="/">Home</a><a href="/privacy-policy.html">Privacy Policy</a><a href="/terms-of-service.html">Terms of Service</a></p>
   </div>
 </footer>

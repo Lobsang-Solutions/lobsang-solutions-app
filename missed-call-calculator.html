@@ -235,6 +235,31 @@ header :focus-visible,footer :focus-visible,.total :focus-visible{outline-color:
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 [aria-invalid="true"]{border-color:#b3261e!important;outline:2px solid #b3261e}
 </style>
+<style>
+/* Dec 16 QA fix: truly one question at a time (public), standard button pattern */
+body.public .subq-hidden{display:none!important}
+body.public .qnav{display:none!important}
+body.public .inc{display:none!important}
+body.public:not(.unlocked) .breakEven,body.public:not(.unlocked) .adsInsight{display:none!important}
+body.public .sizeGrid{display:block}
+body.public .quiz .qnum{grid-template-columns:1fr}
+body.public .subq-note{display:none!important}
+.gateTeaser{background:#eaf4fe;border:2px solid #0f6fd0;border-radius:10px;padding:14px 16px;margin:0 0 14px;color:#0A2540;font-weight:700}
+.btn,.gate button,.stepnav button,.qnav button{position:relative;overflow:hidden;border-radius:10px;padding:11px 20px;min-height:48px;transition:background-color .25s ease,border-color .25s ease,transform .15s ease,box-shadow .25s ease}
+.btn{display:inline-flex;align-items:center;justify-content:center;width:auto;background:#0f6fd0;box-shadow:0 2px 10px rgba(10,37,64,.18)}
+.btn:hover{background:#0b5cab;box-shadow:0 4px 14px rgba(10,37,64,.24)}
+#gateBtn,.stepnav button.next,.qnav button.qnext{background:#0f6fd0;color:#fff;box-shadow:0 2px 10px rgba(10,37,64,.18)}
+#gateBtn{width:auto}
+#gateBtn:hover,.stepnav button.next:hover,.qnav button.qnext:hover{background:#0b5cab}
+.stepnav button,.qnav button{border:2px solid #0f6fd0;background:#fff;color:#0A2540}
+.stepnav button.next,.qnav button.qnext{border-color:#0f6fd0}
+.btn:active,.gate button:active,.stepnav button:active,.qnav button:active{transform:translateY(1px)}
+.btn:focus-visible,.gate button:focus-visible,.stepnav button:focus-visible,.qnav button:focus-visible{outline:3px solid #188bf6;outline-offset:3px}
+.btn::after,#gateBtn::after,.stepnav button.next::after,.qnav button.qnext::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;pointer-events:none;background:linear-gradient(105deg,transparent 0%,rgba(255,255,255,.28) 38%,rgba(245,197,66,.55) 50%,rgba(255,255,255,.28) 62%,transparent 100%);transform:translateX(-160%) skewX(-18deg);animation:lobsangShine 4.5s ease-in-out infinite}
+@keyframes lobsangShine{0%,72%{transform:translateX(-160%) skewX(-18deg)}88%,100%{transform:translateX(340%) skewX(-18deg)}}
+@media(prefers-reduced-motion:reduce){.btn,.gate button,.stepnav button,.qnav button{transition:none}.btn::after,#gateBtn::after,.stepnav button.next::after,.qnav button.qnext::after{animation:none}.btn:active,.gate button:active,.stepnav button:active,.qnav button:active{transform:none}}
+@media(max-width:760px){.btn,#gateBtn{width:100%;max-width:100%;box-sizing:border-box}}
+</style>
 </head>
 <body>
 <header><div class="wrap"><a href="/"><img class="logo" src="/assets/logo-white.svg" alt="Lobsang Solutions"></a></div></header>
@@ -242,7 +267,7 @@ header :focus-visible,footer :focus-visible,.total :focus-visible{outline-color:
 <h1>Where is your shop leaking revenue?</h1>
 <p class="lede">Pick one track, or pick a few. We only ask about what you pick. Your assistant plugs the leaks for you, starting with a free 30 day pilot.</p>
 <div class="progressWrap" id="progressWrap"><p class="progressText" id="progressText" aria-live="polite">Step 1 of 9</p><div class="progressBar" id="progressBar" role="progressbar" aria-label="Calculator progress" aria-valuemin="1" aria-valuemax="9" aria-valuenow="1" aria-valuetext="Step 1 of 9"><div class="progressFill" id="progressFill"></div></div></div>
-<div id="stepStart"><h2 class="progressText">What do you want to check?</h2>
+<div id="stepStart"><div class="subq" data-subq="picker"><h2 class="progressText">What do you want to check?</h2>
 <p class="small">Pick one, or pick a few. One track means a short quiz about that track only.</p>
 <div class="picker" id="trackPicker" role="group" aria-label="Pick what you want to check">
 <label><input type="checkbox" class="trackPick" value="missed"><span><b>Missed calls</b><span>Calls you cannot answer on a job, texted back in under a minute.</span></span></label>
@@ -252,48 +277,47 @@ header :focus-visible,footer :focus-visible,.total :focus-visible{outline-color:
 <label><input type="checkbox" class="trackPick" value="crm"><span><b>Database reactivation</b><span>Old customers and leads get one friendly offer.</span></span></label>
 <label><input type="checkbox" class="trackPick" value="speed"><span><b>Speed to lead and ads capture</b><span>New website, Google and ad leads get a reply in under a minute.</span></span></label>
 </div>
-<p class="pickerError" id="pickerError" role="alert"></p>
+<p class="pickerError" id="pickerError" role="alert"></p></div>
 <fieldset class="sizeBox" id="sizeBox"><legend data-en="How big is your shop? Optional" data-es="¿Qué tamaño tiene su negocio? Opcional">How big is your shop? Optional</legend>
-<p class="small" data-en="This only sets sensible ranges and defaults. A solo handyman and a large crew should not get the same questions or numbers. You can change every number." data-es="Esto solo ajusta rangos y valores sensatos. Un trabajador solo y un equipo grande no deben recibir las mismas preguntas ni números. Puede cambiar cada número.">This only sets sensible ranges and defaults. A solo handyman and a large crew should not get the same questions or numbers. You can change every number.</p>
-<div class="sizeGrid"><div><p data-en="Crew size, including you" data-es="Tamaño del equipo, incluyéndolo a usted">Crew size, including you</p><div class="segOpts" role="radiogroup" aria-label="Crew size">
+<p class="small sizeIntro" data-en="This only sets sensible ranges and defaults. A solo handyman and a large crew should not get the same questions or numbers. You can change every number." data-es="Esto solo ajusta rangos y valores sensatos. Un trabajador solo y un equipo grande no deben recibir las mismas preguntas ni números. Puede cambiar cada número.">This only sets sensible ranges and defaults. A solo handyman and a large crew should not get the same questions or numbers. You can change every number.</p>
+<div class="sizeGrid"><div class="subq" data-subq="crew"><p data-en="How many people are on your crew, including you?" data-es="¿Cuántas personas hay en su equipo, incluyéndolo a usted?">How many people are on your crew, including you?</p><div class="segOpts" role="radiogroup" aria-label="Crew size">
 <label><input type="radio" name="sizeCrew" value="solo"><span data-en="Just me" data-es="Solo yo">Just me</span></label>
 <label><input type="radio" name="sizeCrew" value="2-3">2-3</label>
 <label><input type="radio" name="sizeCrew" value="4-9">4-9</label>
 <label><input type="radio" name="sizeCrew" value="10+">10+</label></div></div>
-<div><p data-en="Monthly revenue, optional" data-es="Ingresos mensuales, opcional">Monthly revenue, optional</p><div class="segOpts" role="radiogroup" aria-label="Monthly revenue">
+<div class="subq" data-subq="revenue"><p data-en="What is your monthly revenue? Optional" data-es="¿Cuáles son sus ingresos mensuales? Opcional">What is your monthly revenue? Optional</p><div class="segOpts" role="radiogroup" aria-label="Monthly revenue">
 <label><input type="radio" name="sizeRevenue" value="under10k"><span data-en="Under $10k" data-es="Menos de $10k">Under $10k</span></label>
 <label><input type="radio" name="sizeRevenue" value="10-50k">$10k-$50k</label>
 <label><input type="radio" name="sizeRevenue" value="over50k"><span data-en="Over $50k" data-es="Más de $50k">Over $50k</span></label>
 <label><input type="radio" name="sizeRevenue" value="skip"><span data-en="Prefer not to say" data-es="Prefiero no decir">Prefer not to say</span></label></div></div></div>
-<div id="drillSmall" class="branchGate" style="display:none"><p data-en="When you are on a job, who answers the phone?" data-es="Cuando está en un trabajo, ¿quién contesta el teléfono?">When you are on a job, who answers the phone?</p><div class="segOpts">
+<div id="drillSmall" class="branchGate subq" data-subq="drillSmall" style="display:none"><p data-en="When you are on a job, who answers the phone?" data-es="Cuando está en un trabajo, ¿quién contesta el teléfono?">When you are on a job, who answers the phone?</p><div class="segOpts">
 <label><input type="radio" name="whoAnswers" value="nobody"><span data-en="Nobody, it rings out" data-es="Nadie, suena sin respuesta">Nobody, it rings out</span></label>
 <label><input type="radio" name="whoAnswers" value="me"><span data-en="Me, when I can" data-es="Yo, cuando puedo">Me, when I can</span></label>
 <label><input type="radio" name="whoAnswers" value="software"><span data-en="Software / transcript only" data-es="Software / solo transcripción">Software / transcript only</span></label>
 <label><input type="radio" name="whoAnswers" value="helper"><span data-en="Family or helper" data-es="Familia o ayudante">Family or helper</span></label></div></div>
-<div id="drillLarge" class="branchGate" style="display:none"><p data-en="Bigger shop check: how do calls and leads get handled today?" data-es="Negocio más grande: ¿cómo se manejan hoy llamadas y contactos?">Bigger shop check: how do calls and leads get handled today?</p><div class="segOpts">
+<div id="drillLarge" class="branchGate" style="display:none"><div class="subq" data-subq="drillLargeWho"><p data-en="Bigger shop check: how do calls and leads get handled today?" data-es="Negocio más grande: ¿cómo se manejan hoy llamadas y contactos?">Bigger shop check: how do calls and leads get handled today?</p><div class="segOpts">
 <label><input type="radio" name="whoAnswersLarge" value="office"><span data-en="Office / dispatcher" data-es="Oficina / despachador">Office / dispatcher</span></label>
 <label><input type="radio" name="whoAnswersLarge" value="overflow"><span data-en="Office, but overflow is missed" data-es="Oficina, pero se pierden llamadas extra">Office, but overflow is missed</span></label>
 <label><input type="radio" name="whoAnswersLarge" value="software"><span data-en="Software, no human follow up" data-es="Software, sin seguimiento humano">Software, no human follow up</span></label>
 <label><input type="radio" name="whoAnswersLarge" value="none"><span data-en="No clear owner" data-es="Sin responsable claro">No clear owner</span></label></div>
-<p style="margin-top:12px" data-en="How many locations or crews?" data-es="¿Cuántas ubicaciones o equipos?">How many locations or crews?</p><div class="segOpts">
+</div><div class="subq" data-subq="locations"><p style="margin-top:12px" data-en="How many locations or crews?" data-es="¿Cuántas ubicaciones o equipos?">How many locations or crews?</p><div class="segOpts">
 <label><input type="radio" name="locations" value="1">1</label>
 <label><input type="radio" name="locations" value="2-3">2-3</label>
-<label><input type="radio" name="locations" value="4+">4+</label></div></div>
-<p class="small" data-en="Short quiz: one question at a time. No long form." data-es="Cuestionario corto: una pregunta a la vez. Sin formularios largos.">Short quiz: one question at a time. No long form.</p><input type="checkbox" id="oneqToggle" checked hidden>
+<label><input type="radio" name="locations" value="4+">4+</label></div></div></div>
+<p class="small subq-note" data-en="Short quiz: one question at a time. No long form." data-es="Cuestionario corto: una pregunta a la vez. Sin formularios largos.">Short quiz: one question at a time. No long form.</p><input type="checkbox" id="oneqToggle" checked hidden>
 </fieldset>
-<p class="progressText">Pick your type of business</p><div class="presets" role="group" aria-label="Pick your type of business">
+<div class="subq" data-subq="niche"><p class="progressText">What type of business do you run?</p><div class="presets" role="group" aria-label="What type of business do you run?">
 <button type="button" data-preset="home" class="on" aria-pressed="true">Roofing / HVAC / Plumbing</button>
 <button type="button" data-preset="dental" aria-pressed="false">Dental / Clinics</button>
 <button type="button" data-preset="salon" aria-pressed="false">Salon / Med Spa</button>
 <button type="button" data-preset="restaurant" aria-pressed="false">Restaurant</button>
-</div>
-</div><section class="card quiz" id="quizStep"><h2>Quick check: where is your biggest leak?</h2>
-<p class="small">Answer fast. If you already have a system and it works well, we mark it covered and push it down the list. The result ranks every leak by size, so you start with the low-hanging fruit.</p>
+</div></div></div><section class="card quiz" id="quizStep"><h2>Quick check: where is your biggest leak?</h2>
+<p class="small" id="quizIntro">Answer fast. If you already have a system and it works well, we mark it covered and push it down the list. The result ranks every leak by size, so you start with the low-hanging fruit.</p>
 <fieldset><legend>Do you already have missed-call text back?</legend><div class="qopts"><label><input type="radio" name="q-missed" value="no"> No</label><label><input type="radio" name="q-missed" value="weak"> Yes, but not working well</label><label><input type="radio" name="q-missed" value="covered"> Yes, and it works well</label></div></fieldset><fieldset><legend>Do you already have after-hours answering?</legend><div class="qopts"><label><input type="radio" name="q-voice" value="no"> No</label><label><input type="radio" name="q-voice" value="weak"> Yes, but not working well</label><label><input type="radio" name="q-voice" value="covered"> Yes, and it works well</label></div></fieldset><fieldset><legend>Do reviews get asked for automatically?</legend><div class="qopts"><label><input type="radio" name="q-reviews" value="no"> No</label><label><input type="radio" name="q-reviews" value="weak"> Yes, but not working well</label><label><input type="radio" name="q-reviews" value="covered"> Yes, and it works well</label></div></fieldset><fieldset><legend>Do quotes and old leads get steady follow up?</legend><div class="qopts"><label><input type="radio" name="q-quotes" value="no"> No</label><label><input type="radio" name="q-quotes" value="weak"> Yes, but not working well</label><label><input type="radio" name="q-quotes" value="covered"> Yes, and it works well</label></div></fieldset><fieldset><legend>Have you worked your old customers and leads list (database reactivation)?</legend><div class="qopts"><label><input type="radio" name="q-crm" value="no"> No</label><label><input type="radio" name="q-crm" value="weak"> Yes, but not working well</label><label><input type="radio" name="q-crm" value="covered"> Yes, and it works well</label></div></fieldset><fieldset><legend>Do new website and Google leads get a reply in under a minute?</legend><div class="qopts"><label><input type="radio" name="q-speed" value="no"> No</label><label><input type="radio" name="q-speed" value="weak"> Yes, but not working well</label><label><input type="radio" name="q-speed" value="covered"> Yes, and it works well</label></div></fieldset><fieldset><legend>Your ads and leads</legend><div class="qnum">
-<label>Ad spend per month ($)<input id="adsSpend" type="number" min="0" step="50" placeholder="e.g. 1000" inputmode="numeric"></label>
-<label>Leads per month from ads and Google<input id="adsLeads" type="number" min="0" step="1" placeholder="e.g. 40" inputmode="numeric"></label>
-<label>How many of those leads do you think you miss each month?<input id="adsMissed" type="number" min="0" step="1" placeholder="e.g. 10" inputmode="numeric"></label>
-<label>Are leads captured, followed up and booked, or falling through?<select id="adsCapture"><option value="">Pick one</option><option value="well">We capture and follow up well</option><option value="some">Some fall through</option><option value="many">Many fall through, no real follow up or booking system</option><option value="none">We do not run ads</option></select></label>
+<label data-subq="ads">How much do you spend on ads per month?<input id="adsSpend" type="number" min="0" step="50" placeholder="e.g. 1000" inputmode="numeric"></label>
+<label data-subq="ads">How many leads per month do you get from ads and Google?<input id="adsLeads" type="number" min="0" step="1" placeholder="e.g. 40" inputmode="numeric"></label>
+<label data-subq="ads">How many of those leads do you think you miss each month?<input id="adsMissed" type="number" min="0" step="1" placeholder="e.g. 10" inputmode="numeric"></label>
+<label data-subq="ads">Are leads captured, followed up and booked, or falling through?<select id="adsCapture"><option value="">Pick one</option><option value="well">We capture and follow up well</option><option value="some">Some fall through</option><option value="many">Many fall through, no real follow up or booking system</option><option value="none">We do not run ads</option></select></label>
 </div><div class="adsInsight" id="adsInsight" style="display:none"></div></fieldset></section>
 <nav class="tabs"><a href="#missed">Missed calls</a><a href="#reviews">Reviews</a><a href="#voice">After hours</a><a href="#quotes">Quote follow up</a><a href="#speed">Speed to lead</a><a href="#crm">Database Reactivation</a></nav>
 <div class="layout"><div>
@@ -353,18 +377,19 @@ header :focus-visible,footer :focus-visible,.total :focus-visible{outline-color:
 <div class="sresult"><div class="srow"><span>Jobs booked from your database (estimate)</span><b id="crmBookings">-</b></div><div class="srow"><span>One time revenue (estimate)</span><b id="crmOneTime">-</b></div><div class="srow"><span>Monthly revenue if they repeat (estimate)</span><b id="crmMonthly">-</b></div><div class="srow"><span>Counted in total, per month</span><b id="crmGain">-</b></div></div><p class="small">Estimate only. One friendly text or email offer to people who already know you. No ad spend. In the total, the one time revenue is spread over 12 months and repeat revenue is added monthly, so nothing is counted twice.</p></section>
 <div class="gate" id="gate">
 <h2>Get your free missed-call report</h2>
-<p id="gateIntro">Which email should we send it to? Just fill this form: your name, business and email below to get your result and full breakdown. Phone is optional.</p>
+<p class="gateTeaser" id="gateTeaser">Your monthly leak is ready. We counted a 30-day month from the numbers you entered. Unlock the full breakdown by section below.</p>
+<p id="gateIntro">Your result is ready. Enter your name, business name and email. This opens your email app with your numbers filled in. Press send there and your full breakdown unlocks here. Phone is optional.</p>
 <div class="grow">
 <input id="gateName" type="text" aria-label="Your name" placeholder="Your name" autocomplete="name">
 <input id="gateBusiness" type="text" aria-label="Business name" placeholder="Business name" autocomplete="organization">
 <input id="gateEmail" type="email" aria-label="Your email" placeholder="Your email" autocomplete="email">
 <input id="gatePhone" type="tel" aria-label="Phone (optional)" placeholder="Phone (optional)" autocomplete="tel">
 </div>
-<button type="button" id="gateBtn">Unlock your free revenue leak result</button>
+<button type="button" id="gateBtn">Open my email app and unlock</button>
 <div id="codeRow" style="display:none;margin-top:12px"><input id="gateCode" type="text" aria-label="6 digit code from your email" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 digit code from your email" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;font-size:18px;letter-spacing:4px;text-align:center">
 <button type="button" id="verifyBtn">Verify and unlock my breakdown</button></div>
-<p class="small" id="gateNote" role="alert">We use your email only to send the code and follow up on your numbers. No spam.</p>
-<div id="copyBox"><textarea id="summaryText" aria-label="Your results summary" readonly></textarea><button type="button" id="copyBtn">Copy summary</button>
+<p class="small" id="gateNote" role="alert">Nothing is captured until you send that email. We use your email only to follow up on your numbers. No spam.</p>
+<div id="copyBox"><textarea id="summaryText" aria-label="Your results summary" readonly></textarea><p style="margin-top:14px"><a class="btn" id="gateBookBtn" href="https://lobsangsolutions.com/discovery-call">Book your free setup</a></p><button type="button" id="copyBtn">Copy summary</button>
 <div class="shareRow" aria-label="Share your results">
 <button type="button" id="shareBtn" style="display:none">Share</button>
 <button type="button" id="shareEmailBtn">Share by email</button>
@@ -410,6 +435,10 @@ function cnt(n){if(!isFinite(n))n=0;return (Math.round(n*10)/10).toLocaleString(
 function v(id){var n=parseFloat(el(id+'Num').value);return isFinite(n)&&n>0?Math.min(n,10000000):0}
 function pct(id){return Math.min(v(id),10)/10}
 var ids=['missed','value','close','recover','revJobs','revNow','revTarget','revValue','revCalls','revClose','ahCalls','ahValue','ahClose','ahRecover','qCount','qValue','qClose','qLift','webLeads','webHours','webValue','webClose','webLift','crmOld','crmReach','crmReply','crmBook','crmValue','crmRepeat'];
+function calcLangEs(){try{var q=new URLSearchParams(location.search);var s=q.get('lang')||localStorage.getItem('lobsang-lang')||((navigator.language||'en').toLowerCase().indexOf('es')===0?'es':'en');return String(s).toLowerCase()==='es'}catch(e){return false}}
+function updateGateTeaser(tot){var g=el('gateTeaser');if(!g)return;var es=calcLangEs();
+ g.textContent=tot>0?(es?'Su pérdida mensual está lista. Contamos un mes de 30 días con los números que escribió. Desbloquee abajo el detalle completo por sección.':'Your monthly leak is ready. We counted a 30-day month from the numbers you entered. Unlock the full breakdown by section below.')
+ :(es?'No encontramos una pérdida mensual en lo que revisó, contando un mes de 30 días. Igual puede desbloquear abajo el detalle completo.':'We did not find a monthly leak in what you checked, based on a 30-day month. You can still unlock the full breakdown below.');}
 function calc(){
  var mM=v('missed')*30,mJobs=mM*pct('close'),mLeak=mJobs*v('value'),mGain=mLeak*pct('recover');
  el('missedCount').textContent=cnt(mM)+' / month, '+cnt(v('missed')*365)+' / year';if(el('missedGross'))el('missedGross').textContent=money(mM*v('value'))+' / month';
@@ -455,7 +484,7 @@ function calc(){
  if(el('missedBreakEven'))el('missedBreakEven').textContent=beText;
  if(el('breakEvenBox'))el('breakEvenBox').textContent=(window.__selectedTracks&&window.__selectedTracks.length===1&&window.__selectedTracks[0]==='missed')?beText:'';
  window.__breakEvenText=beText;
- window.__calcParts=parts;window.__calcTot=tot;window.__calcDetail={missed:{gross:mM*v('value'),leak:mLeak,recovered:mGain,jobsLost:mJobs,recoveredJobs:mJobs*pct('recover')},voice:{gross:aM*v('ahValue'),leak:aLeak,recovered:aGain,jobsLost:aJobs,recoveredJobs:aJobs*pct('ahRecover')},reviews:{recovered:rGain,extraJobs:rJobs},quotes:{recovered:qGain,extraJobs:qExtra},speed:{recovered:wGain,extraJobs:wExtra,factor:wFactor},crm:{recovered:cGain,bookings:cBook,oneTime:cOne,monthlyRepeat:cMon}};if(window.__renderPareto)window.__renderPareto();
+ window.__calcParts=parts;window.__calcTot=tot;updateGateTeaser(tot);window.__calcDetail={missed:{gross:mM*v('value'),leak:mLeak,recovered:mGain,jobsLost:mJobs,recoveredJobs:mJobs*pct('recover')},voice:{gross:aM*v('ahValue'),leak:aLeak,recovered:aGain,jobsLost:aJobs,recoveredJobs:aJobs*pct('ahRecover')},reviews:{recovered:rGain,extraJobs:rJobs},quotes:{recovered:qGain,extraJobs:qExtra},speed:{recovered:wGain,extraJobs:wExtra,factor:wFactor},crm:{recovered:cGain,bookings:cBook,oneTime:cOne,monthlyRepeat:cMon}};if(window.__renderPareto)window.__renderPareto();
 }
 ids.forEach(function(id){
  var lab=el(id+'Range').closest?el(id+'Range').closest('.field'):null;
@@ -624,6 +653,108 @@ document.body.classList.add(DEMO?'demo':'public');
 var TRACKS=['missed','voice','reviews','quotes','crm','speed'];
 var SLUGS={'missed-calls':'missed','missed':'missed','after-hours':'voice','voice':'voice','reviews':'reviews','quote-follow-up':'quotes','quotes':'quotes','database-reactivation':'crm','crm':'crm','speed-to-lead':'speed','speed':'speed','ads':'speed'};
 var selectedTracks=[];
+
+/* One question at a time (Dec 16 QA): each major step is split into
+   single-question screens. stepNav Back/Next moves screen by screen;
+   major steps, math, storage keys and demo mode are unchanged. */
+var curSub=0,subMap={},pendingSub=null,savedSub=-1;
+function radioVal(name){var r=document.querySelector('input[name="'+name+'"]:checked');return r?r.value:''}
+function segmentMain(){var crew=radioVal('sizeCrew'),rev=radioVal('sizeRevenue'),score=0,known=false;
+ if(crew){known=true;score=Math.max(score,crew==='10+'?3:crew==='4-9'?2:1)}
+ if(rev&&rev!=='skip'){known=true;score=Math.max(score,rev==='over50k'?3:rev==='10-50k'?2:1)}
+ if(!known)return'unknown';return score>=3?'large':score===2?'growing':'small'}
+function adsBlocksIn(parent){var out=[];parent.querySelectorAll('label[data-subq="ads"]').forEach(function(l){
+ if(!l.classList.contains('branch-hidden'))out.push({el:l,kind:'ads'});});return out}
+function stepBlocks(stepEl){
+ if(!stepEl)return[];
+ if(stepEl.id==='stepStart'){var seg=segmentMain();
+  return Array.prototype.slice.call(stepEl.querySelectorAll('.subq')).filter(function(b){
+   var k=b.getAttribute('data-subq');
+   if(k==='drillSmall')return seg==='small';
+   if(k==='drillLargeWho'||k==='locations')return seg==='growing'||seg==='large';
+   return true;}).map(function(b){return{el:b,kind:'subq',key:b.getAttribute('data-subq')}});}
+ if(stepEl.id==='quizStep'){var blocks=[];
+  stepEl.querySelectorAll(':scope > fieldset').forEach(function(fs){
+   if(fs.style.display==='none')return;
+   if(fs.contains(el('adsSpend')))blocks=blocks.concat(adsBlocksIn(fs));
+   else blocks.push({el:fs,kind:'quiz'});});
+  return blocks;}
+ if(stepEl.id==='gate')return[{el:stepEl,kind:'gateStep'}];
+ var out=[],gate=stepEl.querySelector(':scope > .branchGate');
+ if(gate)out.push({el:gate,kind:'gate'});
+ var fi=0;
+ stepEl.querySelectorAll(':scope > .field').forEach(function(f){
+  if(!f.classList.contains('branch-hidden'))out.push({el:f,kind:'field',fieldIndex:fi++});});
+ var adsFs=el('adsSpend').closest('fieldset');
+ if(adsFs&&adsFs.parentNode===stepEl)out=out.concat(adsBlocksIn(adsFs));
+ return out;
+}
+function focusActiveBlock(block){
+ if(!block)return;
+ var target=block.el.querySelector('input[type="number"],input[type="text"],input[type="email"],select')
+  ||block.el.querySelector('h2,.progressText,legend,p');
+ if(!target)target=block.el.querySelector('input,button');
+ if(target){if(target.tagName!=='INPUT'&&target.tagName!=='SELECT'&&target.tagName!=='BUTTON')target.setAttribute('tabindex','-1');
+  try{target.focus({preventScroll:true})}catch(e){}}
+}
+function renderSub(focus){
+ if(DEMO)return;
+ var stepEl=stepEls[curStep];if(!stepEl)return;
+ var blocks=stepBlocks(stepEl);
+ if(!blocks.length)blocks=[{el:stepEl,kind:'gateStep'}];
+ curSub=Math.max(0,Math.min(blocks.length-1,curSub));
+ var active=blocks[curSub];
+ /* hide every question block in this step, then show the active one */
+ if(stepEl.id==='stepStart'){
+  stepEl.querySelectorAll('.subq').forEach(function(b){b.classList.add('subq-hidden')});
+  var inSize=['crew','revenue','drillSmall','drillLargeWho','locations'].indexOf(active.key)>=0;
+  el('sizeBox').classList.toggle('subq-hidden',!inSize);
+  var intro=stepEl.querySelector('.sizeIntro');if(intro)intro.classList.toggle('subq-hidden',active.key!=='crew');
+  el('drillSmall').style.display=active.key==='drillSmall'?'block':'none';
+  el('drillLarge').style.display=(active.key==='drillLargeWho'||active.key==='locations')?'block':'none';
+  active.el.classList.remove('subq-hidden');
+ }else if(stepEl.id==='quizStep'){
+  stepEl.querySelectorAll(':scope > fieldset').forEach(function(fs){fs.classList.add('subq-hidden')});
+  stepEl.querySelectorAll('label[data-subq="ads"]').forEach(function(l){l.classList.add('subq-hidden')});
+  var intro2=el('quizIntro');if(intro2)intro2.classList.toggle('subq-hidden',curSub!==0);
+  var fs2=active.el.closest('fieldset');if(fs2)fs2.classList.remove('subq-hidden');
+  active.el.classList.remove('subq-hidden');
+ }else if(stepEl.id!=='gate'){
+  var gate2=stepEl.querySelector(':scope > .branchGate');
+  if(gate2)gate2.classList.toggle('subq-hidden',active.kind!=='gate');
+  stepEl.querySelectorAll(':scope > .field').forEach(function(f){f.classList.add('subq-hidden')});
+  var adsFs2=el('adsSpend').closest('fieldset');
+  if(adsFs2&&adsFs2.parentNode===stepEl){
+   adsFs2.classList.toggle('subq-hidden',active.kind!=='ads');
+   adsFs2.querySelectorAll('label[data-subq="ads"]').forEach(function(l){l.classList.add('subq-hidden')});
+  }
+  active.el.classList.remove('subq-hidden');
+ }
+ window.__calcFieldState={secId:stepEl.id,fieldIndex:active.kind==='field'?active.fieldIndex:-1};
+ if(window.__renderOneQ)window.__renderOneQ();
+ /* flattened progress across screens */
+ var total=0,pos=0;
+ stepEls.forEach(function(s,i){var c=stepBlocks(s).length||1;total+=c;if(i<curStep)pos+=c;});
+ pos+=curSub+1;
+ el('progressText').textContent=(!selectedTracks.length&&curStep===0&&curSub===0)
+  ?'Pick what you want to check'
+  :'Step '+pos+' of '+total+(stepEl.id==='gate'?' - your result':'');
+ el('progressFill').style.width=(pos/total*100)+'%';
+ var pb=el('progressBar');
+ if(pb){pb.setAttribute('aria-valuemax',total);pb.setAttribute('aria-valuenow',pos);
+  pb.setAttribute('aria-valuetext','Step '+pos+' of '+total);}
+ el('stepBack').disabled=pos<=1;
+ el('stepBack').setAttribute('aria-disabled',pos<=1?'true':'false');
+ document.body.setAttribute('data-calc-step',pos);
+ document.body.setAttribute('data-calc-screen',(stepEl.id||'')+':'+curSub);
+ el('stepNext').style.display=stepEl.id==='gate'?'none':'';
+ el('stepNext').textContent=pos===total-1?'Get your free result':'Next';
+ subMap[stepEl.id]=curSub;
+ if(!window.__calcRestoring&&window.__saveCalcState)window.__saveCalcState();
+ if(focus)focusActiveBlock(active);
+}
+window.__calcRenderSub=renderSub;
+window.__calcStepBlocks=stepBlocks;
 function rebuildSteps(){
  var showQuiz=selectedTracks.length>1;
  var eff=selectedTracks.filter(function(k){return quizVal(k)!=='covered'&&!(window.__branchExclude&&window.__branchExclude[k])});
@@ -636,8 +767,13 @@ function rebuildSteps(){
  if(selectedTracks.length===1&&selectedTracks[0]==='speed'){el('speed').appendChild(adsFs);}
  else if(adsFs.parentNode!==el('quizStep')){el('quizStep').appendChild(adsFs);}
  /* quiz fieldsets only for selected tracks */
- TRACKS.forEach(function(k){var r=document.querySelector('input[name="q-'+k+'"]');if(r)r.closest('fieldset').style.display=selectedTracks.indexOf(k)>=0?'':'none';});
- calc();
+  TRACKS.forEach(function(k){var r=document.querySelector('input[name="q-'+k+'"]');if(r)r.closest('fieldset').style.display=selectedTracks.indexOf(k)>=0?'':'none';});
+  calc();
+  if(!DEMO){curStep=Math.max(0,Math.min(stepEls.length-1,curStep));
+   stepEls.forEach(function(s,i){s.classList.toggle('step-hidden',i!==curStep)});
+   el('pilotBox')&&el('pilotBox').classList.toggle('step-hidden',curStep!==stepEls.length-1);
+   var _n=document.querySelector('.note');if(_n)_n.classList.toggle('step-hidden',curStep!==stepEls.length-1);
+   renderSub(false);}
 }
 var stepEls=[el('stepStart'),el('gate')];
 var curStep=0,stepPos=0,stepInit=false;
@@ -645,6 +781,11 @@ function showStep(n,fromHistory){
  var prev=curStep;
  curStep=Math.max(0,Math.min(stepEls.length-1,n));
  if(DEMO)return;
+ var _blocks=stepBlocks(stepEls[curStep]);
+ if(pendingSub==='last')curSub=Math.max(0,_blocks.length-1);
+ else if(typeof pendingSub==='number')curSub=pendingSub;
+ else curSub=subMap[stepEls[curStep].id]||0;
+ pendingSub=null;
  /* Browser Back/Forward move between steps instead of leaving the
     calculator mid-quiz. pushState is best-effort: in a sandboxed
     frame it can throw, and then steps simply work in-page. */
@@ -658,22 +799,22 @@ function showStep(n,fromHistory){
  if(window.__saveCalcState)window.__saveCalcState();
  stepEls.forEach(function(s,i){s.classList.toggle('step-hidden',i!==curStep)});
  el('pilotBox')&&el('pilotBox').classList.toggle('step-hidden',curStep!==stepEls.length-1);var _note=document.querySelector('.note');if(_note)_note.classList.toggle('step-hidden',curStep!==stepEls.length-1);
- el('progressText').textContent=(!selectedTracks.length&&curStep===0)?'Pick what you want to check':'Step '+(curStep+1)+' of '+stepEls.length+(curStep===stepEls.length-1?' - your result':'');var _pb0=el('progressBar');if(_pb0)_pb0.setAttribute('aria-valuemax',stepEls.length);
- el('progressFill').style.width=((curStep+1)/stepEls.length*100)+'%';
- var pb=el('progressBar');if(pb){pb.setAttribute('aria-valuenow',curStep+1);pb.setAttribute('aria-valuetext','Step '+(curStep+1)+' of '+stepEls.length);}
- el('stepBack').disabled=curStep===0;el('stepBack').setAttribute('aria-disabled',curStep===0?'true':'false');document.body.setAttribute('data-calc-step',curStep+1);
- el('stepNext').style.display=curStep===stepEls.length-1?'none':'';
- el('stepNext').textContent=curStep===stepEls.length-2?'Get your free result':'Next';
+ renderSub(false);
  window.scrollTo({top:0,behavior:'smooth'});
- if(prev!==curStep||fromHistory){var h=stepEls[curStep].querySelector?stepEls[curStep].querySelector('h2,.progressText'):null;
-  if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true});}}
+ if(prev!==curStep||fromHistory){var _b=stepBlocks(stepEls[curStep]);
+  focusActiveBlock(_b[Math.max(0,Math.min(_b.length-1,curSub))]);}
 }
-el('stepBack').addEventListener('click',function(e){e.preventDefault();if(curStep<=0)return;
+el('stepBack').addEventListener('click',function(e){e.preventDefault();
+ if(curSub>0){curSub--;renderSub(true);window.scrollTo({top:0,behavior:'smooth'});return;}
+ if(curStep<=0)return;
+ pendingSub='last';
  if(stepPos>0)history.back();else showStep(curStep-1);});
 el('stepNext').addEventListener('click',function(e){e.preventDefault();
- if(curStep===0&&!selectedTracks.length){el('pickerError').textContent='Pick at least one to check.';var f=document.querySelector('.trackPick');if(f)f.focus();return;}
+ if(curStep===0&&curSub===0&&!selectedTracks.length){el('pickerError').textContent='Pick at least one to check.';var f=document.querySelector('.trackPick');if(f)f.focus();return;}
  el('pickerError').textContent='';
- if(curStep<stepEls.length-1)showStep(curStep+1)});
+ var blocks=stepBlocks(stepEls[curStep]);
+ if(curSub<blocks.length-1){curSub++;renderSub(true);window.scrollTo({top:0,behavior:'smooth'});return;}
+ if(curStep<stepEls.length-1){pendingSub=0;showStep(curStep+1);}});
 function stepFromHistory(e){
  if(DEMO)return;
  var t=(e&&e.state&&typeof e.state.calcStep==='number')?e.state.calcStep
@@ -774,7 +915,7 @@ document.querySelectorAll('#quizStep input,#quizStep select').forEach(function(n
    Personal gate fields (name/email/phone) are not stored. */
 function saveState(){
  try{
-  var st={niche:currentNiche,step:curStep,vals:{},inc:{},quiz:{},
+  var st={niche:currentNiche,step:curStep,sub:curSub,subMap:subMap,vals:{},inc:{},quiz:{},
    tracks:selectedTracks.slice(),ads:{spend:el('adsSpend').value,leads:el('adsLeads').value,missed:el('adsMissed').value,cap:el('adsCapture').value},
    biz:el('gateBusiness').value||el('printBusiness').value};
   ids.forEach(function(id){st.vals[id]=el(id+'Num').value});
@@ -789,6 +930,9 @@ document.addEventListener('change',saveState);
 function restoreState(){
  var st=null;try{st=JSON.parse(sessionStorage.getItem('calcState')||'null')}catch(e){}
  if(!st)return -1;
+ window.__calcRestoring=true;
+ if(st.subMap)subMap=st.subMap;
+ if(typeof st.sub==='number')savedSub=st.sub;
  window.__restoredCalcState=true;
  var want={roofing:'home',hvac:'home',plumbing:'home',home:'home',dental:'dental',clinic:'dental',salon:'salon',medspa:'salon',restaurant:'restaurant'}[_niche];
  if(want&&st.niche&&want!==st.niche)return -1; /* explicit niche link wins over saved state */
@@ -804,6 +948,7 @@ function restoreState(){
  if(st.inc)['missed','reviews','voice','quotes','speed','crm'].forEach(function(k){if(k in st.inc)el('inc-'+k).checked=!!st.inc[k]});
  if(st.biz){el('gateBusiness').value=st.biz;el('printBusiness').value=st.biz;}
  calc();
+ window.__calcRestoring=false;
  return typeof st.step==='number'?st.step:-1;
 }
 
@@ -834,6 +979,7 @@ if(_quiz){var _q=decodeURIComponent(_quiz).toLowerCase();setTracks(_q==='everyth
 if(!selectedTracks.length&&DEMO)setTracks(['missed']);
 syncMissedMonth(false);
 var _step0=parseInt((location.hash.match(/^#step=(\d+)$/)||[])[1],10)-1;
+if(_savedStep>=0&&selectedTracks.length&&_step0<0&&savedSub>=0)pendingSub=savedSub;
 showStep(DEMO?0:(_step0>=0?_step0:(_savedStep>=0&&selectedTracks.length?_savedStep:0)));
 saveState();
 })();
@@ -978,7 +1124,7 @@ var D={
 "Jobs booked from your database (estimate)":"Trabajos reservados de su base de datos (estimado)","One time revenue (estimate)":"Ingreso único (estimado)",
 "Monthly revenue if they repeat (estimate)":"Ingreso mensual si repiten (estimado)","Counted in total, per month":"Contado en el total, por mes",
 "Estimate only. One friendly text or email offer to people who already know you. No ad spend. In the total, the one time revenue is spread over 12 months and repeat revenue is added monthly, so nothing is counted twice.":"Solo es un estimado. Una oferta amable por mensaje o correo a personas que ya lo conocen. Sin gasto en anuncios. En el total, el ingreso único se reparte en 12 meses y el ingreso repetido se suma cada mes, para no contar nada dos veces.",
-"Get your free missed-call report":"Vea su detalle completo",
+"Get your free missed-call report":"Reciba su informe gratuito de llamadas perdidas",
 "Your result is ready. Enter your name, business name and email, and we email you a 6 digit code. Enter the code to unlock the full breakdown by section. Phone is optional.":"Su resultado está listo. Escriba su nombre, nombre de su negocio y correo, y le enviaremos un código de 6 dígitos. Escriba el código para desbloquear el detalle completo por sección. El teléfono es opcional.",
 "Your name":"Su nombre","Business name":"Nombre de su negocio","Your email":"Su correo","Phone (optional)":"Teléfono (opcional)",
 "Email me a code to unlock":"Enviarme un código para desbloquear","Open my email app and unlock":"Abrir mi correo y desbloquear","Calculator progress":"Progreso de la calculadora","Your results summary":"Resumen de sus resultados","Business name (for your PDF)":"Nombre del negocio (para su PDF)","Which email should we send it to? Just fill this form: your name, business and email below to get your result and full breakdown. Phone is optional.":"Su resultado está listo. Escriba su nombre, el nombre de su negocio y su correo. Esto abre su aplicación de correo con sus números ya escritos. Presione enviar allí y su detalle completo se desbloquea aquí. El teléfono es opcional.","6 digit code from your email":"Código de 6 dígitos de su correo",
@@ -1051,6 +1197,37 @@ var D={
 "Pick at least one to check.":"Elija al menos una opción, o toque Muéstreme todo.",
 "Pick what you want to check":"Elija qué quiere revisar","Crew size":"Tamaño del equipo","Monthly revenue":"Ingresos mensuales",
 "Share your results":"Comparta sus resultados","Total":"Total",
+"Book your free setup":"Reserve su configuración gratuita","Get your free result":"Obtenga su resultado gratis",
+"What type of business do you run?":"¿Qué tipo de negocio tiene?",
+"How much do you spend on ads per month?":"¿Cuánto gasta en anuncios por mes?",
+"How many leads per month do you get from ads and Google?":"¿Cuántos clientes potenciales por mes recibe de anuncios y Google?",
+"When you answer, how many out of 10 callers book?":"Cuando contesta, ¿cuántos de cada 10 clientes reservan?",
+"Out of 10 missed calls, how many could your assistant save?":"De cada 10 llamadas perdidas, ¿cuántas podría salvar su asistente?",
+"How many jobs do you finish in a month?":"¿Cuántos trabajos termina en un mes?",
+"Out of 10 customers, how many leave you a review now?":"De cada 10 clientes, ¿cuántos le dejan una reseña hoy?",
+"With review texts sent for you, how many out of 10 would review?":"Con mensajes de reseña enviados por usted, ¿cuántos de cada 10 dejarían una reseña?",
+"How many extra calls a month could stronger reviews bring?":"¿Cuántas llamadas extra al mes podrían traer reseñas más fuertes?",
+"Out of 10 extra calls, how many would you book?":"De cada 10 llamadas extra, ¿cuántas reservaría?",
+"How many calls do you get after hours on an average day?":"¿Cuántas llamadas recibe fuera de horario en un día promedio?",
+"Out of 10 after-hours calls, how many could your assistant save?":"De cada 10 llamadas fuera de horario, ¿cuántas podría salvar su asistente?",
+"How many quotes do you send in a month?":"¿Cuántas cotizaciones envía en un mes?",
+"What is your average quote worth?":"¿Cuánto vale su cotización promedio?",
+"Out of 10 quotes, how many do you win now?":"De cada 10 cotizaciones, ¿cuántas gana hoy?",
+"With steady follow-up, how many extra quotes out of 10 would you win?":"Con seguimiento constante, ¿cuántas cotizaciones extra de cada 10 ganaría?",
+"How many website or Google leads do you get in a month?":"¿Cuántos clientes potenciales de su sitio web o Google recibe en un mes?",
+"How many hours do you usually take to reply?":"¿Cuántas horas tarda normalmente en responder?",
+"Out of 10 leads, how many do you win now?":"De cada 10 clientes potenciales, ¿cuántos gana hoy?",
+"Replying in under a minute, how many extra leads out of 10 would you win?":"Respondiendo en menos de un minuto, ¿cuántos clientes extra de cada 10 ganaría?",
+"How many old customers and leads are on your list?":"¿Cuántos clientes y contactos anteriores hay en su lista?",
+"Out of 10, how many can you still reach by text or email?":"De cada 10, ¿a cuántos aún puede llegar por mensaje o correo?",
+"Out of 10 you reach, how many would reply to a friendly offer?":"De cada 10 a los que llega, ¿cuántos responderían a una oferta amable?",
+"Out of 10 replies, how many would book a job?":"De cada 10 respuestas, ¿cuántos reservarían un trabajo?",
+"Out of 10 booked customers, how many come back each month?":"De cada 10 clientes que reservan, ¿cuántos vuelven cada mes?",
+"Your result is ready. Enter your name, business name and email. This opens your email app with your numbers filled in. Press send there and your full breakdown unlocks here. Phone is optional.":"Su resultado está listo. Escriba su nombre, el nombre de su negocio y su correo. Esto abre su aplicación de correo con sus números ya escritos. Presione enviar allí y su detalle completo se desbloquea aquí. El teléfono es opcional.",
+"Nothing is captured until you send that email. We use your email only to follow up on your numbers. No spam.":"No se captura nada hasta que usted envíe ese correo. Usamos su correo solo para dar seguimiento a sus números. Sin spam.",
+"Free 30-day pilot. $0 setup. No cost to start.":"Prueba gratuita de 30 días. $0 de instalación. Sin costo para empezar.",
+"Do you get website, Google or ad leads?":"¿Recibe contactos de su sitio web, Google o anuncios?",
+"Do you have a list of old customers or leads?":"¿Tiene una lista de clientes o contactos anteriores?",
 "Or missed calls per month":"O llamadas perdidas por mes",
 "Use whichever you know. Changing one updates the other. Example: 65 missed calls a month at $110 a job is $7,150 a month in job value at risk before close and recovery assumptions.":"Use el número que conozca. Cambiar uno actualiza el otro. Ejemplo: 65 llamadas perdidas al mes a $110 por trabajo son $7,150 al mes en valor en riesgo antes de los supuestos de cierre y recuperación."
 };
@@ -1256,7 +1433,7 @@ var T={
  recZero:ES?'Sin fuga en lo que revisó. No pague por arreglar lo que ya funciona. Pruebe otra opción o hable con nosotros.':'No leak in what you checked. Do not pay to fix what already works. Try another track or talk to us.',
  next:ES?'Siguiente paso recomendado':'Recommended next step',
  question:ES?'Pregunta':'Question', of:ES?'de':'of', back:ES?'Atrás':'Back', cont:ES?'Continuar':'Continue', result:ES?'Obtener mi resultado gratis':'Get your free result',
- grossNote:ES?'Bruto es llamadas por valor del trabajo. Fuga aplica su porcentaje de cierre. Recuperado aplica su porcentaje de recuperación.':'Gross is calls times job value. Leak applies your close rate. Recovered applies your recovery rate. All three are shown separately.',
+ grossNote:ES?'Responda con su mejor estimado. Puede cambiar cada número.':'Answer with your best estimate. You can change every number.',
  noMissed:ES?'Sin llamadas perdidas, no hay fuga aquí. Saltamos cierre y recuperación.':'No missed calls, so no leak here. We skip close and recovery questions.',
  noAfter:ES?'Sin llamadas fuera de horario, saltamos el resto de esta sección.':'No after-hours calls, so we skip the rest of this section.',
  noJobs:ES?'Sin trabajos terminados, las reseñas no pueden crecer todavía. Saltamos el resto.':'No finished jobs yet, so reviews cannot grow yet. We skip the rest.',
@@ -1394,8 +1571,10 @@ function renderOneQ(){
    var fs=visibleFields(secId);
    if(qIndex[secId]===undefined)qIndex[secId]=0;
    qIndex[secId]=Math.max(0,Math.min(Math.max(fs.length-1,0),qIndex[secId]));
-   fieldsOf(secId).forEach(function(f){f.classList.remove('qactive')});
-   if(on&&fs.length)fs[qIndex[secId]].classList.add('qactive');
+    var fst=window.__calcFieldState;
+    if(fst&&fst.secId===secId&&fst.fieldIndex>=0)qIndex[secId]=Math.min(fst.fieldIndex,Math.max(fs.length-1,0));
+    fieldsOf(secId).forEach(function(f){f.classList.remove('qactive')});
+    if(on&&fs.length&&!(fst&&fst.secId===secId&&fst.fieldIndex<0))fs[qIndex[secId]].classList.add('qactive');
    sec.classList.toggle('qdone',!on||qIndex[secId]>=fs.length-1);
    var nav=sec.querySelector('.qnav');
    if(!nav){nav=document.createElement('div');nav.className='qnav';
@@ -1514,15 +1693,19 @@ document.querySelectorAll('input[name="crmHasList"],input[name="speedHasLeads"],
  r.addEventListener('change',function(){refresh(true)});
 });
 el('oneqToggle')&&el('oneqToggle').addEventListener('change',function(){renderOneQ();renderSegment();saveAdaptive()});
-document.addEventListener('input',function(){branch();renderOneQ();renderSegment()});
-document.addEventListener('change',function(){branch();renderSegment()});
+document.addEventListener('input',function(){branch();renderOneQ();renderSegment();if(window.__calcRenderSub)window.__calcRenderSub(false)});
+document.addEventListener('change',function(){branch();renderSegment();if(window.__calcRenderSub)window.__calcRenderSub(false)});
 /* Enter advances one-question mode */
 document.addEventListener('keydown',function(e){
  if(e.key!=='Enter'||!document.body.classList.contains('oneq'))return;
- var sec=e.target.closest?e.target.closest('.sec'):null;if(!sec)return;
- e.preventDefault();var b=sec.querySelector('.qnext');if(b)b.click();
+ var sec=e.target.closest?e.target.closest('.sec,#quizStep,#stepStart'):null;if(!sec)return;
+ if(e.target.tagName==='BUTTON')return;
+ e.preventDefault();
+ if(document.body.classList.contains('public')){var sn=el('stepNext');if(sn&&sn.style.display!=='none')sn.click();}
+ else{var b=sec.querySelector('.qnext');if(b)b.click();}
 });
 /* expose for QA */
+window.__renderOneQ=renderOneQ;
 window.__adaptive={segment:segment,branch:branch,refresh:refresh,applySegmentDefaults:applySegmentDefaults};
 })();
 </script>
