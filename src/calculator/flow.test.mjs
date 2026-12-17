@@ -126,12 +126,14 @@ check('gate wording honest about email code in EN and ES, teaser has no numbers'
   assert.match(src, /if \(!showResult\) return null;/);
 });
 
-check('result CTA exact EN, full ES equivalent, ES free result', () => {
+check('result CTA exact EN, full ES equivalent, Continue labels', () => {
   const src = read('src/pages/CalculatorPage.tsx');
   assert.match(src, /book: 'Book free setup',/);
   assert.match(src, /bookFree: 'Book your free setup',/);
   assert.match(src, /book: 'Reservar configuración gratuita',/);
-  assert.match(src, /seeResult: 'Ver mi resultado gratis',/);
+  assert.match(src, /continueLabel: 'Continue',/);
+  assert.match(src, /continueLabel: 'Continuar',/);
+  assert.doesNotMatch(src, /next: 'Next'|next: 'Siguiente'/);
   assert.doesNotMatch(src, /Reservar mi llamada gratuita de prueba/);
   assert.match(src, /Un mes cuenta como 30 días\./);
   assert.doesNotMatch(src, /52 semanas entre 12/);
@@ -194,15 +196,15 @@ check('button pattern CSS: radius10, 11x20, min48, gold shine, reduced motion', 
   assert.match(mobile, /\.calc-primary, \.calc-book \{ width: 100%; \}/);
 });
 
-check('nav rule: single-select auto-advances with no Next, multi/slider/number keep Next', () => {
+check('nav rule: single-select auto-advances with no Continue, multi/slider/number keep Continue', () => {
   const src = read('src/pages/CalculatorPage.tsx');
   // Classification: crew/revenue/who/locations/niche/ads capture/quiz/gate are single-select.
   assert.match(src, /\['crew', 'revenue', 'who', 'locations', 'niche', 'ads:capture'\]/);
   assert.match(src, /stepId\.startsWith\('quiz:'\)/);
   assert.match(src, /stepId\.startsWith\('gate:'\)/);
-  // Next renders only for non-single-select steps (picker multi, ads number, field slider/number).
+  // Continue renders only for non-single-select steps (picker multi, ads number, field slider/number).
   assert.match(src, /step !== 'result' && !isSingleSelectStep\(step\)/);
-  // Optional single-select steps show Skip (EN/ES), not Next.
+  // Optional single-select steps show Skip (EN/ES), not Continue.
   assert.match(src, /\['crew', 'revenue', 'who', 'locations'\]\.includes\(step\)/);
   assert.match(src, /className="calc-skip" onClick=\{skipStep\}/);
   assert.match(src, /skip: 'Skip'/);

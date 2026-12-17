@@ -8,6 +8,8 @@
  * Changing client = change values, never edit workflow copy.
  */
 
+import { formatPhoneInput, parseAmount } from '../forms/format.ts';
+
 export type FbLanguage = 'en' | 'es' | 'both';
 export type FbMediaType = 'image' | 'video';
 
@@ -56,7 +58,7 @@ export const DEFAULT_FB_LEAD_CONFIG: FbLeadConfig = {
   businessName: 'Lobsang Solutions',
   ownerFirstName: 'Tenzin',
   assistantName: 'your assistant',
-  phone: '(737) 271-0776',
+  phone: '+1 (737) 271-0776',
   trade: 'home services',
   city: 'Austin',
   serviceArea: 'Travis County and San Antonio (Bexar County)',
@@ -260,8 +262,8 @@ function str(v: unknown, fallback: string): string {
   return typeof v === 'string' ? v : fallback;
 }
 function num(v: unknown, fallback: number): number {
-  const n = typeof v === 'number' ? v : Number(v);
-  return Number.isFinite(n) ? n : fallback;
+  const n = parseAmount(v);
+  return n === null ? fallback : n;
 }
 function bool(v: unknown, fallback: boolean): boolean {
   return typeof v === 'boolean' ? v : fallback;
@@ -309,7 +311,7 @@ export function parseImportedConfig(text: string): FbLeadConfig {
     businessName: str(pick(client, 'businessName'), d.businessName),
     ownerFirstName: str(pick(client, 'ownerFirstName'), d.ownerFirstName),
     assistantName: str(pick(client, 'assistantName'), d.assistantName),
-    phone: str(pick(client, 'phone'), d.phone),
+    phone: formatPhoneInput(str(pick(client, 'phone'), d.phone)),
     trade: str(pick(client, 'trade'), d.trade),
     city: str(pick(client, 'city'), d.city),
     serviceArea: str(pick(client, 'serviceArea'), d.serviceArea),

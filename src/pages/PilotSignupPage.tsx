@@ -3,6 +3,8 @@ import '../pilot/pilot.css';
 import { applyDefaults, hasItem, laterItems, listOf, ownerActions, prefill, progress, toggleList, validateAll, validateStep, visibleSteps } from '../pilot/pilotFlow';
 import type { Data } from '../pilot/pilotFlow';
 import Q from '../pilot/questions.json';
+import { PhoneInput } from '../forms/FormattedInputs';
+import { formatPhoneInput, parseAmount } from '../forms/format';
 
 /**
  * Self-serve free pilot signup, one simple question at a time.
@@ -33,6 +35,8 @@ export default function PilotSignupPage({ lang = 'en' as Lang }) {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
   const padRef = useRef<HTMLCanvasElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const firstRender = useRef(true);
   const drawing = useRef(false);
   const [data, setData] = useState<Data>(() => {
     if (typeof window === 'undefined') return {};
@@ -42,11 +46,23 @@ export default function PilotSignupPage({ lang = 'en' as Lang }) {
     try { saved = JSON.parse(window.localStorage.getItem(KEY) || '{}').data || {}; } catch { /* ignore */ }
     // Calculator/quiz prefill wins over an old draft so fresh numbers
     // show; every prefilled field stays editable for typo correction.
-    return { openTime: '08:00', closeTime: '17:00', ...saved, ...prefill(params) };
+    const initial: Data = { openTime: '08:00', closeTime: '17:00', ...saved, ...prefill(params) };
+    for (const k of ['phone', 'customerNumber', 'transferNumber', 'phoneSystemNumber'])
+      if (typeof initial[k] === 'string' && initial[k]) initial[k] = formatPhoneInput(initial[k]);
+    return initial;
   });
   useEffect(() => {
     try { window.localStorage.setItem(KEY, JSON.stringify({ data, idx, lang })); } catch { /* ignore */ }
   }, [data, idx, lang]);
+
+  // Every advance/back/skip/start/finish lands at the top of the new
+  // question with focus on its heading, never mid-page with focus lost.
+  useEffect(() => {
+    if (firstRender.current) { firstRender.current = false; return; }
+    const heading = headingRef.current;
+    heading?.focus({ preventScroll: true });
+    heading?.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }, [started, idx, done]);
 
   const dict = (Q as Record<Lang, Record<string, unknown>>)[lang];
   const ui = dict.ui as Record<string, unknown>;
@@ -89,7 +105,7 @@ export default function PilotSignupPage({ lang = 'en' as Lang }) {
       const r = await fetch('https://calc-verify.long-snow-aaab.workers.dev/pilot-signup', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: finalData.email, lang,
-          monthlyLeak: Number(finalData.monthlyLeak) || 0,
+          monthlyLeak: parseAmount(finalData.monthlyLeak) || 0,
           data: applyDefaults(finalData, lang) }),
       });
       const out = await r.json().catch(() => ({}));
@@ -111,7 +127,7 @@ export default function PilotSignupPage({ lang = 'en' as Lang }) {
 
   if (!started) return (
     <main className="pilot">
-      <h1>{lang === 'es' ? 'Empiece su piloto gratis de 30 días' : 'Start your free 30-day pilot'}</h1>
+      <h1 ref={headingRef} tabIndex={-1}>{lang === 'es' ? 'Empiece su piloto gratis de 30 días' : 'Start your free 30-day pilot'}</h1>
       <p className="help">{lang === 'es'
         ? 'Unas preguntas simples, una a la vez. Sin tarjeta. Lo opcional se puede omitir.'
         : 'A few simple questions, one at a time. No card. Anything optional can be skipped.'}</p>
@@ -127,7 +143,7 @@ export default function PilotSignupPage({ lang = 'en' as Lang }) {
     const final = applyDefaults(data, lang);
     return (
       <main className="pilot">
-        <h1>{lang === 'es' ? 'Ya está registrado' : 'You are signed up'}</h1>
+        <h1 ref={headingRef} tabIndex={-1}>{lang === 'es' ? 'Ya está registrado' : 'You are signed up'}</h1>
         <p className="help">{lang === 'es'
           ? `Su asistente ${final.assistantName} se está preparando para ${data.businessName}. Sigue una llamada corta de inicio. Preparamos todo y hacemos con usted la verificación segura de identidad para su nueva línea de mensajes. Mientras está pendiente creamos su asistente de voz, correo y calendario. Su cuenta normalmente queda activa unos 2 a 3 días después de la aprobación. Sus días gratis empiezan al activarse.`
           : `Your assistant ${final.assistantName} is being set up for ${data.businessName}. Next is a short onboarding call. We prepare everything and walk through the secure identity verification for your new texting phone line with you. While it is pending we build your voice assistant, email, and calendar. Your account is usually active about 2 to 3 days after approval. Your free days start at go-live.`}</p>
@@ -144,7 +160,7 @@ export default function PilotSignupPage({ lang = 'en' as Lang }) {
   const chips = (key: string, options: string[], labels: Record<string, string>) => (
     <div className="chips" role="group" aria-label={question}>
       {options.map((o) => (
-        <button key={o} type="button" className="chip" aria-pressed={hasItem(data[key], o)}
+        <button key={o} type="button" className={`chip${hasItem(data[key], o) ? ' selected' : ''}`} aria-pressed={hasItem(data[key], o)}
           onClick={() => toggle(key, o)}>{labels[o] || o}</button>))}
     </div>);
 
@@ -154,7 +170,7 @@ export default function PilotSignupPage({ lang = 'en' as Lang }) {
         <i style={{ width: pr.pct + '%' }} /></div>
       <p className="meta">{lang === 'es' ? `Pregunta ${pr.step} de ${pr.total}` : `Question ${pr.step} of ${pr.total}`}
         {' · '}{step.phase === 'required' ? ui.required as string : step.phase === 'optional' ? ui.optional as string : step.phase === 'conditional' ? ui.conditional as string : ui.agreePhase as string}</p>
-      <h2>{question}</h2>
+      <h2 ref={headingRef} tabIndex={-1}>{question}</h2>
       {help && <p className="help">{help}</p>}
       {step.type === 'choice' && step.options?.map((o) => (
         <button key={o} className="choice" aria-pressed={data[step.key] === o} onClick={() => { const d = { ...data, [step.key]: o }; setData(d); advance(d); }}>
@@ -175,8 +191,8 @@ export default function PilotSignupPage({ lang = 'en' as Lang }) {
         {data.ringWhere === 'other' && (
           <input aria-label={ui.phoneSystemName as string} placeholder={ui.phoneSystemName as string}
             value={String(data.phoneSystemName || '')} onChange={(e) => set('phoneSystemName', e.target.value)} />)}
-        <input type="tel" aria-label={ui.phoneSystemNumber as string} placeholder={ui.phoneSystemNumber as string}
-          value={String(data.phoneSystemNumber || data.customerNumber || '')} onChange={(e) => set('phoneSystemNumber', e.target.value)} /></>)}
+        <PhoneInput aria-label={ui.phoneSystemNumber as string}
+          value={String(data.phoneSystemNumber || data.customerNumber || '')} onValueChange={(v) => set('phoneSystemNumber', v)} /></>)}
       {step.type === 'calendarDetails' && (<>
         <input aria-label={ui.bookingLink as string} placeholder={ui.bookingLink as string}
           value={String(data.bookingLink || '')} onChange={(e) => set('bookingLink', e.target.value)} />
@@ -250,12 +266,17 @@ export default function PilotSignupPage({ lang = 'en' as Lang }) {
         {step.key === 'servicesDo' && (
           <div className="chips" role="group" aria-label={question}>
             {(ui.serviceChips as string[]).map((c) => (
-              <button key={c} type="button" className="chip" aria-pressed={String(data.servicesDo || '').includes(c)}
+              <button key={c} type="button" className={`chip${hasItem(data.servicesDo, c) ? ' selected' : ''}`} aria-pressed={hasItem(data.servicesDo, c)}
                 onClick={() => toggle('servicesDo', c)}>{c}</button>))}
           </div>)}
         <textarea rows={3} value={String(data[step.key] || '')} onChange={(e) => set(step.key, e.target.value)} /></>)}
-      {['text', 'tel', 'email'].includes(step.type) && (
-        <input type={step.type} value={String(data[step.key] || (step.key === 'transferNumber' ? data.phone || '' : ''))} autoFocus
+      {step.type === 'tel' && (
+        <PhoneInput value={String(data[step.key] || (step.key === 'transferNumber' ? data.phone || '' : ''))}
+          aria-label={question}
+          onValueChange={(v) => set(step.key, v)}
+          onKeyDown={(e) => { if (e.key === 'Enter') advance(); }} />)}
+      {['text', 'email'].includes(step.type) && (
+        <input type={step.type} value={String(data[step.key] || '')}
           placeholder={{ googleProfile: ui.gbpHave, website: ui.websiteUrl, quotesOther: ui.quotesOther }[step.key] as string | undefined}
           onChange={(e) => set(step.key, e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') advance(); }} />)}

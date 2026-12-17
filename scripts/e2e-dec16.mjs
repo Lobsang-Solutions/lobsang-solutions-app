@@ -75,13 +75,13 @@ const VIEWPORTS = [
 ];
 const TEXT = {
   en: {
-    next: 'Next', seeResult: 'Get your free result', picker: 'What do you want to check?',
+    cont: 'Continue', picker: 'What do you want to check?',
     crew: 'How many people are on your crew', calls: 'How many calls do you get on an average day?',
     missed: 'how many do you miss', gate: 'Email me a code to unlock',
     book: 'Book free setup', startPilot: 'Get started', pilot: '$495', skip: 'Skip',
   },
   es: {
-    next: 'Siguiente', seeResult: 'Ver mi resultado gratis', picker: '¿Qué quiere revisar?',
+    cont: 'Continuar', picker: '¿Qué quiere revisar?',
     crew: '¿Cuántas personas hay en su equipo', calls: '¿Cuántas llamadas recibe en un día promedio?',
     missed: '¿cuántas pierde', gate: 'Enviarme un código para desbloquear',
     book: 'Reservar configuración gratuita', startPilot: 'Empezar ahora', pilot: '$495', skip: 'Omitir',
@@ -106,32 +106,38 @@ try {
       check(`${tag} picker heading`, (await page.locator('.calc-card h2').first().innerText()).includes(t.picker));
       await page.screenshot({ path: join(shotsDir, `react-${tag}-picker.png`) });
 
-      check(`${tag} picker multi-select keeps Next`, (await page.locator('.calc-next').count()) === 1);
+      check(`${tag} picker multi-select keeps Continue`, (await page.locator('.calc-continue').count()) === 1);
+      check(`${tag} advance label is Continue/Continuar, never Next`, (await page.locator('.calc-continue').innerText()).trim() === t.cont, await page.locator('.calc-continue').innerText());
       await page.check('#calc-track-missed');
-      await page.click('.calc-next');
+      await page.click('.calc-continue');
       await page.waitForFunction(
         (txt) => document.querySelector('.calc-card h2')?.textContent?.includes(txt), t.crew);
       check(`${tag} crew is its own screen`, (await page.locator('.calc-page .calc-card').count()) === 1);
+      const crewFocus = await page.evaluate(() => {
+        const h = document.querySelector('.calc-card h2');
+        return { focused: document.activeElement === h, top: h.getBoundingClientRect().top };
+      });
+      check(`${tag} advance focuses question at top`, crewFocus.focused && crewFocus.top >= 60 && crewFocus.top < 260, JSON.stringify(crewFocus));
 
-      // crew/revenue are optional single-select: no Next, Skip instead.
-      // Niche is single-select: tap auto-advances, no Next.
-      check(`${tag} crew single-select no Next`, (await page.locator('.calc-next').count()) === 0);
+      // crew/revenue are optional single-select: no Continue, Skip instead.
+      // Niche is single-select: tap auto-advances, no Continue.
+      check(`${tag} crew single-select no Continue`, (await page.locator('.calc-continue').count()) === 0);
       check(`${tag} crew Skip label`, (await page.locator('.calc-skip').innerText()).trim() === t.skip);
       await page.click('.calc-skip');
       await page.waitForTimeout(150);
-      check(`${tag} revenue single-select no Next`, (await page.locator('.calc-next').count()) === 0);
+      check(`${tag} revenue single-select no Continue`, (await page.locator('.calc-continue').count()) === 0);
       await page.click('.calc-skip');
       await page.waitForTimeout(150);
-      check(`${tag} niche single-select no Next`, (await page.locator('.calc-next').count()) === 0);
+      check(`${tag} niche single-select no Continue`, (await page.locator('.calc-continue').count()) === 0);
       await page.click('.calc-card button[aria-pressed="true"]');
       await page.waitForTimeout(150);
       await page.waitForSelector('#calc-calls-num');
-      check(`${tag} slider/number field keeps Next`, (await page.locator('.calc-next').count()) === 1);
+      check(`${tag} slider/number field keeps Continue`, (await page.locator('.calc-continue').count()) === 1);
       const callsLabel = await page.locator('.calc-field-label span').first().innerText();
       check(`${tag} calls/day first field`, callsLabel.includes(t.calls), callsLabel);
       await page.fill('#calc-calls-num', '4');
       await page.screenshot({ path: join(shotsDir, `react-${tag}-calls.png`) });
-      await page.click('.calc-next');
+      await page.click('.calc-continue');
 
       await page.waitForSelector('#calc-missed-num');
       check(`${tag} missed/day second`, (await page.locator('.calc-card').innerText()).includes(t.missed));
@@ -145,15 +151,22 @@ try {
       await page.screenshot({ path: join(shotsDir, `react-${tag}-missed.png`) });
 
       // value -> close -> recover (teaser only, no leak rows pre-gate)
-      for (let i = 0; i < 3; i++) {
-        await page.click('.calc-next');
+      await page.click('.calc-continue');
+      await page.waitForSelector('#calc-value-num');
+      check(`${tag} job value currency readable`, (await page.inputValue('#calc-value-num')).startsWith('$'), await page.inputValue('#calc-value-num'));
+      check(`${tag} job value decimal keypad`, (await page.getAttribute('#calc-value-num', 'inputmode')) === 'decimal');
+      await page.fill('#calc-value-num', '1234.5');
+      await page.locator('#calc-value-num').blur();
+      check(`${tag} job value $ commas decimals`, (await page.inputValue('#calc-value-num')) === '$1,234.50', await page.inputValue('#calc-value-num'));
+      for (let i = 0; i < 2; i++) {
+        await page.click('.calc-continue');
         await page.waitForTimeout(120);
       }
       check(`${tag} no leak rows pre-gate`, (await page.locator('.calc-rows').count()) === 0);
       check(`${tag} no big number pre-gate`, (await page.locator('.calc-big').count()) === 0);
-      const nextLabel = (await page.locator('.calc-next').innerText()).trim();
-      check(`${tag} see-result label`, nextLabel === t.seeResult, nextLabel);
-      await page.click('.calc-next');
+      const contLabel = (await page.locator('.calc-continue').innerText()).trim();
+      check(`${tag} final advance still Continue/Continuar`, contLabel === t.cont, contLabel);
+      await page.click('.calc-continue');
 
       await page.waitForSelector('.calc-primary');
       const gateText = await page.locator('.calc-card').innerText();
@@ -170,6 +183,12 @@ try {
       await page.fill('#calc-gate-name', 'Test Owner');
       await page.fill('#calc-gate-business', 'Test Shop');
       await page.fill('#calc-gate-email', 'owner@example.com');
+      await page.fill('#calc-gate-phone', '5125550100');
+      check(`${tag} gate phone US +1 mask + tel keypad`,
+        (await page.inputValue('#calc-gate-phone')) === '+1 (512) 555-0100'
+        && (await page.getAttribute('#calc-gate-phone', 'type')) === 'tel'
+        && (await page.getAttribute('#calc-gate-phone', 'inputmode')) === 'tel',
+        await page.inputValue('#calc-gate-phone'));
       // Mock calc-verify Worker: assert lang payload, no real email/lead.
       let sendPayload = null;
       await page.route('https://calc-verify.long-snow-aaab.workers.dev/**', async (route) => {
@@ -215,8 +234,8 @@ try {
   }
 
   // Nav-rule audit, everything track (desktop EN+ES): every screen is
-  // either single-select (tap auto-advances, no Next) or multi/number/
-  // slider (Next visible). Drive by tapping the first option / Next.
+  // either single-select (tap auto-advances, no Continue) or multi/number/
+  // slider (Continue visible). Drive by tapping the first option / Continue.
   for (const lang of ['en', 'es']) {
     const ctx2 = await browser.newContext({ viewport: VIEWPORTS[0][1] });
     const pg = await ctx2.newPage();
@@ -224,30 +243,30 @@ try {
     await pg.evaluate(() => localStorage.clear());
     await pg.reload({ waitUntil: 'domcontentloaded' });
     await pg.waitForSelector('.calc-card');
-    let singleScreens = 0, nextScreens = 0, reachedGate = false;
+    let singleScreens = 0, contScreens = 0, reachedGate = false;
     for (let i = 0; i < 80; i++) {
       if (await pg.locator('#calc-gate-name').count()) { reachedGate = true; break; }
       const state = await pg.evaluate(() => ({
         heading: document.querySelector('.calc-card h2')?.textContent?.trim() || '',
-        next: !!document.querySelector('.calc-next'),
+        cont: !!document.querySelector('.calc-continue'),
         radios: document.querySelectorAll('.calc-card input[type="radio"]').length,
         niche: !!document.querySelector('.calc-card .calc-presets button[aria-pressed]'),
         picker: !!document.querySelector('.calc-picker'),
-        field: !!document.querySelector('.calc-card input[type="range"], .calc-card .calc-ads-grid input[type="number"]'),
+        field: !!document.querySelector('.calc-card input[type="range"], .calc-card .calc-ads-grid input[type="text"]'),
       }));
       const single = state.radios > 0 || state.niche;
-      const needsNext = state.picker || state.field;
-      if (single) { singleScreens++; check(`everything-${lang} single-select no Next: ${state.heading.slice(0, 40)}`, !state.next); }
-      if (needsNext) { nextScreens++; check(`everything-${lang} multi/number/slider keeps Next: ${state.heading.slice(0, 40)}`, state.next); }
-      if (!single && !needsNext) { check(`everything-${lang} unclassified screen ${state.heading}`, false); break; }
+      const needsContinue = state.picker || state.field;
+      if (single) { singleScreens++; check(`everything-${lang} single-select no Continue: ${state.heading.slice(0, 40)}`, !state.cont); }
+      if (needsContinue) { contScreens++; check(`everything-${lang} multi/number/slider keeps Continue: ${state.heading.slice(0, 40)}`, state.cont); }
+      if (!single && !needsContinue) { check(`everything-${lang} unclassified screen ${state.heading}`, false); break; }
       if (single && state.radios > 0) await pg.locator('.calc-card .calc-opts label').first().click();
       else if (single) await pg.click('.calc-card button[aria-pressed="true"]');
-      else await pg.click('.calc-next');
+      else await pg.click('.calc-continue');
       await pg.waitForTimeout(90);
     }
     check(`everything-${lang} reached gate`, reachedGate);
-    check(`everything-${lang} audited single+next screens`, singleScreens >= 10 && nextScreens >= 10,
-      `single=${singleScreens} next=${nextScreens}`);
+    check(`everything-${lang} audited single+continue screens`, singleScreens >= 10 && contScreens >= 10,
+      `single=${singleScreens} continue=${contScreens}`);
     await ctx2.close();
   }
 
@@ -260,7 +279,7 @@ try {
     await pg.evaluate(() => localStorage.clear());
     await pg.reload({ waitUntil: 'domcontentloaded' });
     await pg.waitForSelector('.calc-picker');
-    await pg.click('.calc-next'); // picker multi -> crew
+    await pg.click('.calc-continue'); // picker multi -> crew
     await pg.locator('.calc-opts label', { hasText: '2-3' }).click();
     await pg.waitForTimeout(150);
     check('retap crew answer advances to revenue',
@@ -292,6 +311,15 @@ try {
     const html = await page.content();
     check(`${route} HTML no automation number`, !html.includes('271-0776'));
   }
+  await page.goto(`${base}/careers?lang=en`, { waitUntil: 'domcontentloaded' });
+  await page.fill('#careers-phone', '+44 20 7946 0958');
+  check('careers phone preserves international + tel keypad',
+    (await page.inputValue('#careers-phone')) === '+44 20 7946 0958'
+    && (await page.getAttribute('#careers-phone', 'inputmode')) === 'tel',
+    await page.inputValue('#careers-phone'));
+  await page.goto(`${base}/admin/fb-lead-config`, { waitUntil: 'domcontentloaded' });
+  const fbInputs = await page.locator('.fbc-form input').evaluateAll((els) => els.map((e) => e.value));
+  check('admin phone +1 mask and revenue currency', fbInputs.includes('+1 (737) 271-0776') && fbInputs.includes('$5,000.00'), fbInputs.join('|'));
   await page.goto(`${base}/enterprise?lang=en`, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(300);
   await page.screenshot({ path: join(shotsDir, 'react-desktop-en-enterprise.png') });

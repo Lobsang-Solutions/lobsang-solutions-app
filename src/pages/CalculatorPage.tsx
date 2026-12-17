@@ -25,6 +25,8 @@ import { STR_OVERRIDES, fieldLabel, trackText } from '../calculator/nicheTerms';
 import { FIELDS } from '../calculator/fields';
 import type { FieldDef } from '../calculator/fields';
 import { buildSteps, hiddenFieldIds } from '../calculator/steps';
+import { CurrencyInput, NumberInput, PhoneInput } from '../forms/FormattedInputs';
+import { parseAmount } from '../forms/format';
 import type { Step } from '../calculator/steps';
 import type {
   BranchState,
@@ -148,12 +150,12 @@ const STR = {
     qNo: 'No', qWeak: 'Yes, but not working well', qCovered: 'Yes, and it works well',
     coveredBadge: 'Covered, lower priority',
     adsTitle: 'Your ads and leads',
-    adsSpend: 'How much do you spend on ads per month? ($)', adsLeads: 'How many leads per month do you get from ads and Google?',
+    adsSpend: 'How much do you spend on ads per month?', adsLeads: 'How many leads per month do you get from ads and Google?',
     adsMissed: 'How many of those leads do you think you miss each month?',
     adsCapture: 'Are leads captured, followed up and booked, or falling through?',
     adsPick: 'Pick one', adsWell: 'We capture and follow up well', adsSome: 'Some fall through',
     adsMany: 'Many fall through, no real follow up or booking system', adsNone: 'We do not run ads',
-    back: 'Back', next: 'Next', skip: 'Skip', seeResult: 'Get your free result',
+    back: 'Back', continueLabel: 'Continue', skip: 'Skip',
     savedNote: 'Refreshing this page starts the calculator over from step 1.',
     startOver: 'Start over',
     stepOf: (a: number, b: number) => `Step ${a} of ${b}`,
@@ -285,12 +287,12 @@ const STR = {
     qNo: 'No', qWeak: 'Sí, pero no funciona bien', qCovered: 'Sí, y funciona bien',
     coveredBadge: 'Ya cubierto, menor prioridad',
     adsTitle: 'Sus anuncios y clientes potenciales',
-    adsSpend: '¿Cuánto gasta en anuncios por mes? ($)', adsLeads: '¿Cuántos contactos por mes recibe de anuncios y Google?',
+    adsSpend: '¿Cuánto gasta en anuncios por mes?', adsLeads: '¿Cuántos contactos por mes recibe de anuncios y Google?',
     adsMissed: '¿Cuántos de esos clientes cree que pierde cada mes?',
     adsCapture: '¿Los clientes se capturan, reciben seguimiento y reservan, o se pierden?',
     adsPick: 'Elija uno', adsWell: 'Capturamos y damos seguimiento bien', adsSome: 'Algunos se pierden',
     adsMany: 'Muchos se pierden, sin sistema real de seguimiento o reservas', adsNone: 'No usamos anuncios',
-    back: 'Atrás', next: 'Siguiente', skip: 'Omitir', seeResult: 'Ver mi resultado gratis',
+    back: 'Atrás', continueLabel: 'Continuar', skip: 'Omitir',
     savedNote: 'Al actualizar esta página, la calculadora vuelve a empezar desde el paso 1.',
     startOver: 'Empezar de nuevo',
     stepOf: (a: number, b: number) => `Paso ${a} de ${b}`,
@@ -658,10 +660,14 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
   const headingRef = useRef<HTMLHeadingElement | null>(null);
   const firstStep = useRef(true);
   useEffect(() => {
+    if (demo) return;
     if (firstStep.current) { firstStep.current = false; return; }
-    headingRef.current?.focus({ preventScroll: true });
-    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [stepIdx]);
+    // Every advance/back/skip lands at the top of the new question
+    // with focus on its heading, never mid-page with focus lost.
+    const heading = headingRef.current;
+    heading?.focus({ preventScroll: true });
+    (heading?.closest('section') ?? heading)?.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }, [demo, stepIdx, step]);
 
   /* Persist answers + step on every change (gate PII never saved). */
   const skipSave = useRef(false);
@@ -782,7 +788,7 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
   const result = calculate(inputs, included, effective);
   const ranking = pareto(result.detail, included);
   const covered = selected.filter((k) => quiz[k] === 'covered');
-  const adsInfo = adsInsight(Number(ads.spend) || 0, Number(ads.leads) || 0, Number(ads.missed) || 0);
+  const adsInfo = adsInsight(parseAmount(ads.spend) || 0, parseAmount(ads.leads) || 0, parseAmount(ads.missed) || 0);
 
   function setInput(id: InputId, value: number) {
     touched.current.add(id);
@@ -815,7 +821,7 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
     setSelected((prev) => TRACKS.filter((k) => (k === track ? on : prev.includes(k))));
   }
 
-  function goNext() {
+  function goContinue() {
     if (step === 'picker' && selected.length === 0) {
       setPickerError(t.pickError);
       document.getElementById('calc-track-missed')?.focus();
@@ -827,10 +833,10 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
 
   /*
    * Navigation rule (quiz + signup): single-select questions
-   * auto-advance on tap and show no Next/Continue button;
-   * multi-select (picker) and text/number/slider steps keep Next.
+   * auto-advance on tap and show no Continue button;
+   * multi-select (picker) and text/number/slider steps keep Continue.
    * Optional single-select steps (crew/revenue/who/locations) show
-   * Skip instead of Next. Demo (/calc) is all-on-one-page: no advance.
+   * Skip instead of Continue. Demo (/calc) is all-on-one-page: no advance.
    * Answering only inserts/removes steps after the current one
    * (who/locations, covered-track fields, branch fields, ads missed),
    * and result always stays last, so current index + 1 is the next
@@ -964,8 +970,8 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
 
   function adsLine(): string {
     if (!adsInfo) return '';
-    const spend = Number(ads.spend) || 0;
-    const leads = Number(ads.leads) || 0;
+    const spend = parseAmount(ads.spend) || 0;
+    const leads = parseAmount(ads.leads) || 0;
     if (lang === 'es') {
       return `Anuncios: ${money(spend)} al mes, ${count(leads)} clientes${adsInfo.costPerLead ? `, cerca de ${money(adsInfo.costPerLead)} por cliente` : ''}. Usted estima ${count(adsInfo.missedCapped)} perdidos al mes${adsInfo.waste ? `, cerca de ${money(adsInfo.waste)} al mes de gasto en anuncios que se pierde` : ''}.`;
     }
@@ -1113,18 +1119,25 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
         <div className="calc-field-label">
           <span id={`${rangeId}-label`}>{label}</span>
           <span className="calc-num">
-            {def.unit === '$' ? '$' : ''}
-            <input
-              id={numId}
-              type="number"
-              min={0}
-              step={def.step}
-              inputMode="numeric"
-              value={Number.isFinite(value) ? value : 0}
-              aria-label={`${label} (${lang === 'es' ? 'número' : 'number'})`}
-              onChange={(e) => setInput(def.id, parseFloat(e.target.value))}
-            />
-            {def.unit !== '$' ? unitText : ''}
+            {def.unit === '$' ? (
+              <CurrencyInput
+                id={numId}
+                className="calc-currency-input"
+                value={Number.isFinite(value) ? value : 0}
+                aria-label={`${label} (${lang === 'es' ? 'número' : 'number'})`}
+                onValueChange={(n) => setInput(def.id, n ?? 0)}
+              />
+            ) : (
+              <>
+                <NumberInput
+                  id={numId}
+                  value={Number.isFinite(value) ? value : 0}
+                  aria-label={`${label} (${lang === 'es' ? 'número' : 'number'})`}
+                  onValueChange={(n) => setInput(def.id, n ?? 0)}
+                />
+                {unitText}
+              </>
+            )}
           </span>
         </div>
         <input
@@ -1214,8 +1227,8 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
     setAds((prev) => ({ ...prev, [key]: value }));
     // Live: ad leads prefill speed-to-lead leads until edited by hand.
     if (key === 'leads' && selected.includes('speed') && !touched.current.has('webLeads')) {
-      const n = parseFloat(value);
-      if (Number.isFinite(n) && n > 0) {
+      const n = parseAmount(value);
+      if (n !== null && n > 0) {
         setInputs((prev) => ({ ...prev, webLeads: n }));
       }
     }
@@ -1230,19 +1243,19 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
         <div className="calc-ads-grid">
           <label>
             {t.adsSpend}
-            <input type="number" min={0} step={50} inputMode="numeric" placeholder="1000"
-              value={ads.spend} onChange={(e) => setAdsField('spend', e.target.value)} />
+            <CurrencyInput allowEmpty placeholder="$1,000.00"
+              value={ads.spend} onValueChange={(_n, text) => setAdsField('spend', text)} />
           </label>
           <label>
             {t.adsLeads}
-            <input type="number" min={0} step={1} inputMode="numeric" placeholder="40"
-              value={ads.leads} onChange={(e) => setAdsField('leads', e.target.value)} />
+            <NumberInput allowEmpty integer placeholder="40"
+              value={ads.leads} onValueChange={(_n, text) => setAdsField('leads', text)} />
           </label>
           {branch.adsCapture !== 'none' && (
             <label>
               {t.adsMissed}
-              <input type="number" min={0} step={1} inputMode="numeric" placeholder="10"
-                value={ads.missed} onChange={(e) => setAdsField('missed', e.target.value)} />
+              <NumberInput allowEmpty integer placeholder="10"
+                value={ads.missed} onValueChange={(_n, text) => setAdsField('missed', text)} />
             </label>
           )}
           <label>
@@ -1288,9 +1301,13 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
         <div className="calc-ads-grid">
           <label>
             {label}
-            <input type="number" min={0} step={key === 'spend' ? 50 : 1} inputMode="numeric"
-              placeholder={key === 'spend' ? '1000' : key === 'leads' ? '40' : '10'}
-              value={ads[key]} onChange={(e) => setAdsField(key, e.target.value)} />
+            {key === 'spend' ? (
+              <CurrencyInput allowEmpty placeholder="$1,000.00"
+                value={ads.spend} onValueChange={(_n, text) => setAdsField('spend', text)} />
+            ) : (
+              <NumberInput allowEmpty integer placeholder={key === 'leads' ? '40' : '10'}
+                value={ads[key]} onValueChange={(_n, text) => setAdsField(key, text)} />
+            )}
           </label>
         </div>
       </section>
@@ -1306,16 +1323,12 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
         <label htmlFor="calc-missed-month">
           <span>{t.missedMonth}</span>
           <span className="calc-num">
-            <input
+            <NumberInput
               id="calc-missed-month"
-              type="number"
-              min={0}
-              step={1}
-              inputMode="numeric"
+              integer
               value={Math.round(inputs.missed * DAYS_PER_MONTH)}
-              onChange={(e) => {
-                const m = parseFloat(e.target.value);
-                if (Number.isFinite(m)) {
+              onValueChange={(m) => {
+                if (m !== null) {
                   touched.current.add('missed');
                   setInputs((prev) => ({
                     ...prev,
@@ -1660,17 +1673,30 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
     ) => (
       <label htmlFor={`calc-gate-${key}`}>
         {label}
-        <input
-          id={`calc-gate-${key}`}
-          ref={(el) => { gateRefs.current[key] = el; }}
-          type={type}
-          autoComplete={autoComplete}
-          required={required}
-          aria-invalid={gateInvalid[key] ? true : undefined}
-          aria-describedby={gateError && gateInvalid[key] ? 'calc-gate-error' : undefined}
-          value={gate[key]}
-          onChange={(e) => setGate((g) => ({ ...g, [key]: e.target.value }))}
-        />
+        {key === 'phone' ? (
+          <PhoneInput
+            id={`calc-gate-${key}`}
+            ref={(el) => { gateRefs.current[key] = el; }}
+            autoComplete={autoComplete}
+            required={required}
+            aria-invalid={gateInvalid[key] ? true : undefined}
+            aria-describedby={gateError && gateInvalid[key] ? 'calc-gate-error' : undefined}
+            value={gate.phone}
+            onValueChange={(phone) => setGate((g) => ({ ...g, phone }))}
+          />
+        ) : (
+          <input
+            id={`calc-gate-${key}`}
+            ref={(el) => { gateRefs.current[key] = el; }}
+            type={type}
+            autoComplete={autoComplete}
+            required={required}
+            aria-invalid={gateInvalid[key] ? true : undefined}
+            aria-describedby={gateError && gateInvalid[key] ? 'calc-gate-error' : undefined}
+            value={gate[key]}
+            onChange={(e) => setGate((g) => ({ ...g, [key]: e.target.value }))}
+          />
+        )}
       </label>
     );
     return (
@@ -1984,8 +2010,8 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
               </button>
             )}
             {step !== 'result' && !isSingleSelectStep(step) && (
-              <button type="button" className="calc-next" onClick={goNext}>
-                {stepIdx === steps.length - 2 ? t.seeResult : t.next}
+              <button type="button" className="calc-continue" onClick={goContinue}>
+                {t.continueLabel}
               </button>
             )}
           </nav>

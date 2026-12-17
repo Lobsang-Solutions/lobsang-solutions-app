@@ -16,6 +16,7 @@ import {
   type FbMediaType,
 } from '../admin/fbLeadConfig';
 import '../admin/fbLeadConfig.css';
+import { CurrencyInput, NumberInput, PhoneInput } from '../forms/FormattedInputs';
 
 /**
  * FB Lead Master client config form (prototype, Dec 15, 2026).
@@ -81,14 +82,12 @@ export default function FbLeadConfigPage() {
     setConfig((c) => ({ ...c, [key]: value }));
     setStatus('');
   }
-  function setNum(key: 'ageMin' | 'ageMax' | 'dailyBudget' | 'days' | 'adSetCount' | 'minMissedCallsPerWeek' | 'minMonthlyRevenue', raw: string) {
-    const n = Number(raw);
-    set(key, Number.isFinite(n) ? n : 0);
+  function setNum(key: 'ageMin' | 'ageMax' | 'dailyBudget' | 'days' | 'adSetCount' | 'minMissedCallsPerWeek' | 'minMonthlyRevenue', n: number | null) {
+    set(key, n ?? 0);
   }
-  function setTiming(index: number, raw: string) {
-    const n = Number(raw);
+  function setTiming(index: number, n: number | null) {
     const next = [...config.timingDays] as FbLeadConfig['timingDays'];
-    next[index] = Number.isFinite(n) ? n : 0;
+    next[index] = n ?? 0;
     set('timingDays', next);
   }
 
@@ -175,7 +174,7 @@ export default function FbLeadConfigPage() {
               <label>Business name<input value={config.businessName} onChange={(e) => set('businessName', e.target.value)} required /></label>
               <label>Owner first name<input value={config.ownerFirstName} onChange={(e) => set('ownerFirstName', e.target.value)} required /></label>
               <label>Assistant name<input value={config.assistantName} onChange={(e) => set('assistantName', e.target.value)} placeholder="your assistant" /></label>
-              <label>Business phone<input value={config.phone} onChange={(e) => set('phone', e.target.value)} inputMode="tel" required /></label>
+              <label>Business phone<PhoneInput value={config.phone} onValueChange={(phone) => set('phone', phone)} required /></label>
               <label>Trade
                 <select value={config.trade} onChange={(e) => set('trade', e.target.value)}>
                   <option value="home services">home services</option>
@@ -254,11 +253,11 @@ export default function FbLeadConfigPage() {
             <legend>Targeting and budget</legend>
             <div className="fbc-fields">
               <label className="fbc-wide">Targeting locations<input value={config.targetingLocations} onChange={(e) => set('targetingLocations', e.target.value)} /></label>
-              <label>Age min<input type="number" min={18} max={65} value={config.ageMin} onChange={(e) => setNum('ageMin', e.target.value)} /></label>
-              <label>Age max<input type="number" min={18} max={65} value={config.ageMax} onChange={(e) => setNum('ageMax', e.target.value)} /></label>
-              <label>Daily budget per ad set, $<input type="number" min={0} step={1} value={config.dailyBudget} onChange={(e) => setNum('dailyBudget', e.target.value)} /></label>
-              <label>Days<input type="number" min={0} step={1} value={config.days} onChange={(e) => setNum('days', e.target.value)} /></label>
-              <label>Ad sets<input type="number" min={0} step={1} value={config.adSetCount} onChange={(e) => setNum('adSetCount', e.target.value)} /></label>
+              <label>Age min<NumberInput integer value={config.ageMin} onValueChange={(n) => setNum('ageMin', n)} /></label>
+              <label>Age max<NumberInput integer value={config.ageMax} onValueChange={(n) => setNum('ageMax', n)} /></label>
+              <label>Daily budget per ad set<CurrencyInput value={config.dailyBudget} onValueChange={(n) => setNum('dailyBudget', n)} /></label>
+              <label>Days<NumberInput integer value={config.days} onValueChange={(n) => setNum('days', n)} /></label>
+              <label>Ad sets<NumberInput integer value={config.adSetCount} onValueChange={(n) => setNum('adSetCount', n)} /></label>
             </div>
             <p className="fbc-total" aria-live="polite">
               Total max spend: <strong>{money(totalMaxSpend(config))}</strong>
@@ -269,12 +268,12 @@ export default function FbLeadConfigPage() {
           <fieldset>
             <legend>Qualification and timing</legend>
             <div className="fbc-fields">
-              <label>Min missed calls / week<input type="number" min={0} step={1} value={config.minMissedCallsPerWeek} onChange={(e) => setNum('minMissedCallsPerWeek', e.target.value)} /></label>
-              <label>Min monthly revenue, $<input type="number" min={0} step={100} value={config.minMonthlyRevenue} onChange={(e) => setNum('minMonthlyRevenue', e.target.value)} /></label>
-              <label>Instant, day<input type="number" min={0} step={1} value={config.timingDays[0]} onChange={(e) => setTiming(0, e.target.value)} /></label>
-              <label>Follow-up 1, day<input type="number" min={0} step={1} value={config.timingDays[1]} onChange={(e) => setTiming(1, e.target.value)} /></label>
-              <label>Follow-up 2, day<input type="number" min={0} step={1} value={config.timingDays[2]} onChange={(e) => setTiming(2, e.target.value)} /></label>
-              <label>Follow-up 3, day<input type="number" min={0} step={1} value={config.timingDays[3]} onChange={(e) => setTiming(3, e.target.value)} /></label>
+              <label>Min missed calls / week<NumberInput integer value={config.minMissedCallsPerWeek} onValueChange={(n) => setNum('minMissedCallsPerWeek', n)} /></label>
+              <label>Min monthly revenue<CurrencyInput value={config.minMonthlyRevenue} onValueChange={(n) => setNum('minMonthlyRevenue', n)} /></label>
+              <label>Instant, day<NumberInput integer value={config.timingDays[0]} onValueChange={(n) => setTiming(0, n)} /></label>
+              <label>Follow-up 1, day<NumberInput integer value={config.timingDays[1]} onValueChange={(n) => setTiming(1, n)} /></label>
+              <label>Follow-up 2, day<NumberInput integer value={config.timingDays[2]} onValueChange={(n) => setTiming(2, n)} /></label>
+              <label>Follow-up 3, day<NumberInput integer value={config.timingDays[3]} onValueChange={(n) => setTiming(3, n)} /></label>
             </div>
             <div className="fbc-checks">
               <label><input type="checkbox" checked={config.waitlistUnderRevenue} onChange={(e) => set('waitlistUnderRevenue', e.target.checked)} /> Waitlist owners under revenue threshold</label>

@@ -3,7 +3,7 @@
 .pilot .bar{height:6px;background:#e3edf5;border-radius:99px;overflow:hidden}
 .pilot .bar i{display:block;height:100%;background:#0f6fd0;transition:width .3s}
 .pilot .meta{color:#5a7488;font-size:14px;margin:10px 0 28px}
-.pilot h1,.pilot h2{font-size:clamp(26px,6vw,34px);line-height:1.2;font-weight:650;margin:0 0 10px;text-wrap:balance}
+.pilot h1,.pilot h2{scroll-margin-top:96px;font-size:clamp(26px,6vw,34px);line-height:1.2;font-weight:650;margin:0 0 10px;text-wrap:balance}
 .pilot .help{color:#5a7488;font-size:17px;line-height:1.5;margin:0 0 20px}
 .pilot input,.pilot textarea{width:100%;font-size:18px;padding:14px 16px;border:1.5px solid #c4d6e4;border-radius:12px;background:#fff}
 .pilot input:focus,.pilot textarea:focus{outline:3px solid #188bf6;outline-offset:1px;border-color:#188bf6}
@@ -23,9 +23,11 @@
 .pilot .chips{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 16px}
 .pilot .chip{font-size:16px;font-weight:600;padding:12px 18px;min-height:50px;background:#fff;border:1.5px solid #c4d6e4;border-radius:99px;cursor:pointer;color:#16324a}
 .pilot .chip:hover{border-color:#188bf6;background:#f2f8fe}
-.pilot .chip[aria-pressed="true"]{background:#0f6fd0;border-color:#0f6fd0;color:#fff}
+.pilot .chip[aria-pressed="true"],.pilot .chip.selected{background:#0f6fd0;border-color:#0f6fd0;color:#fff;font-weight:700}
 .pilot .chip:focus-visible,.pilot select:focus-visible{outline:3px solid #188bf6;outline-offset:2px}
 .pilot .finish-later{margin:22px 0 0;padding-top:14px;border-top:1px solid #e3edf5;text-align:center}
 .pilot .small-link{font-size:14px;color:#5a7488;text-decoration:underline;min-height:44px}
 
 .pilot button.primary:disabled{opacity:.45;cursor:not-allowed}
+
+@media(hover:none){.pilot .chip:hover{background:#fff;border-color:#c4d6e4}.pilot .chip.selected:hover,.pilot .chip[aria-pressed="true"]:hover{background:#0f6fd0;border-color:#0f6fd0}}

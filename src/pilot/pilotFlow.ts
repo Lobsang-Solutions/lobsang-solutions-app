@@ -7,6 +7,8 @@
  * only when relevant (external calendar, phone system, chosen services),
  * so setup is collected once and onboarding is only secure connect/A2P.
  * Mirror of leads/self-serve-pilot-dec16/flow.js. */
+import { formatCurrency, formatPhoneInput, normalizePhoneNumber, parseAmount } from '../forms/format.ts';
+
 export type Phase = 'required' | 'optional' | 'conditional' | 'agree';
 export interface Step { key: string; phase: Phase; type: string; options?: string[] }
 export const REQUIRED = ['ownerName','businessName','phone','email','servicesDo','days','openTime','closeTime','area','customerNumber','typedName'];
@@ -115,10 +117,9 @@ export function stepApplies(step: Step, data: Data): boolean {
   }
 }
 export function visibleSteps(data: Data): Step[] { return STEPS.filter((s) => stepApplies(s, data)); }
+/** US default (+1); leading +/00 international numbers are preserved. */
 export function normalizePhone(p: unknown): string | null {
-  const d = String(p ?? '').replace(/\D/g, '');
-  if (d.length === 11 && d[0] === '1') return '+1' + d.slice(1);
-  return d.length === 10 ? '+1' + d : null;
+  return normalizePhoneNumber(p);
 }
 const emailOk = (v: unknown) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v || ''));
 export function validateStep(step: Step, data: Data): string[] {
@@ -238,6 +239,8 @@ export function applyDefaults(data: Data, lang: string): Data {
   if (d.emergencyTransfer === 'transfer' && !d.transferNumber) d.transferNumber = String(d.phone || '');
   if (d.forwardOk === 'yes' && !d.ringSeconds) d.ringSeconds = '20';
   if (d.calendarUseSignupEmail === true && !d.calendarAccountEmail) d.calendarAccountEmail = String(d.email || '');
+  for (const k of ['phone', 'customerNumber', 'transferNumber', 'phoneSystemNumber'])
+    if (d[k]) d[k] = formatPhoneInput(d[k]);
   return d;
 }
 export function prefill(params: Record<string, string>): Data {
@@ -247,6 +250,7 @@ export function prefill(params: Record<string, string>): Data {
     monthlyLeak:'monthlyLeak', calculatorAnswers:'calculatorAnswers' };
   const out: Data = {};
   for (const k in map) if (params[k] && params[k].trim()) out[map[k]] = params[k].trim();
+  if (out.phone) out.phone = formatPhoneInput(out.phone);
   // All calculator/quiz values prefill editable fields; unknown stays blank.
   const trackMap: Record<string, string> = { missed: 'missed-calls', voice: 'after-hours', reviews: 'reviews', quotes: 'quote-follow-up', crm: 'database-reactivation', speed: 'speed-to-lead' };
   const tracks = (params.tracks || params.biggestLeak || '').split(',').map((x) => trackMap[x.trim()] || x.trim()).filter(Boolean);
@@ -258,8 +262,9 @@ export function prefill(params: Record<string, string>): Data {
     else { out.trade = 'Other'; out.tradeOther = niche; }
     out.servicesDo = niche;
   }
-  if (params.jobValue && Number(params.jobValue) > 0)
-    out.prices = 'Average job: $' + Number(params.jobValue).toLocaleString('en-US');
+  const jobValue = parseAmount(params.jobValue);
+  if (jobValue !== null && jobValue > 0)
+    out.prices = 'Average job: ' + formatCurrency(jobValue);
   return out;
 }
 export function progress(idx: number, total: number = STEPS.length) {

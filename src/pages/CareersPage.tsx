@@ -5,6 +5,8 @@ import { JOB_CATEGORIES, JOBS, OPEN_JOBS, type Job } from '../data/jobs';
 import { useLang, type Translator } from '../i18n';
 import { EMAIL, SITE_URL } from '../site';
 import '../careers.css';
+import { NumberInput, PhoneInput } from '../forms/FormattedInputs';
+import { parseAmount } from '../forms/format';
 
 /**
  * Careers: data-driven job list + apply form, at parity with the live
@@ -322,7 +324,7 @@ export default function CareersPage() {
       next.email = t('careers.errorEmail');
     if (!form.auth) next.auth = t('careers.errorAuth');
     if (form.years.trim()) {
-      const years = Number(form.years);
+      const years = parseAmount(form.years) ?? NaN;
       if (!Number.isFinite(years) || years < 0 || years > 60)
         next.years = t('careers.errorYears');
     }
@@ -571,12 +573,10 @@ export default function CareersPage() {
 
               <div className="careers-field">
                 <label htmlFor="careers-phone">{t('careers.fieldPhone')}</label>
-                <input
+                <PhoneInput
                   id="careers-phone"
-                  type="tel"
-                  autoComplete="tel"
                   value={form.phone}
-                  onChange={(e) => setField('phone', e.target.value)}
+                  onValueChange={(phone) => setField('phone', phone)}
                 />
               </div>
               <div className="careers-field">
@@ -610,14 +610,12 @@ export default function CareersPage() {
               </div>
               <div className="careers-field">
                 <label htmlFor="careers-years">{t('careers.fieldYears')}</label>
-                <input
+                <NumberInput
                   id="careers-years"
-                  type="number"
-                  min={0}
-                  max={60}
-                  inputMode="numeric"
+                  allowEmpty
+                  integer
                   value={form.years}
-                  onChange={(e) => setField('years', e.target.value)}
+                  onValueChange={(_n, text) => setField('years', text)}
                   {...errorProps('years')}
                 />
                 {fieldError('years')}

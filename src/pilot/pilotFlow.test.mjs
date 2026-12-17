@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { STEPS, OPTIONAL, DAYS, CITIES, TRADES, SERVICES, visibleSteps, ownerActions, toggleList, validateStep, validateAll, laterItems, applyDefaults, prefill, progress } from './pilotFlow.ts';
+import { STEPS, OPTIONAL, DAYS, CITIES, TRADES, SERVICES, visibleSteps, ownerActions, toggleList, hasItem, normalizePhone, validateStep, validateAll, laterItems, applyDefaults, prefill, progress } from './pilotFlow.ts';
 let n=0; const t=(name,fn)=>{fn();n++;console.log('ok -',name);};
 const minimal={ownerName:'A',businessName:'Shop',phone:'5125550100',email:'a@e.com',servicesDo:'HVAC',
  days:'Mon-Fri',openTime:'08:00',closeTime:'17:00',area:'Austin',customerNumber:'5125550100',
@@ -32,7 +32,7 @@ t('external calendar conditional details+permission, default GoHighLevel',()=>{
  assert.ok(validateAll(ext).includes('bookingLink'));
  assert.deepEqual(validateAll({...ext,calendarUseSignupEmail:true,calendarPermission:true}),[]);
  assert.ok(applyDefaults(minimal,'en').calendarProvider.includes('GoHighLevel'));
- assert.equal(applyDefaults(ext,'en').phoneSystemNumber,ext.customerNumber);});
+ assert.equal(applyDefaults(ext,'en').phoneSystemNumber,'+1 (512) 555-0100');});
 t('services multi-select + reviews conditional GBP/permission',()=>{
  assert.ok(SERVICES.includes('database-reactivation')&&SERVICES.includes('speed-to-lead'));
  const rev={...minimal,servicesInterested:'missed-calls, reviews'};
@@ -70,5 +70,34 @@ t('split conditional follow-ups validate same fields, EN/ES headings for every s
  assert.deepEqual(validateAll(done),[]);
  const q=JSON.parse(readFileSync(new URL('./questions.json',import.meta.url),'utf8'));
  for(const lang of ['en','es']) for(const st of STEPS) assert.ok(q[lang][st.key]?.[0],lang+' '+st.key);
+});
+
+t('Q6 services pills toggle select/deselect by exact token',()=>{
+ // Question 6 (servicesDo): tap selects, tap again deselects, visual
+ // state is exact-token hasItem + selected class, never substring.
+ assert.equal(STEPS[5].key,'servicesDo');
+ let v=toggleList('','Repairs'); assert.equal(v,'Repairs'); assert.ok(hasItem(v,'Repairs'));
+ v=toggleList(v,'Installs'); assert.equal(v,'Repairs, Installs');
+ v=toggleList(v,'Repairs'); assert.equal(v,'Installs'); assert.ok(!hasItem(v,'Repairs'));
+ v=toggleList(v,'Installs'); assert.equal(v,''); assert.ok(!hasItem(v,'Installs'));
+ // Typed free text containing a pill word does not fake-select it and
+ // cannot trap it selected: add then remove returns to the typed text.
+ const typed='Repairs and installs for HVAC';
+ assert.ok(!hasItem(typed,'Repairs'));
+ assert.equal(toggleList(toggleList(typed,'Repairs'),'Repairs'),typed);
+ const page=readFileSync(new URL('../pages/PilotSignupPage.tsx',import.meta.url),'utf8');
+ assert.match(page,/hasItem\(data\.servicesDo, c\) \? ' selected'/);
+ assert.match(page,/aria-pressed=\{hasItem\(data\.servicesDo, c\)\}/);
+ assert.doesNotMatch(page,/servicesDo \|\| ''\)\.includes\(c\)/);
+ const css=readFileSync(new URL('./pilot.css',import.meta.url),'utf8');
+ assert.match(css,/\.chip\.selected/);
+});
+t('phone prefill/defaults formatted, international validates',()=>{
+ assert.equal(prefill({phone:'5125550100'}).phone,'+1 (512) 555-0100');
+ assert.equal(prefill({phone:'+44 20 7946 0958'}).phone,'+44 20 7946 0958');
+ assert.equal(prefill({jobValue:'$1,234.50'}).prices,'Average job: $1,234.50');
+ assert.equal(normalizePhone('+52 55 1234 5678'),'+525512345678');
+ assert.deepEqual(validateStep(STEPS.find(s=>s.key==='phone'),{phone:'+44 20 7946 0958'}),[]);
+ assert.equal(applyDefaults({...minimal,phone:'5125550100'},'en').phone,'+1 (512) 555-0100');
 });
 console.log(n+' pass');

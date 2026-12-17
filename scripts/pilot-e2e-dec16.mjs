@@ -45,12 +45,12 @@ const T = {
     mon:'Mon', sat:'Sat', reviews:'More Google reviews', missed:'Missed calls (free pilot)',
     have:'I have one', housecall:'Housecall Pro', ring:'20 seconds', useEmail:'Use my signup email',
     alertBoth:'Text and email', langBoth:'English and Spanish', done:'You are signed up',
-    checklist:'Grant Google reviews access', submit:'Sign up for my free pilot', typed:'Type your full name' },
+    checklist:'Grant Google reviews access', submit:'Sign up for my free pilot', typed:'Type your full name', pill1:'Repairs', pill2:'Installs' },
   es: { signup:'Registrarse', start:'Empezar', cont:'Continuar', skip:'Omitir por ahora', yes:'Sí',
     mon:'Lun', sat:'Sáb', reviews:'Más reseñas en Google', missed:'Llamadas perdidas (piloto gratis)',
     have:'Tengo uno', housecall:'Housecall Pro', ring:'20 segundos', useEmail:'Usar mi correo de registro',
     alertBoth:'Texto y correo', langBoth:'Inglés y español', done:'Ya está registrado',
-    checklist:'Dar acceso a reseñas en Google', submit:'Registrarme en mi piloto gratis', typed:'Escriba su nombre completo' },
+    checklist:'Dar acceso a reseñas en Google', submit:'Registrarme en mi piloto gratis', typed:'Escriba su nombre completo', pill1:'Reparaciones', pill2:'Instalaciones' },
 };
 const browser = await chromium.launch();
 try {
@@ -79,6 +79,11 @@ try {
       await page.goto(`${base}/pilot-signup?lang=${lang}`, { waitUntil:'domcontentloaded' });
       await page.evaluate(() => localStorage.clear()); await page.reload({ waitUntil:'domcontentloaded' });
       await page.getByRole('button', { name:t.start, exact:true }).click();
+      const startFocus = await page.evaluate(() => {
+        const h = document.querySelector('.pilot h2');
+        return { focused: document.activeElement === h, top: h.getBoundingClientRect().top };
+      });
+      check(`${tag} advance focuses question at top`, startFocus.focused && startFocus.top >= 60 && startFocus.top < 260, JSON.stringify(startFocus));
       let langOk=false, alertOk=false, svcShot=false;
       for (let i=0;i<90;i++) {
         const h = (await page.locator('.pilot h2').first().innerText().catch(()=>'')) || '';
@@ -93,15 +98,48 @@ try {
           await clickText(t.yes);
         }
         else if (/Business name|Nombre del negocio/.test(h)) { await page.locator('.pilot input').first().fill('Test Shop LLC'); await cont(); }
-        else if (/mobile|celular/.test(h)) { await page.locator('.pilot input').first().fill('512-555-0100'); await cont(); }
+        else if (/mobile|celular/.test(h)) {
+          const phoneInput = page.locator('.pilot input').first();
+          await phoneInput.fill('512-555-0100');
+          check(`${tag} phone US +1 mask + tel keypad`,
+            (await phoneInput.inputValue()) === '+1 (512) 555-0100'
+            && (await phoneInput.getAttribute('type')) === 'tel'
+            && (await phoneInput.getAttribute('inputmode')) === 'tel',
+            await phoneInput.inputValue());
+          await cont(); }
         else if (/email|correo/.test(h) && !/calendar|calendario/.test(h)) { await page.locator('.pilot input').first().fill('test@example.com'); await cont(); }
-        else if (/services do you do|servicios hace/.test(h)) { await page.locator('.pilot textarea').fill('HVAC repair'); await cont(); }
+        else if (/services do you do|servicios hace/.test(h)) {
+          // Question 6 pills: tap selects (filled + aria-pressed), tap
+          // again deselects, second pill independent.
+          const pill1 = page.getByRole('button', { name:t.pill1, exact:true });
+          const pill2 = page.getByRole('button', { name:t.pill2, exact:true });
+          const pillState = async (pill) => pill.evaluate((el) => ({
+            pressed: el.getAttribute('aria-pressed'),
+            selected: el.classList.contains('selected'),
+            bg: getComputedStyle(el).backgroundColor,
+          }));
+          await pill1.click();
+          let st = await pillState(pill1);
+          check(`${tag} Q6 pill tap selects visual state`, st.pressed === 'true' && st.selected && st.bg === 'rgb(15, 111, 208)', JSON.stringify(st));
+          check(`${tag} Q6 pill value in textarea`, (await page.locator('.pilot textarea').inputValue()) === t.pill1, await page.locator('.pilot textarea').inputValue());
+          await pill1.click();
+          st = await pillState(pill1);
+          check(`${tag} Q6 pill tap again deselects visual state`, st.pressed === 'false' && !st.selected && st.bg !== 'rgb(15, 111, 208)', JSON.stringify(st));
+          check(`${tag} Q6 pill deselect clears value`, (await page.locator('.pilot textarea').inputValue()) === '', await page.locator('.pilot textarea').inputValue());
+          await pill1.click(); await pill2.click();
+          check(`${tag} Q6 two pills selected`, (await pillState(pill1)).pressed === 'true' && (await pillState(pill2)).pressed === 'true');
+          await pill2.click();
+          check(`${tag} Q6 deselect one keeps other`, (await pillState(pill1)).pressed === 'true' && (await pillState(pill2)).pressed === 'false');
+          await cont(); }
         else if (/days|días/.test(h)) {
           check(`${tag} days multi-select keeps Continue`, await page.getByRole('button',{name:t.cont,exact:true}).count() === 1);
           await clickText(t.mon); await clickText(t.sat); await cont(); }
         else if (/hours|horario/.test(h)) await cont();
         else if (/Where do you work|Dónde trabaja/.test(h)) { await clickText('Austin'); await clickText('Round Rock'); await cont(); }
-        else if (/customers call now|clientes ahora/.test(h)) { await page.locator('.pilot input').first().fill('5125550100'); await cont(); }
+        else if (/customers call now|clientes ahora/.test(h)) {
+          await page.locator('.pilot input').first().fill('5125550100');
+          check(`${tag} customer number +1 mask`, (await page.locator('.pilot input').first().inputValue()) === '+1 (512) 555-0100');
+          await cont(); }
         else if (/help with|le ayudamos/.test(h)) {
           check(`${tag} services multi-select keeps Continue`, await page.getByRole('button',{name:t.cont,exact:true}).count() === 1);
           await clickText(t.missed); await clickText(t.reviews);
@@ -144,6 +182,7 @@ try {
       const doneBody = await page.locator('.pilot').innerText();
       check(`${tag} signup done + owner checklist`, doneBody.includes(t.done) && doneBody.includes(t.checklist), doneBody.slice(0,200));
       check(`${tag} submitted to worker with agreements`, !!submitted && submitted.data.agreePilot === true && submitted.email === 'test@example.com', JSON.stringify(submitted||{}).slice(0,200));
+      check(`${tag} submitted phone formatted +1`, !!submitted && submitted.data.phone === '+1 (512) 555-0100', JSON.stringify(submitted?.data?.phone));
       check(`${tag} language Both label correct`, langOk);
       check(`${tag} alerts Both label correct`, alertOk);
       await page.screenshot({ path: join(shots,`react-pilot-confirm-${vp}-${lang}.png`) });
