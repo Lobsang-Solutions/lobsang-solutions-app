@@ -219,6 +219,8 @@
   color: var(--blue-dark, #0f6fd0);
   border: 2px solid var(--blue-dark, #0f6fd0);
 }
+.careers-btn-ghost::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;pointer-events:none;background:linear-gradient(105deg,transparent 0%,rgba(255,255,255,.16) 38%,rgba(245,197,66,.30) 50%,rgba(255,255,255,.16) 62%,transparent 100%);transform:translateX(-160%) skewX(-18deg);animation:lobsangShine 9s ease-in-out -4.5s infinite}
+@media(prefers-reduced-motion:reduce){.careers-btn-ghost::after{animation:none}}
 .careers-btn-ghost:hover {
   background: var(--blue-soft, #e8f3fe);
 }

@@ -75,10 +75,10 @@
 .calc-everything::after {
   content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 45%; pointer-events: none;
   background: linear-gradient(105deg, transparent 0%, rgba(255,255,255,.28) 38%, rgba(245,197,66,.55) 50%, rgba(255,255,255,.28) 62%, transparent 100%);
-  transform: translateX(-160%) skewX(-18deg); animation: calcEverythingShine 4.5s ease-in-out infinite;
+  transform: translateX(-160%) skewX(-18deg); animation: calcEverythingShine 9s ease-in-out infinite;
 }
 .calc-everything:hover, .calc-everything:focus-visible { background: #0f6fd0; border-color: #0f6fd0; }
-@keyframes calcEverythingShine { 0%, 72% { transform: translateX(-160%) skewX(-18deg); } 88%, 100% { transform: translateX(340%) skewX(-18deg); } }
+@keyframes calcEverythingShine { 0%, 78% { transform: translateX(-160%) skewX(-18deg); } 94%, 100% { transform: translateX(340%) skewX(-18deg); } }
 .calc-everything:focus-visible { outline: 3px solid #188bf6; outline-offset: 3px; }
 .calc-everything:active { transform: translateY(1px); }
 @media (prefers-reduced-motion: reduce) {
@@ -206,16 +206,19 @@
   pointer-events: none; z-index: 1;
   background: linear-gradient(105deg, transparent 0%, rgba(255,255,255,.28) 38%, rgba(245,197,66,.55) 50%, rgba(255,255,255,.28) 62%, transparent 100%);
   transform: translateX(-160%) skewX(-18deg);
-  animation: calcBtnShine 4.5s ease-in-out infinite;
+  animation: calcBtnShine 9s ease-in-out infinite;
 }
-@keyframes calcBtnShine { 0%, 72% { transform: translateX(-160%) skewX(-18deg); } 88%, 100% { transform: translateX(340%) skewX(-18deg); } }
+@keyframes calcBtnShine { 0%, 78% { transform: translateX(-160%) skewX(-18deg); } 94%, 100% { transform: translateX(340%) skewX(-18deg); } }
+/* White/secondary: softer gold, same slow cycle, offset phase. */
+.calc-secondary, .calc-cta .calc-book-alt { position: relative; overflow: hidden; isolation: isolate; }
+.calc-secondary::after, .calc-cta .calc-book-alt::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 45%; pointer-events: none; z-index: 1; background: linear-gradient(105deg, transparent 0%, rgba(255,255,255,.16) 38%, rgba(245,197,66,.30) 50%, rgba(255,255,255,.16) 62%, transparent 100%); transform: translateX(-160%) skewX(-18deg); animation: calcBtnShine 9s ease-in-out -4.5s infinite; }
 .calc-primary:focus-visible, .calc-book:focus-visible, .calc-nav button:focus-visible {
   outline: 3px solid var(--calc-blue); outline-offset: 3px;
 }
 .calc-primary:active, .calc-book:active, .calc-nav button:active:not(:disabled) { transform: translateY(1px); }
 @media (prefers-reduced-motion: reduce) {
   .calc-primary, .calc-book, .calc-nav button { transition: none; }
-  .calc-primary::after, .calc-book::after, .calc-nav button.calc-continue::after { animation: none; }
+  .calc-primary::after, .calc-book::after, .calc-nav button.calc-continue::after, .calc-secondary::after, .calc-cta .calc-book-alt::after { animation: none; }
   .calc-primary:active, .calc-book:active, .calc-nav button:active { transform: none; }
 }
 

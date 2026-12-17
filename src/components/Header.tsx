@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { bookingPropsForPath, phoneForPath, PILOT_SIGNUP_LIVE } from '../site';
+import { bookingPropsForPath, phoneForPath } from '../site';
 import { LangToggle, useLang, type TranslationKey } from '../i18n';
 
 export function scrollToSection(id: string) {
@@ -23,10 +23,8 @@ export default function Header() {
   const phone = phoneForPath(pathname);
   const { lang, setLang, t } = useLang();
   const isCareers = pathname === '/careers' || pathname.startsWith('/careers/');
-  /* Automation pilot signup only: never on enterprise/staffing/careers,
-     so audiences and numbers never mix. Preview route, submits nowhere. */
-  const showSignUp = PILOT_SIGNUP_LIVE && ['/', '/automation', '/missed-call-calculator', '/calc', '/audit', '/pilot-signup'].includes(pathname);
-  const signUpTo = lang === 'es' ? '/pilot-signup?lang=es' : '/pilot-signup';
+  /* No top Sign up button: it duplicated the Get started / start-pilot
+     CTA in the page body (calculator result, pilot page). */
   /* One label per audience, never mixed: enterprise project scoping,
      staffing talent planning, automation missed-call audit. */
   const bookLabel =
@@ -60,7 +58,6 @@ export default function Header() {
         </nav>
         <div className="header-actions">
           {phone ? <a className="header-phone" href={phone.tel}>{phone.display}</a> : null}
-          {showSignUp ? <Link className="btn btn-small header-signup" to={signUpTo} onClick={close}>{t('nav.signUp')}</Link> : null}
 {!isCareers ? <a className="btn btn-blue btn-small header-book" {...bookingProps} aria-label={bookLabel}>
             <span className="book-label-full">{bookLabel}</span>
             <span className="book-label-short" aria-hidden="true">{t('nav.bookCallShort')}</span>
@@ -93,7 +90,6 @@ export default function Header() {
           <a href="#contact" onClick={(e) => { e.preventDefault(); close(); scrollToSection('contact'); }}>
             {t('nav.contact')}
           </a>
-          {showSignUp ? <Link to={signUpTo} onClick={close}>{t('nav.signUp')}</Link> : null}
           {!isCareers ? <a {...bookingProps} onClick={close}>{bookLabel}</a> : null}
           {phone ? <a href={phone.tel} onClick={close}>{t('nav.call', { phone: phone.display })}</a> : null}
         </div>

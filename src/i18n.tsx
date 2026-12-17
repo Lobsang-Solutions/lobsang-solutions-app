@@ -1312,24 +1312,34 @@ export function useLang(): LangContextValue {
 /* ------------------------------------------------------------------ */
 
 const toggleGroupStyle: CSSProperties = {
+  /* Same compact pill as the live pages: 44px tall overall,
+     3px inset, active segment is its own pill. */
   display: 'inline-flex',
-  border: '1px solid rgba(255, 255, 255, 0.45)',
+  alignItems: 'center',
+  gap: 2,
+  border: '1px solid rgba(255, 255, 255, 0.35)',
   borderRadius: 999,
-  overflow: 'hidden',
+  padding: 3,
+  height: 44,
+  boxSizing: 'border-box',
   flexShrink: 0,
-  background: '#0e2f52',
+  background: 'rgba(255, 255, 255, 0.06)',
 };
 const toggleButtonStyle: CSSProperties = {
-  minWidth: 44,
-  minHeight: 44,
-  padding: '8px 14px',
+  minWidth: 40,
+  height: '100%',
+  padding: '0 10px',
+  borderRadius: 999,
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
   border: 'none',
   background: 'transparent',
   /* Explicit light color: 'inherit' picked up the navy body ink and
      made the unselected language invisible on the navy header. */
   color: '#d6deeb',
   font: 'inherit',
-  fontSize: 14,
+  fontSize: 13,
   fontWeight: 800,
   cursor: 'pointer',
 };

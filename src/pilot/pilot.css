@@ -12,7 +12,9 @@
 .pilot .choice[aria-pressed="true"]{background:#eaf4fe;border-color:#0f6fd0;font-weight:650}
 .pilot .nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px;align-items:center;position:sticky;bottom:0;background:#fff;padding:14px 0 10px;border-top:1px solid #e3edf5}
 .pilot .nav .spacer{flex:1}
-.pilot button.primary{background:#0f6fd0;color:#fff;border:0;border-radius:12px;padding:13px 24px;font-size:17px;font-weight:650;cursor:pointer;min-height:50px}
+.pilot button.primary{background:#0f6fd0;color:#fff;border:0;border-radius:12px;padding:13px 24px;font-size:17px;font-weight:650;cursor:pointer;min-height:50px;position:relative;overflow:hidden}
+.pilot button.primary::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;pointer-events:none;background:linear-gradient(105deg,transparent 0%,rgba(255,255,255,.28) 38%,rgba(245,197,66,.55) 50%,rgba(255,255,255,.28) 62%,transparent 100%);transform:translateX(-160%) skewX(-18deg);animation:lobsangShine 9s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.pilot button.primary::after{animation:none}}
 .pilot button.plain{background:none;border:0;color:#0f6fd0;font-size:16px;cursor:pointer;padding:12px 8px;min-height:48px}
 .pilot .offer{background:#eef6fe;border-radius:12px;padding:16px;line-height:1.55}
 .pilot .check{display:block;margin:16px 0;font-size:16px;line-height:1.45}

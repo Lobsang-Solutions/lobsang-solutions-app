@@ -42,7 +42,6 @@
   .header-book{white-space:nowrap;flex-shrink:0;padding:10px 14px;min-width:176px;justify-content:center;border-color:rgba(255,255,255,.35);box-shadow:0 2px 10px rgba(0,0,0,.25)}
   .book-label-short{display:none}
   .lang-toggle{flex-shrink:0}
-  .lang-toggle button{min-height:44px}
   .lang-toggle button[aria-pressed="false"]{color:#d6deeb}
   .lang-toggle button[aria-pressed="true"]{background:var(--blue-dark);color:#fff}
   .header-phone{color:#fff;text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap;padding:10px 4px;min-height:44px;display:inline-flex;align-items:center}
@@ -54,16 +53,18 @@
   .btn-small{padding:10px 18px;min-height:44px;font-size:15px;border-radius:10px}
   /* Lobsang button pattern v1 (Dec 15 2026): navy/blue/white, gold shine accent only.
      Primary: padding 11px 20px, radius 10px, min-height 48px, shadow, hover transition,
-     shine sweep 4.5s cycle (brief pass, then pause). Not stretched by default;
+     shine sweep 9s cycle (slow pass, then long pause). Not stretched by default;
      full-width only where a layout rule says so (mobile hero/doors/cta-band). */
   .btn{position:relative;overflow:hidden;padding:11px 20px;min-height:48px;border-radius:10px;box-shadow:0 2px 10px rgba(10,37,64,.18);transition:background-color .25s ease,border-color .25s ease,transform .15s ease,box-shadow .25s ease}
   .btn:hover{box-shadow:0 4px 14px rgba(10,37,64,.24)}
   .btn:active{transform:translateY(1px)}
   .btn:focus-visible{outline:3px solid #188bf6;outline-offset:3px}
   .btn:disabled,.btn[aria-disabled="true"]{opacity:.45;cursor:default;transform:none;box-shadow:none}
-  .btn-blue::after,.btn-primary::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;pointer-events:none;background:linear-gradient(105deg,transparent 0%,rgba(255,255,255,.28) 38%,rgba(245,197,66,.55) 50%,rgba(255,255,255,.28) 62%,transparent 100%);transform:translateX(-160%) skewX(-18deg);animation:lobsangShine 4.5s ease-in-out infinite}
-  @keyframes lobsangShine{0%,72%{transform:translateX(-160%) skewX(-18deg)}88%,100%{transform:translateX(340%) skewX(-18deg)}}
-  @media(prefers-reduced-motion:reduce){.btn{transition:none}.btn-blue::after,.btn-primary::after{animation:none}.btn:active{transform:none}}
+  .btn-blue::after,.btn-primary::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;pointer-events:none;background:linear-gradient(105deg,transparent 0%,rgba(255,255,255,.28) 38%,rgba(245,197,66,.55) 50%,rgba(255,255,255,.28) 62%,transparent 100%);transform:translateX(-160%) skewX(-18deg);animation:lobsangShine 9s ease-in-out infinite}
+  /* White/secondary buttons: same slow sweep, softer gold, offset phase. */
+  .btn-white::after,.btn-outline::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;pointer-events:none;background:linear-gradient(105deg,transparent 0%,rgba(255,255,255,.16) 38%,rgba(245,197,66,.30) 50%,rgba(255,255,255,.16) 62%,transparent 100%);transform:translateX(-160%) skewX(-18deg);animation:lobsangShine 9s ease-in-out -4.5s infinite}
+  @keyframes lobsangShine{0%,78%{transform:translateX(-160%) skewX(-18deg)}94%,100%{transform:translateX(340%) skewX(-18deg)}}
+  @media(prefers-reduced-motion:reduce){.btn{transition:none}.btn-blue::after,.btn-primary::after,.btn-white::after,.btn-outline::after{animation:none}.btn:active{transform:none}}
 
   .menu-btn{display:none;background:transparent;border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:10px;width:44px;height:44px;align-items:center;justify-content:center;cursor:pointer}
   .menu-btn svg{width:22px;height:22px}

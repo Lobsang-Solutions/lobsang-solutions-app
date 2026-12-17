@@ -209,7 +209,7 @@ check('button pattern CSS: radius10, 11x20, min48, gold shine, reduced motion', 
     assert.match(block, /min-height: 48px/, sel);
     assert.doesNotMatch(block, /width: 100%/, `${sel} stretched by default`);
   }
-  assert.match(css, /calcBtnShine 4\.5s/);
+  assert.match(css, /calcBtnShine 9s/);
   assert.match(css, /rgba\(245,197,66,\.55\)/); // gold shine only
   assert.match(css, /prefers-reduced-motion: reduce/);
   assert.match(css, /\.calc-primary:focus-visible/);
