@@ -259,6 +259,10 @@ body.public .subq-note{display:none!important}
 @keyframes lobsangShine{0%,72%{transform:translateX(-160%) skewX(-18deg)}88%,100%{transform:translateX(340%) skewX(-18deg)}}
 @media(prefers-reduced-motion:reduce){.btn,.gate button,.stepnav button,.qnav button{transition:none}.btn::after,#gateBtn::after,.stepnav button.next::after,.qnav button.qnext::after{animation:none}.btn:active,.gate button:active,.stepnav button:active,.qnav button:active{transform:none}}
 @media(max-width:760px){.btn,#gateBtn{width:100%;max-width:100%;box-sizing:border-box}}
+#codeRow #resendBtn{display:inline-block;background:none;border:none;box-shadow:none;color:#0f6fd0;text-decoration:underline;font-size:14px;font-weight:600;padding:8px 4px;min-height:44px;width:auto;cursor:pointer}
+#codeRow #resendBtn:hover{color:#0b5cab}
+#codeRow #resendBtn:disabled{opacity:.55;cursor:default}
+#codeRow .resendWrap{margin:4px 0 0;text-align:center}
 </style>
 
 <style>
@@ -293,7 +297,9 @@ body.public .subq-note{display:none!important}
 .total .ptrack{height:22px;background:rgba(255,255,255,.2)}
 .total .pfill{background:linear-gradient(90deg,#188bf6,#5db2ff);border-radius:999px}
 .total .pbar.top .pfill{background:linear-gradient(90deg,#1a9e54,#2fbf71)}
-.startBadge{display:inline-block;background:#2fbf71;color:#06281a;font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px;margin:2px 0 4px 8px;vertical-align:middle}
+.startBadge{display:inline-block;background:#2fbf71;color:#06281a;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;margin:0;vertical-align:middle;white-space:nowrap;line-height:1.5}
+.total .plab{gap:8px}.total .pamt{margin-left:auto;white-space:nowrap}
+@media(max-width:760px){.total .pareto{padding:16px}.total .plab{flex-direction:column;align-items:flex-start;gap:4px;font-size:15px}.total .pamt{margin-left:0;white-space:nowrap}.total .startBadge{font-size:11px;padding:2px 8px;white-space:nowrap;max-width:100%}}
 .total .btn{background:#fff;color:#0A2540;font-size:16px;padding:11px 20px;min-height:48px;border-radius:10px;display:flex;width:fit-content;margin:14px auto 0}
 .total .btn:hover{background:#0f6fd0;color:#fff}
 .total .pilotNext{color:#d6e7f7;font-size:15px;margin-top:14px;text-align:center}
@@ -442,7 +448,7 @@ body.unlocked.calc-result-step #gate{border:none;padding:8px 0;margin-bottom:8px
 </div>
 <button type="button" id="gateBtn">Open my email app and unlock</button>
 <div id="codeRow" style="display:none;margin-top:12px"><input id="gateCode" type="text" aria-label="6 digit code from your email" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 digit code from your email" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;font-size:18px;letter-spacing:4px;text-align:center">
-<button type="button" id="verifyBtn">Verify and unlock my breakdown</button></div>
+<button type="button" id="verifyBtn">Verify and unlock my breakdown</button><p class="resendWrap"><button type="button" id="resendBtn">Didn't get it? Send a new code</button></p></div>
 <p class="small" id="gateNote" role="alert">Nothing is captured until you send that email. We use your email only to follow up on your numbers. No spam.</p>
 <div id="copyBox"><textarea id="summaryText" aria-label="Your results summary" readonly></textarea><p style="margin-top:14px"><a class="btn" id="gateBookBtn" href="https://lobsangsolutions.com/discovery-call">Book your free setup</a></p><button type="button" id="copyBtn" aria-label="Copy summary" title="Copy summary">Copy summary</button>
 <div class="shareRow" aria-label="Share your results">
@@ -606,7 +612,7 @@ function summary(){
 }
 function applyLock(){
  document.body.classList.toggle('locked',!unlocked);document.body.classList.toggle('unlocked',unlocked);
- el('gateBtn').style.display=unlocked?'none':'';
+ el('gateBtn').style.display=(unlocked||window.__codeSent)?'none':'';
  el('copyBox').style.display=unlocked?'block':'none';
  if(unlocked){el('summaryText').value=summary();el('gateNote').textContent=DEMO?'Demo mode. Breakdown unlocked.':'Unlocked. Your report is ready below.';}
 }
@@ -614,7 +620,7 @@ var VERIFY_API='https://calc-verify.long-snow-aaab.workers.dev'; // Cloudflare W
 if(VERIFY_API){el('gateIntro').textContent='Your result is ready. Enter your name, business name and email, and we email you a 6 digit code. Enter the code to unlock the full breakdown by section. Phone is optional.';el('gateBtn').textContent='Email me a code to unlock';}
 function gateVals(){return{name:el('gateName').value.trim(),business:el('gateBusiness').value.trim(),email:el('gateEmail').value.trim(),phone:el('gatePhone').value.trim()};}
 function monthlyLeak(){var n=parseFloat(el('totMonth').textContent.replace(/[^0-9.]/g,''));return isFinite(n)?n:0;}
-el('gateBtn').addEventListener('click',function(){
+function sendCode(){
  var g=gateVals();
  if(!g.name||!g.business||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(g.email)){
   el('gateNote').textContent='Please add your name, business name and a valid email. Phone is optional.';
@@ -630,14 +636,16 @@ el('gateBtn').addEventListener('click',function(){
   location.href='mailto:contact@lobsangsolutions.com?subject='+encodeURIComponent('My revenue leak breakdown')+'&body='+encodeURIComponent(body);
   unlocked=true;try{sessionStorage.setItem('calcUnlocked','1')}catch(e){}applyLock();return;
  }
- el('gateBtn').disabled=true;el('gateNote').textContent='Sending your code...';
+ el('gateBtn').disabled=true;el('resendBtn').disabled=true;el('gateNote').textContent='Sending your code...';
  fetch(VERIFY_API+'/send-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:g.name,business:g.business,email:g.email,phone:g.phone,lang:(typeof lang!=='undefined'&&lang==='es')?'es':'en',niche:PRESETS[currentNiche].label,answers:summary(),monthlyLeak:monthlyLeak()})})
  .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d}})})
- .then(function(x){el('gateBtn').disabled=false;
-   if(x.ok){el('codeRow').style.display='block';el('gateNote').textContent='Code sent to '+g.email+'. Enter it above. It expires in 10 minutes.';el('gateCode').focus();}
+ .then(function(x){el('gateBtn').disabled=false;el('resendBtn').disabled=false;
+   if(x.ok){window.__codeSent=true;el('gateBtn').style.display='none';el('codeRow').style.display='block';el('gateNote').textContent='Code sent to '+g.email+'. Enter it above. It expires in 10 minutes.';el('gateCode').focus();}
    else el('gateNote').textContent=(x.d&&x.d.error)||'Could not send the code. Check the email and try again.';})
- .catch(function(){el('gateBtn').disabled=false;el('gateNote').textContent='Could not reach the verification service. Try again in a minute.';});
-});
+ .catch(function(){el('gateBtn').disabled=false;el('resendBtn').disabled=false;el('gateNote').textContent='Could not reach the verification service. Try again in a minute.';});
+}
+el('gateBtn').addEventListener('click',sendCode);
+el('resendBtn').addEventListener('click',sendCode);
 el('verifyBtn').addEventListener('click',function(){
  var g=gateVals(),code=el('gateCode').value.trim();
  if(!/^\d{6}$/.test(code)){el('gateNote').textContent='Enter the 6 digit code from your email.';el('gateCode').setAttribute('aria-invalid','true');el('gateCode').focus();return;}el('gateCode').removeAttribute('aria-invalid');
@@ -956,7 +964,7 @@ window.__renderPareto=function(){
  var max=r.rows[0].amt;
  var h='<h3>Where the money is leaking</h3>';
  r.rows.forEach(function(x,i){
-  h+='<div class="pbar'+(i===0?' top':'')+'"><div class="plab"><span>'+(i+1)+'. '+esc(x.label)+(i===0?'<span class="startBadge">Highest saving · Recommended</span>':'')+'</span><span>'+money(x.amt)+' / mo &middot; '+Math.round(x.pct)+'%</span></div>'
+  h+='<div class="pbar'+(i===0?' top':'')+'"><div class="plab"><span class="plabName">'+(i+1)+'. '+esc(x.label)+'</span>'+(i===0?'<span class="startBadge">Highest saving · Recommended</span>':'')+'<span class="pamt">'+money(x.amt)+' / mo &middot; '+Math.round(x.pct)+'%</span></div>'
    +'<div class="ptrack"><div class="pfill" style="width:'+Math.max(3,x.amt/max*100)+'%"></div></div></div>';
  });
  box.innerHTML=h;
@@ -1205,7 +1213,7 @@ var D={
 "Your result is ready. Enter your name, business name and email, and we email you a 6 digit code. Enter the code to unlock the full breakdown by section. Phone is optional.":"Su resultado está listo. Escriba su nombre, nombre de su negocio y correo, y le enviaremos un código de 6 dígitos. Escriba el código para desbloquear el detalle completo por sección. El teléfono es opcional.",
 "Your name":"Su nombre","Business name":"Nombre de su negocio","Your email":"Su correo","Phone (optional)":"Teléfono (opcional)",
 "Email me a code to unlock":"Enviarme un código para desbloquear","Open my email app and unlock":"Abrir mi correo y desbloquear","Calculator progress":"Progreso de la calculadora","Your results summary":"Resumen de sus resultados","Business name (for your PDF)":"Nombre del negocio (para su PDF)","Which email should we send it to? Just fill this form: your name, business and email below to get your result and full breakdown. Phone is optional.":"Su resultado está listo. Escriba su nombre, el nombre de su negocio y su correo. Esto abre su aplicación de correo con sus números ya escritos. Presione enviar allí y su detalle completo se desbloquea aquí. El teléfono es opcional.","6 digit code from your email":"Código de 6 dígitos de su correo",
-"Verify and unlock my breakdown":"Verificar y desbloquear mi detalle",
+"Verify and unlock my breakdown":"Verificar y desbloquear mi detalle","Didn't get it? Send a new code":"¿No lo recibió? Enviar un código nuevo",
 "We use your email only to send the code and follow up on your numbers. No spam.":"Usamos su correo solo para enviar el código y dar seguimiento a sus números. Sin spam.",
 "Copy summary":"Copiar resumen","Share":"Compartir","Share by email":"Compartir por correo","Share by text":"Compartir por mensaje","Copy link":"Copiar enlace",
 "Download PDF result":"Descargar resultado en PDF",
