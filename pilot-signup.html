@@ -1,0 +1,656 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Start your free 30-day pilot — Lobsang Solutions</title>
+<meta name="description" content="Start your free 30-day pilot. $0 setup, no card. A few simple questions and we activate your assistant.">
+<style>
+:root{--navy:#0A2540;--blue:#188bf6;--aa:#0f6fd0;--gold:#f5c542}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;color:var(--navy);background:#fbfcfe}
+header{background:#16324a;color:#fff;padding:16px 20px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+header b{color:#7cc4ff}.lang button{background:transparent;color:#fff;border:1px solid #7cc4ff;min-height:44px}
+main{max-width:680px;margin:0 auto;padding:20px 16px 48px}
+.card{background:transparent;border:0;padding:24px 4px;margin:16px 0}
+h1{font-size:clamp(26px,6vw,38px);line-height:1.15;text-wrap:balance;margin:.2em 0}
+h2.q{font-size:clamp(22px,5vw,30px);line-height:1.2;text-wrap:balance;margin:.3em 0}
+.kicker{color:var(--aa);font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:13px}
+input,select,textarea{width:100%;padding:14px;border:1.5px solid #b9cfe2;border-radius:10px;font-size:17px;margin:8px 0}
+small{color:#4a6478}.offer{background:#eaf4fe;border-radius:10px;padding:14px}
+button{background:var(--aa);color:#fff;border:0;border-radius:10px;padding:11px 20px;min-height:48px;font-size:16px;font-weight:700;cursor:pointer;position:relative;overflow:hidden}
+button:hover{background:#0b5cab}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button.secondary{background:#fff;color:var(--aa);border:1.5px solid var(--aa)}
+button.choice{display:block;width:100%;text-align:left;background:#fff;color:var(--navy);border:1.5px solid #b9cfe2;margin:8px 0}
+button.choice[aria-pressed="true"]{border-color:var(--aa);background:#eaf4fe}
+.nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.nav .spacer{flex:1}
+.bar{height:8px;background:#dbe7f3;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--aa);transition:width .3s}
+.hidden{display:none}.err{color:#b00020;font-weight:600}
+pre{white-space:pre-wrap;background:#fbfcfe;border:1px solid #dbe7f3;border-radius:10px;padding:14px;font:14px/1.5 system-ui}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 16px}
+.chip{font-size:16px;font-weight:600;padding:12px 18px;min-height:50px;background:#fff;color:var(--navy);border:1.5px solid #b9cfe2;border-radius:99px}
+.chip[aria-pressed="true"]{background:var(--aa);border-color:var(--aa);color:#fff}
+.nav{position:sticky;bottom:0;background:#fbfcfe;padding:14px 0 10px;border-top:1px solid #dbe7f3;align-items:center}
+.finishLater{margin:18px 0 0;padding-top:12px;border-top:1px solid #e3edf5;text-align:center}
+.finishLater button{background:none;color:#4a6478;border:0;text-decoration:underline;font-size:14px;min-height:44px;padding:8px}
+.check{display:block;margin:14px 0;font-size:16px}.check input{width:auto;margin-right:8px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><b>Lobsang Solutions</b>
+<nav class="lang" aria-label="Language"><button type="button" id="signUpBtn">Sign up</button><button type="button" id="langEn">English</button>
+<button type="button" id="langEs">Español</button></nav></header>
+<main>
+<section class="card" id="stageResult">
+<p class="kicker" id="resultKicker"></p><h1 id="resultHead"></h1><p id="resultSub"></p>
+<p class="offer" id="ctaNote"></p>
+<button id="ctaBtn" type="button"></button>
+<p><a href="https://lobsangsolutions.com/discovery-call" id="talkFirst"></a></p>
+<p id="resumeNote" class="hidden"><button class="secondary" id="resumeBtn" type="button"></button></p>
+<p><small id="noCardNote"></small></p></section>
+
+<section class="card hidden" id="stageForm" aria-live="polite">
+<div class="bar" role="progressbar" id="bar" aria-valuemin="0" aria-valuemax="100"><i id="barFill"></i></div>
+<p><small id="progressText"></small></p>
+<p class="kicker" id="phaseText"></p>
+<h2 class="q" id="qText"></h2><p id="qHelp"></p>
+<div id="qBody"></div>
+<p id="msg" class="err" role="alert"></p>
+<div class="nav">
+<button class="secondary" id="backBtn" type="button"></button><span class="spacer"></span>
+<button class="secondary hidden" id="skipBtn" type="button"></button>
+<button id="nextBtn" type="button"></button></div>
+<p class="finishLater hidden" id="finishWrap"><button id="finishBtn" type="button"></button></p>
+<p><small id="saveNote"></small></p></section>
+
+<section class="card hidden" id="stageDone">
+<h1 id="doneHead"></h1><ol id="doneSteps"></ol><h2 id="checklistHead"></h2><ul id="ownerChecklist"></ul><p><small id="reminderNote"></small></p>
+<p><small id="confirmNote"></small></p>
+<p><a href="https://lobsangsolutions.com/discovery-call" id="onboardLink"></a></p></section>
+</main>
+<script>
+// Self-serve pilot signup flow logic — DRAFT Dec 16, 2026. Not live.
+// Shared by pilot-signup-draft.html (browser) and flow.test.js (Node).
+// No network, no HighLevel, no sub-account creation. Queue is simulated.
+(function (root) {
+  "use strict";
+  // Required minimum first (Dec 16): owner/business/contact/services/hours/area/customer number.
+  var REQUIRED = ["ownerName","businessName","phone","email","servicesDo",
+    "days","openTime","closeTime","area","customerNumber","typedName"];
+  var DAYS = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+  var CITIES = ["Austin","Round Rock","Pflugerville","Georgetown","Cedar Park","Leander","Hutto","San Antonio"];
+  // Trades are multi-select: an owner may do several. Canonical tap values.
+  var TRADES = ["HVAC","Plumbing","Roofing","Electrical","Landscaping / handyman","Detailing","Other"];
+  var SERVICES = ["missed-calls","reviews","website","database-reactivation","quote-follow-up","after-hours","speed-to-lead"];
+  var EXTERNAL_CALENDARS = ["google","housecall","jobber","other"];
+  var PHONE_SYSTEMS = ["housecall","jobber","other"];
+  var OPTIONAL = ["legalName","trade","tradeOther","servicesInterested","gbpStatus","googleProfile","reviewsAccessPermission","websiteStatus","website","websiteAccessPermission","customerListSource","databasePermission","quotesWhere","quotesOther","quotePermission","leadSources","speedLeadPermission","logo","servicesNot","areasNot","quoteRule","prices","freeEstimates","emergency","emergencyTransfer","transferNumber","ringWhere","phoneSystemName","phoneSystemNumber","forwardOk","ringSeconds","afterHours","calendarWhere","calendarOther","bookingLink","calendarAccountEmail","calendarUseSignupEmail","calendarPermission","jobLength","sameDay","alertBy","assistantName","language","voiceStyle","assistantSay"];
+  // One-question-at-a-time steps. phase: required | optional | conditional | agree.
+  // Conditional follow-ups appear only when triggered (chosen service,
+  // external calendar, phone system), so setup is collected once and
+  // onboarding is only secure connect/A2P. Never password/SSN/card.
+  var STEPS = [
+    {key:"ownerName",phase:"required",type:"text"},
+    {key:"isOwner",phase:"required",type:"choice",options:["yes","no"]},
+    {key:"businessName",phase:"required",type:"text"},
+    {key:"phone",phase:"required",type:"tel"},
+    {key:"email",phase:"required",type:"email"},
+    {key:"servicesDo",phase:"required",type:"textarea"},
+    {key:"days",phase:"required",type:"days",options:DAYS},
+    {key:"hours",phase:"required",type:"hours"},
+    {key:"area",phase:"required",type:"area",options:CITIES},
+    {key:"customerNumber",phase:"required",type:"tel"},
+    {key:"legalName",phase:"optional",type:"text"},
+    {key:"trade",phase:"optional",type:"trades",options:TRADES},
+    {key:"servicesInterested",phase:"optional",type:"services",options:SERVICES},
+    {key:"reviewsDetails",phase:"conditional",type:"reviewsDetails"},
+    {key:"websiteDetails",phase:"conditional",type:"websiteDetails"},
+    {key:"databaseDetails",phase:"conditional",type:"databaseDetails"},
+    {key:"quoteDetails",phase:"conditional",type:"quoteDetails"},
+    {key:"speedLeadDetails",phase:"conditional",type:"speedLeadDetails"},
+    {key:"logo",phase:"optional",type:"file"},
+    {key:"servicesNot",phase:"optional",type:"textarea"},
+    {key:"areasNot",phase:"optional",type:"textarea"},
+    {key:"prices",phase:"optional",type:"textarea"},
+    {key:"quoteRule",phase:"optional",type:"choice",options:["starting","never","exact"]},
+    {key:"freeEstimates",phase:"optional",type:"choice",options:["yes","no","depends"]},
+    {key:"emergency",phase:"optional",type:"textarea"},
+    {key:"emergencyTransfer",phase:"optional",type:"choice",options:["transfer","book","ask-me"]},
+    {key:"transferNumber",phase:"conditional",type:"tel"},
+    {key:"ringWhere",phase:"optional",type:"choice",options:["cell","shop","housecall","jobber","other"]},
+    {key:"phoneSystemDetails",phase:"conditional",type:"phoneSystemDetails"},
+    {key:"forwardOk",phase:"optional",type:"choice",options:["yes","talk-first"]},
+    {key:"ringSeconds",phase:"conditional",type:"choice",options:["15","20","30","no-preference"]},
+    {key:"afterHours",phase:"optional",type:"choice",options:["missed-and-after-hours","after-hours-only","always"]},
+    {key:"calendarWhere",phase:"optional",type:"calendar",options:["setup-for-me","google","housecall","jobber","other"]},
+    {key:"calendarDetails",phase:"conditional",type:"calendarDetails"},
+    {key:"calendarPermission",phase:"conditional",type:"calendarPermission"},
+    {key:"jobLength",phase:"optional",type:"choice",options:["30","60","90","120","varies"]},
+    {key:"sameDay",phase:"optional",type:"choice",options:["yes","no","ask-me"]},
+    {key:"alertBy",phase:"optional",type:"choice",options:["both","text","email"]},
+    {key:"assistantName",phase:"optional",type:"text"},
+    {key:"language",phase:"optional",type:"choice",options:["en","es","both"]},
+    {key:"voiceStyle",phase:"optional",type:"choice",options:["warm-female","warm-male","no-preference"]},
+    {key:"assistantSay",phase:"optional",type:"textarea"},
+    {key:"agree",phase:"agree",type:"agree"}
+  ];
+  var FORBIDDEN = ["ssn","socialSecurity","cardNumber","password"];
+
+  var STRINGS = {
+    en: {
+      resultKicker: "Your revenue leak audit",
+      resultHead: function (amt) { return "Missed calls could be leaking about " + amt + " a month."; },
+      resultSub: "That is gross job value at risk, before booking rate. Even saving a few jobs a month can pay for help.",
+      cta: "Start my free pilot",
+      ctaNote: "Free 30 days from go-live. $0 setup. No card required. Cancel anytime in the 30 days. Then $495/month only if you continue.",
+      talkFirst: "Prefer to talk first? Book a short call",
+      formHead: "Start your free 30 days",
+      formSub: "About 5 minutes. No card. Tell us about your shop once, we build your assistant from this.",
+      submit: "Sign up for my free pilot",
+      doneHead: "You are signed up",
+      errorsHead: "Please finish these fields:",
+      checklistHead: "Your checklist. We remind you by text and email on Day 1, Day 3, Day 5, then weekly, until each item is marked done:",
+      ownerActions: {"sign-agreement":"Sign the free pilot agreement","book-onboarding":"Pick your short onboarding call","a2p-registration":"Secure identity verification for your new texting phone line (we walk through it with you)","calendar-connect":"Accept calendar invite / connect calendar securely","phone-forwarding":"Turn on call forwarding (we guide you, you ring first)","google-reviews-access":"Grant Google reviews access in Google","google-profile-create-claim":"Create or claim your Google Business Profile (we guide you)","website-access":"Connect website/domain securely or send logo and photos","customer-list-upload":"Upload past customer list securely","quote-system-access":"Connect quote system securely","lead-source-connect":"Connect lead sources securely"},
+      confirmSms: function (d) {
+        return "Hi " + first(d.ownerName) + ", this is Tenzin with Lobsang Solutions. " +
+          "You are signed up for the free 30-day pilot for " + d.businessName + ". " +
+          "Next step: a short onboarding call so we finish the last steps together: {{onboarding_link}} " +
+          "We prepare everything and walk through the secure identity verification for your new texting phone line with you. While it is pending we build your voice assistant, email, and calendar. Your account is usually active about 2 to 3 days after approval. " +
+          "Then your assistant " + d.assistantName + " starts catching the calls you miss. " +
+          "No card, cancel anytime in the 30 days. Your free days start at go-live.";
+      },
+      confirmEmailSubject: function (d) { return "You are signed up, " + d.businessName + ". Here is what happens next"; },
+      confirmEmail: function (d) {
+        return "Hi " + first(d.ownerName) + ",\n\n" +
+          "You are signed up for the free 30-day pilot for " + d.businessName + ". Got your details, thank you.\n\n" +
+          "What happens next:\n" +
+          "1. Sign the free pilot agreement (separate email).\n" +
+          "2. Pick a short onboarding call: {{onboarding_link}} We explain how it works and finish the last steps together.\n" +
+          "3. Secure identity verification for your new texting phone line: we prepare everything and walk through it with you on onboarding. You only do the secure identity step yourself. No SSN in this form, and never send SSN by text or email. While verification is pending, we build your voice assistant, email, and calendar. If you get stuck, we follow up gently and help.\n\n" +
+          "We start building your assistant " + d.assistantName + " from your answers right away. " +
+          "Your account is usually active about 2 to 3 days after approval. " +
+          "From go-live, customers keep calling your same number, you ring first, and " + d.assistantName +
+          " catches what you miss, texts back, and books the job.\n\n" +
+          "Free 30 days from go-live, $0 setup, no card. Cancel anytime in the 30 days. " +
+          "Then $495/month only if you continue. Stop before paid and owe nothing.\n\n" + checklistText(d, "en") + "\n\nTenzin\nLobsang Solutions";
+      }
+    },
+    es: {
+      resultKicker: "Su auditoría de fuga de ingresos",
+      resultHead: function (amt) { return "Las llamadas perdidas podrían estar costándole unos " + amt + " al mes."; },
+      resultSub: "Es el valor bruto de trabajos en riesgo, antes de la tasa de reserva. Recuperar solo unos trabajos al mes puede pagar la ayuda.",
+      cta: "Empezar mi piloto gratis",
+      ctaNote: "30 días gratis desde la activación. $0 de instalación. Sin tarjeta. Cancele cuando quiera en los 30 días. Después $495/mes solo si continúa.",
+      talkFirst: "¿Prefiere hablar primero? Reserve una llamada corta",
+      formHead: "Empiece sus 30 días gratis",
+      formSub: "Unos 5 minutos. Sin tarjeta. Cuéntenos de su negocio una vez y creamos su asistente con esto.",
+      submit: "Registrarme en mi piloto gratis",
+      doneHead: "Ya está registrado",
+      errorsHead: "Por favor complete estos campos:",
+      checklistHead: "Su lista. Le recordamos por texto y correo el Día 1, Día 3, Día 5, luego semanal, hasta marcar cada paso terminado:",
+      ownerActions: {"sign-agreement":"Firmar el acuerdo del piloto gratis","book-onboarding":"Elegir su llamada corta de inicio","a2p-registration":"Verificación segura de identidad para su nueva línea de mensajes (lo hacemos con usted)","calendar-connect":"Aceptar invitación / conectar calendario seguro","phone-forwarding":"Activar desvío de llamadas (le guiamos, usted suena primero)","google-reviews-access":"Dar acceso a reseñas en Google","google-profile-create-claim":"Crear o reclamar su Google Business Profile (le guiamos)","website-access":"Conectar sitio/dominio seguro o enviar logo y fotos","customer-list-upload":"Subir lista de clientes anteriores seguro","quote-system-access":"Conectar sistema de estimados seguro","lead-source-connect":"Conectar fuentes de clientes seguro"},
+      confirmSms: function (d) {
+        return "Hola " + first(d.ownerName) + ", soy Tenzin de Lobsang Solutions. " +
+          "Ya está registrado en el piloto gratis de 30 días para " + d.businessName + ". " +
+          "Siguiente paso: una llamada corta de inicio para terminar los últimos pasos juntos: {{onboarding_link}} " +
+          "Preparamos todo y hacemos con usted la verificación segura de identidad para su nueva línea de mensajes. Mientras está pendiente creamos su asistente de voz, correo y calendario. Su cuenta normalmente queda activa unos 2 a 3 días después de la aprobación. " +
+          "Entonces su asistente " + d.assistantName + " empieza a atender las llamadas que usted pierde. " +
+          "Sin tarjeta, cancele cuando quiera en los 30 días. Sus días gratis empiezan al activarse.";
+      },
+      confirmEmailSubject: function (d) { return "Ya está registrado, " + d.businessName + ". Esto sigue"; },
+      confirmEmail: function (d) {
+        return "Hola " + first(d.ownerName) + ",\n\n" +
+          "Ya está registrado en el piloto gratis de 30 días para " + d.businessName + ". Recibimos sus datos, gracias.\n\n" +
+          "Esto sigue:\n" +
+          "1. Firme el acuerdo del piloto gratis (correo aparte).\n" +
+          "2. Elija una llamada corta de inicio: {{onboarding_link}} Le explicamos cómo funciona y terminamos los últimos pasos juntos.\n" +
+          "3. Verificación segura de identidad para su nueva línea de mensajes: preparamos todo y lo hacemos con usted al inicio. Usted solo hace el paso seguro de identidad. Sin SSN en este formulario, y nunca envíe su SSN por texto o correo. Mientras la verificación está pendiente, creamos su asistente de voz, correo y calendario. Si se atasca, le damos seguimiento con calma y le ayudamos.\n\n" +
+          "Empezamos a crear su asistente " + d.assistantName + " con sus respuestas de inmediato. " +
+          "Su cuenta normalmente queda activa unos 2 a 3 días después de la aprobación. " +
+          "Desde la activación, sus clientes siguen llamando a su mismo número, usted suena primero, y " + d.assistantName +
+          " atiende lo que usted pierde, responde por texto y reserva el trabajo.\n\n" +
+          "30 días gratis desde la activación, $0 de instalación, sin tarjeta. Cancele cuando quiera en los 30 días. " +
+          "Después $495/mes solo si continúa. Si para antes de pagar, no debe nada.\n\n" + checklistText(d, "es") + "\n\nTenzin\nLobsang Solutions";
+      }
+    }
+  };
+  function listOf(v){return Array.isArray(v)?v.slice():String(v||"").split(",").map(function(x){return x.trim();}).filter(Boolean);}
+  function toggleList(v,item){var a=listOf(v),i=a.indexOf(item);if(i>-1)a.splice(i,1);else a.push(item);return a.join(", ");}
+  function hasItem(v,item){return listOf(v).indexOf(item)>-1;}
+
+  function wants(data,service){return hasItem((data||{}).servicesInterested,service);}
+  function isExternalCalendar(data){return EXTERNAL_CALENDARS.indexOf(String((data||{}).calendarWhere||""))>-1;}
+  function isPhoneSystem(data){return PHONE_SYSTEMS.indexOf(String((data||{}).ringWhere||""))>-1;}
+  function stepApplies(step,data){data=data||{};
+    switch(step.key){
+      case "reviewsDetails": return wants(data,"reviews");
+      case "websiteDetails": return wants(data,"website");
+      case "databaseDetails": return wants(data,"database-reactivation");
+      case "quoteDetails": return wants(data,"quote-follow-up");
+      case "speedLeadDetails": return wants(data,"speed-to-lead");
+      case "transferNumber": return data.emergencyTransfer==="transfer";
+      case "phoneSystemDetails": return isPhoneSystem(data);
+      case "ringSeconds": return data.forwardOk==="yes";
+      case "calendarDetails": case "calendarPermission": return isExternalCalendar(data);
+      default: return true;
+    }}
+  function visibleSteps(data){return STEPS.filter(function(st){return stepApplies(st,data);});}
+  // Every owner-only action: checklist item + automated follow-up
+  // reminders (Day 1/3/5, then weekly) until marked done. Simulated.
+  function ownerActions(data){data=data||{};
+    var keys=["sign-agreement","book-onboarding","a2p-registration"];
+    if(isExternalCalendar(data))keys.push("calendar-connect");
+    if(isPhoneSystem(data)||data.forwardOk)keys.push("phone-forwarding");
+    if(wants(data,"reviews"))keys.push(data.gbpStatus==="have"?"google-reviews-access":"google-profile-create-claim");
+    if(wants(data,"website"))keys.push("website-access");
+    if(wants(data,"database-reactivation"))keys.push("customer-list-upload");
+    if(wants(data,"quote-follow-up"))keys.push("quote-system-access");
+    if(wants(data,"speed-to-lead"))keys.push("lead-source-connect");
+    return keys.map(function(key){return {key:key,status:"pending",
+      reminders:["Day 1","Day 3","Day 5","weekly until done"],
+      channels:"text + email",stopWhen:"marked done"};});
+  }
+  function checklistText(d,lang){var s=STRINGS[lang]||STRINGS.en;
+    return s.checklistHead+"\n"+ownerActions(d).map(function(a){
+      return "- "+(s.ownerActions[a.key]||a.key);}).join("\n");}
+  function emailOk(v){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v||""));}
+  function first(name) { return String(name || "").trim().split(/\s+/)[0] || ""; }
+  function normalizePhone(p) {
+    var d = String(p || "").replace(/\D/g, "");
+    if (d.length === 11 && d.charAt(0) === "1") return "+1" + d.slice(1);
+    if (d.length === 10) return "+1" + d;
+    return null;
+  }
+  function leakMonthly(missedPerDay, jobValue, days) {
+    var m = Number(missedPerDay), v = Number(jobValue), d = days == null ? 30 : Number(days);
+    if (!(m >= 0) || !(v >= 0) || !(d > 0)) return null;
+    return Math.round(m * v * d);
+  }
+  function money(n) { return "$" + Number(n).toLocaleString("en-US"); }
+  function validateSetup(a) {
+    var errors = [];
+    a = a || {};
+    FORBIDDEN.forEach(function (k) { if (a[k]) errors.push("forbidden field present: " + k); });
+    REQUIRED.forEach(function (k) {
+      var v = k === "area" ? (a.area || a.areaOther) : a[k];
+      if (v === undefined || v === null || v === "" || (Array.isArray(v) && !v.length)) errors.push("missing: " + k);
+    });
+    if (a.phone && !normalizePhone(a.phone)) errors.push("phone invalid");
+    if (a.customerNumber && !normalizePhone(a.customerNumber)) errors.push("customerNumber invalid");
+    if (a.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a.email)) errors.push("email invalid");
+    if (a.isOwner !== "yes") errors.push("not owner: route to call");
+    if (hasItem(a.trade,"Other") && !String(a.tradeOther||"").trim()) errors.push("missing: tradeOther");
+    if (a.calendarWhere==="other" && !String(a.calendarOther||"").trim()) errors.push("missing: calendarOther");
+    visibleSteps(a).forEach(function(st){ if(st.phase==="conditional"){
+      validateStep(st,a).errors.forEach(function(e){ if(errors.indexOf(e)===-1)errors.push(e); }); }});
+    // forwarding confirmed on onboarding if skipped; not a signup blocker
+    if (a.agreePilot !== true) errors.push("pilot agreement not accepted");
+    if (a.agreeRecording !== true) errors.push("recording permission not accepted");
+    if (a.checkCalendarDaily !== true) errors.push("calendar daily check not accepted");
+    if (a.deliverWork !== true) errors.push("deliver work responsibility not accepted");
+    if (a.typedName && a.typedName.trim().split(/\s+/).length < 2)
+      errors.push("typed full legal name required");
+    return { ok: errors.length === 0, errors: errors };
+  }
+  function dedupeKey(a) {
+    return (normalizePhone(a && a.phone) || "") + "|" +
+      String((a && a.businessName) || "").trim().toLowerCase().replace(/\s+/g, " ");
+  }
+  // Simulated internal queue. Idempotent: resubmit updates, never duplicates.
+  function laterItems(data){data=data||{};
+    return OPTIONAL.filter(function(k){
+      if(k==="tradeOther")return hasItem(data.trade,"Other")&&!data.tradeOther;
+      if(k==="calendarOther")return data.calendarWhere==="other"&&!data.calendarOther;
+      if(["gbpStatus","googleProfile","reviewsAccessPermission"].indexOf(k)>-1)return wants(data,"reviews")&&!data[k]&&!(k==="googleProfile"&&data.gbpStatus&&data.gbpStatus!=="have");
+      if(["websiteStatus","website","websiteAccessPermission"].indexOf(k)>-1)return wants(data,"website")&&!data[k]&&!(k==="website"&&data.websiteStatus==="none");
+      if(["customerListSource","databasePermission"].indexOf(k)>-1)return wants(data,"database-reactivation")&&!data[k];
+      if(["quotesWhere","quotesOther","quotePermission"].indexOf(k)>-1)return wants(data,"quote-follow-up")&&!data[k]&&!(k==="quotesOther"&&data.quotesWhere!=="other");
+      if(["leadSources","speedLeadPermission"].indexOf(k)>-1)return wants(data,"speed-to-lead")&&!data[k];
+      if(k==="transferNumber")return data.emergencyTransfer==="transfer"&&!data[k];
+      if(["phoneSystemName","phoneSystemNumber"].indexOf(k)>-1)return isPhoneSystem(data)&&!data[k]&&!(k==="phoneSystemName"&&data.ringWhere!=="other");
+      if(k==="ringSeconds")return data.forwardOk==="yes"&&!data[k];
+      if(["bookingLink","calendarAccountEmail","calendarUseSignupEmail","calendarPermission"].indexOf(k)>-1)
+        return isExternalCalendar(data)&&!data[k]&&!(k==="bookingLink"&&(data.calendarAccountEmail||data.calendarUseSignupEmail))&&!(k==="calendarAccountEmail"&&(data.bookingLink||data.calendarUseSignupEmail))&&!(k==="calendarUseSignupEmail"&&(data.bookingLink||data.calendarAccountEmail));
+      return !data[k];
+    });}
+  function applyDefaults(data, lang) {
+    var d = {}; for (var k in (data||{})) d[k]=data[k];
+    d.laterItems = laterItems(d);
+    if (!d.typedName) d.typedName = d.ownerName || "";
+    if (!d.assistantName) d.assistantName = lang==="es" ? "su asistente" : "your assistant";
+    if (!d.language) d.language = lang || "en";
+    if (!d.alertBy) d.alertBy = "both";
+    if (!d.servicesInterested) d.servicesInterested = "missed-calls";
+    if (!d.calendarWhere) d.calendarWhere = "setup-for-me";
+    // Default booking calendar is GoHighLevel, set up for the owner.
+    if (d.calendarWhere==="setup-for-me") d.calendarProvider = "GoHighLevel (set up for you)";
+    if (isPhoneSystem(d) && !d.phoneSystemNumber) d.phoneSystemNumber = d.customerNumber || "";
+    if (d.emergencyTransfer==="transfer" && !d.transferNumber) d.transferNumber = d.phone || "";
+    if (d.calendarUseSignupEmail===true && !d.calendarAccountEmail) d.calendarAccountEmail = d.email || "";
+    if (d.forwardOk==="yes" && !d.ringSeconds) d.ringSeconds = "20";
+    if (!d.forwardOk) d.forwardOk = "talk-first"; // confirm on onboarding, never assume
+    d.ownerActions = ownerActions(d);
+    return d;
+  }
+  function prefill(params) {
+    // Calculator / Facebook lead data -> form fields. Unknown keys ignored.
+    var map={name:"ownerName",owner:"ownerName",business:"businessName",company:"businessName",
+      phone:"phone",email:"email",trade:"trade",area:"area",city:"area",zip:"area",
+      missed:"missedPerDay",value:"jobValue",lang:"language"};
+    var out={}; params=params||{};
+    for (var k in map) if (params[k]) out[map[k]]=params[k];
+    return out;
+  }
+  function progress(stepIndex,total) {
+    total=total||STEPS.length;
+    return {step:Math.min(stepIndex+1,total), total:total,
+      pct:Math.round(Math.min(stepIndex+1,total)/total*100)};
+  }
+  function validateStep(step, data) {
+    data=data||{};
+    if (!step) return {ok:true,errors:[]};
+    if (step.phase==="optional") { // skippable via Skip; Continue with Other needs its text
+      if (step.key==="trade" && hasItem(data.trade,"Other") && !String(data.tradeOther||"").trim())
+        return {ok:false,errors:["missing: tradeOther"]};
+      if (step.key==="calendarWhere" && data.calendarWhere==="other" && !String(data.calendarOther||"").trim())
+        return {ok:false,errors:["missing: calendarOther"]};
+      return {ok:true,errors:[]};
+    }
+    if (step.phase==="conditional") {
+      var e=[];
+      switch(step.key){
+        case "reviewsDetails":
+          if(!data.gbpStatus)e.push("missing: gbpStatus");
+          if(data.gbpStatus==="have"&&!String(data.googleProfile||"").trim())e.push("missing: googleProfile");
+          if(data.reviewsAccessPermission!==true)e.push("missing: reviewsAccessPermission");
+          break;
+        case "websiteDetails":
+          if(!data.websiteStatus)e.push("missing: websiteStatus");
+          if((data.websiteStatus==="have"||data.websiteStatus==="redesign")&&!String(data.website||"").trim())e.push("missing: website");
+          if(data.websiteAccessPermission!==true)e.push("missing: websiteAccessPermission");
+          break;
+        case "databaseDetails":
+          if(!data.customerListSource)e.push("missing: customerListSource");
+          if(data.databasePermission!==true)e.push("missing: databasePermission");
+          break;
+        case "quoteDetails":
+          if(!data.quotesWhere)e.push("missing: quotesWhere");
+          if(data.quotesWhere==="other"&&!String(data.quotesOther||"").trim())e.push("missing: quotesOther");
+          if(data.quotePermission!==true)e.push("missing: quotePermission");
+          break;
+        case "speedLeadDetails":
+          if(!listOf(data.leadSources).length)e.push("missing: leadSources");
+          if(data.speedLeadPermission!==true)e.push("missing: speedLeadPermission");
+          break;
+        case "transferNumber":
+          if(!normalizePhone(data.transferNumber||data.phone))e.push("transferNumber invalid");
+          break;
+        case "phoneSystemDetails":
+          if(data.ringWhere==="other"&&!String(data.phoneSystemName||"").trim())e.push("missing: phoneSystemName");
+          if(!normalizePhone(data.phoneSystemNumber||data.customerNumber))e.push("phoneSystemNumber invalid");
+          break;
+        case "ringSeconds":
+          if(!data.ringSeconds)e.push("missing: ringSeconds");
+          break;
+        case "calendarDetails":
+          if(!String(data.bookingLink||"").trim()&&!emailOk(data.calendarAccountEmail)&&data.calendarUseSignupEmail!==true)e.push("missing: bookingLink");
+          if(data.calendarAccountEmail&&!emailOk(data.calendarAccountEmail))e.push("calendarAccountEmail invalid");
+          break;
+        case "calendarPermission":
+          if(data.calendarPermission!==true)e.push("missing: calendarPermission");
+          break;
+      }
+      return {ok:!e.length,errors:e};
+    }
+    if (step.type==="hours") return (data.openTime&&data.closeTime)?{ok:true,errors:[]}:{ok:false,errors:["missing: hours"]};
+    if (step.type==="agree") {
+      var e2=[]; if(data.agreePilot!==true)e2.push("pilot agreement not accepted");
+      if(data.agreeRecording!==true)e2.push("recording permission not accepted");
+      if(data.checkCalendarDaily!==true)e2.push("calendar daily check not accepted");
+      if(data.deliverWork!==true)e2.push("deliver work responsibility not accepted");
+      if(!(data.typedName||data.ownerName))e2.push("missing: typedName");
+      return {ok:!e2.length,errors:e2};
+    }
+    var v=step.key==="area"?(data.area||data.areaOther):data[step.key];
+    if (v===undefined||v===null||v==="") return {ok:false,errors:["missing: "+step.key]};
+    if ((step.key==="phone"||step.key==="customerNumber")&&!normalizePhone(v)) return {ok:false,errors:[step.key+" invalid"]};
+    if (step.key==="email"&&!emailOk(v)) return {ok:false,errors:["email invalid"]};
+    return {ok:true,errors:[]};
+  }
+  function submitSignup(store, data, lang) {
+    data = applyDefaults(data, lang);
+    var v = validateSetup(data);
+    if (!v.ok) return { ok: false, errors: v.errors };
+    var key = dedupeKey(data);
+    var existing = null;
+    for (var i = 0; i < store.length; i++) if (store[i].key === key) existing = store[i];
+    var item = existing || { key: key, createdCount: 0 };
+    item.createdCount += existing ? 0 : 1;
+    item.stage = "Setup Queue";
+    item.value = 495;
+    item.tags = ["setup-form-complete", "pilot-lead"];
+    item.data = data;
+    item.agreement = "e-sign send queued (draft, not sent)";
+    item.onboarding = "onboarding calendar link queued (draft, not sent)";
+    item.internalAlert = "internal notification queued (draft, not sent)";
+    item.ownerActions = data.ownerActions;
+    item.signatureAudit = { typedName: data.typedName, signedAt: new Date().toISOString(),
+      ip: "captured by server at submit (preview: not collected)",
+      userAgent: "captured by server at submit", drawnSignature: !!data.signatureDrawn };
+    item.ownerActionReminders = "text + email Day 1, Day 3, Day 5, then weekly until each marked done (draft, not sent)";
+    item.subaccount = "manual create from checklist after human review; no phone/A2P spend without approval";
+    if (!existing) store.push(item);
+    var s = STRINGS[lang] || STRINGS.en;
+    return {
+      ok: true, duplicate: !!existing, queueItem: item,
+      confirmation: {
+        sms: s.confirmSms(data),
+        emailSubject: s.confirmEmailSubject(data),
+        email: s.confirmEmail(data)
+      }
+    };
+  }
+  var api = { REQUIRED: REQUIRED, OPTIONAL: OPTIONAL, STEPS: STEPS, DAYS: DAYS, CITIES: CITIES, TRADES: TRADES, SERVICES: SERVICES, visibleSteps: visibleSteps, stepApplies: stepApplies, ownerActions: ownerActions, laterItems: laterItems, wants: wants, isExternalCalendar: isExternalCalendar, isPhoneSystem: isPhoneSystem, listOf: listOf, toggleList: toggleList, hasItem: hasItem, STRINGS: STRINGS, applyDefaults: applyDefaults, prefill: prefill, progress: progress, validateStep: validateStep, normalizePhone: normalizePhone,
+    leakMonthly: leakMonthly, money: money, validateSetup: validateSetup,
+    dedupeKey: dedupeKey, submitSignup: submitSignup };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  root.PilotFlow = api;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+var Q={"en": {"ownerName": ["What is your name?", ""], "isOwner": ["Are you the owner who can agree to the free pilot?", ""], "businessName": ["Business name customers know?", ""], "phone": ["Your mobile for job alerts?", "We text you booked jobs here."], "email": ["Your email?", "Confirmation and agreement go here."], "servicesDo": ["What services do you do?", "Tap a few, or type your own. Example: HVAC repair and tune-ups."], "days": ["Which days do you work?", "Tap every day you work. No typing."], "hours": ["What hours are you open?", "Pick open and close times."], "area": ["Where do you work?", "Tap your cities. Add another city or ZIP only if needed."], "customerNumber": ["What number do customers call now?", "They keep calling this same number. You ring first."], "legalName": ["Legal business name?", "Only if different. Skip if unsure."], "trade": ["Your trades?", "Tap all that apply. You can pick more than one."], "logo": ["Logo or a photo of your shop/truck?", "Optional. Skip and send later, no problem."], "servicesNot": ["Services you do NOT do?", "So your assistant turns those away kindly."], "prices": ["Price guide?", "Starting prices only, if you want. Skip if unsure."], "quoteRule": ["May your assistant quote prices?", ""], "emergency": ["What counts as an emergency for you?", "Example: no AC in summer, burst pipe."], "emergencyTransfer": ["On an emergency, what should happen?", ""], "ringWhere": ["Where does your customer number ring now?", ""], "forwardOk": ["You ring first. If you cannot answer, calls forward to your assistant. OK?", "We confirm this together on onboarding."], "calendarWhere": ["Where should jobs be booked?", "Tap one. Never share a password here."], "alertBy": ["How do you want job alerts?", ""], "assistantName": ["Name your assistant", "Pick any name you like. Skip and we use a friendly default."], "language": ["Assistant language?", ""], "voiceStyle": ["How should your assistant sound?", "Warm and friendly either way."], "servicesInterested": ["What else can we help with?", "Tap all that interest you. Missed calls is your free pilot. The rest we scope with you, no charge to ask."], "reviewsDetails": ["Reviews: your Google profile", "We ask happy customers for reviews and help you reply. Never share a password. You grant access in Google later, we remind you until it is done."], "websiteDetails": ["Website help", "Never share a password here. Access is connected securely later, we remind you until it is done."], "databaseDetails": ["Bring back past customers", "Your list stays private. You upload it securely later, we remind you until it is done."], "quoteDetails": ["Quote follow-up", "We follow up open quotes so jobs do not go cold. Never share a password here."], "speedLeadDetails": ["Answer new leads fast", "We text/email new leads right away so you are first. Connect happens securely later."], "areasNot": ["Areas you do NOT serve?", "So your assistant turns those away kindly."], "freeEstimates": ["Free estimates?", ""], "transferNumber": ["Emergency transfer number?", "We use your mobile unless you change it."], "phoneSystemDetails": ["Your customer number in that system", "Confirm the number customers call there. Forwarding is set up together on onboarding, never a password."], "ringSeconds": ["How long should you ring first?", "Then your assistant catches it."], "afterHours": ["When should your assistant catch calls?", ""], "calendarDetails": ["Connect your calendar", "Booking link or the account email for invite/connect later. Never a password."], "calendarPermission": ["Permission to book in your calendar", "We connect securely on onboarding. No password, ever."], "jobLength": ["How long is a typical job visit?", "Helps your assistant book the right time."], "sameDay": ["Same-day jobs OK?", ""], "assistantSay": ["Anything your assistant must always say, or never say?", "Optional. Example: always mention free estimates."], "agree": ["Last step: agree and sign up", ""], "ui": {"back": "Back", "next": "Continue", "skip": "Skip for now", "finish": "Finish signup now", "resume": "Resume where I left off", "required": "The basics", "optional": "Optional — skip any, we can finish on onboarding", "agreePhase": "Agreement", "progress": "", "saved": "Saved on this device. You can leave and come back. Never enter SSN, card, or password here.", "yes": "Yes", "no": "No", "open": "Open", "close": "Close", "choices": {"starting": "Quote starting prices", "never": "Never quote, I confirm first", "exact": "Exact price list only", "transfer": "Transfer straight to me", "book": "Book it fast and alert me", "ask-me": "Ask me first", "cell": "My cell", "shop": "Shop phone", "housecall": "Housecall Pro", "jobber": "Jobber", "other": "Other", "talk-first": "Talk to me first", "setup-for-me": "Set up a calendar for me", "google": "Google Calendar", "both": "Text and email", "text": "Text", "email": "Email", "en": "English", "es": "Spanish", "warm-female": "Warm female voice", "warm-male": "Warm male voice", "no-preference": "No preference", "depends": "Depends", "have": "I have one", "none": "I do not have one", "not-sure": "Not sure", "redesign": "I have one, redo it", "crm": "CRM / Housecall Pro / Jobber", "spreadsheet": "Spreadsheet", "paper": "Paper / phone contacts", "email-quotes": "Email", "paper-quotes": "Paper / text", "missed-and-after-hours": "Missed calls + after hours", "after-hours-only": "After hours only", "always": "Answer every call first", "15": "15 seconds", "20": "20 seconds", "30": "30 seconds", "60": "1 hour", "90": "1.5 hours", "120": "2 hours", "varies": "It varies", "both-lang": "English and Spanish"}, "agreeSummary": "Free 30 days from go-live, $0 setup, no card, cancel anytime in the 30 days, then $495/month only if you continue. No lead generation: you bring the calls, we capture and book, you deliver the work. One secure step later: identity verification for your new texting phone line. We prepare everything and walk through it with you on onboarding. You only do the secure identity step yourself. No SSN in this form.", "agreePilot": "I agree to the free 30-day pilot agreement", "agreeRecording": "I give permission for my assistant to answer, record, and transcribe business calls, and text callers, to qualify and book work", "checkCalendarDaily": "I will check my calendar every day for booked jobs", "typedName": "Type your full legal name to sign", "doneSteps": ["Sign the free pilot agreement (separate email).", "Pick a short onboarding call. We prepare everything and walk through the secure identity verification for your new texting phone line with you. You only do that secure identity step yourself. No SSN in this form, ever.", "While verification is pending, we build your voice assistant, email, and calendar. Your account is usually active about 2 to 3 days after approval, then missed-call capture starts. Your free 30 days start at go-live, not while waiting. If you get stuck, we follow up gently and help."], "finishLater": "Skip the rest and finish signup", "otherCityZip": "Other city or ZIP (optional)", "tradeOther": "What other trade?", "tradeOtherHelp": "Tell us the other trade so your assistant knows.", "days": {"Mon": "Mon", "Tue": "Tue", "Wed": "Wed", "Thu": "Thu", "Fri": "Fri", "Sat": "Sat", "Sun": "Sun"}, "trades": {"HVAC": "HVAC", "Plumbing": "Plumbing", "Roofing": "Roofing", "Electrical": "Electrical", "Landscaping / handyman": "Landscaping / handyman", "Detailing": "Detailing", "Other": "Other"}, "serviceChips": ["Repairs", "Installs", "Maintenance", "Emergency calls", "Estimates", "Cleanups"], "calendarOther": "What calendar do you use?", "calendarOtherHelp": "Name only. No password, ever.", "conditional": "Setup details — so we do not bug you later", "services": {"missed-calls": "Missed calls (free pilot)", "reviews": "More Google reviews", "website": "Website", "database-reactivation": "Bring back past customers", "quote-follow-up": "Quote follow-up", "after-hours": "After-hours answering", "speed-to-lead": "Answer new leads fast"}, "gbpHave": "Google Business Profile link or exact name", "gbpPermission": "I authorize Lobsang to request access and help ask for and reply to reviews. I will grant access in Google (never a password).", "websiteUrl": "Your current website", "websitePermission": "I authorize Lobsang to build/update my website and use my logo/photos. Domain/hosting access connects securely later (never a password here).", "customerListWhere": "Where is your past customer list?", "databasePermission": "I authorize Lobsang to contact my past customers for me. I will provide the list securely later.", "quotesWhereLabel": "Where do your open quotes live?", "quotesOther": "What system?", "quotePermission": "I authorize Lobsang to follow up my open quotes for me. Connect happens securely later.", "leadSourcesLabel": "Where do new leads come from? Tap all.", "leadSources": {"website": "Website", "facebook": "Facebook", "google": "Google", "thumbtack": "Thumbtack", "angi": "Angi", "other": "Other"}, "speedLeadPermission": "I authorize Lobsang to text/email new leads right away for me. Connect happens securely later.", "phoneSystemName": "What phone system?", "phoneSystemNumber": "Number customers call in that system", "bookingLink": "Booking link (optional if you give email)", "calendarAccountEmail": "Account email for invite/connect", "calendarUseSignupEmail": "Use my signup email above / I do not have a booking link", "calendarPermissionText": "I authorize Lobsang to add and update jobs in my calendar. Invite/connect happens securely on onboarding (never a password).", "calendarFallback": "Use a Lobsang calendar instead", "ownerChecklist": "Your checklist — we remind you until each is done", "ownerActions": {"sign-agreement": "Sign the free pilot agreement", "book-onboarding": "Pick your short onboarding call", "a2p-registration": "Secure identity verification for your new texting phone line (we walk through it with you)", "calendar-connect": "Accept calendar invite / connect calendar securely", "phone-forwarding": "Turn on call forwarding (we guide you, you ring first)", "google-reviews-access": "Grant Google reviews access in Google", "google-profile-create-claim": "Create or claim your Google Business Profile (we guide you)", "website-access": "Connect website/domain securely or send logo and photos", "customer-list-upload": "Upload past customer list securely", "quote-system-access": "Connect quote system securely", "lead-source-connect": "Connect lead sources securely"}, "reminderNote": "Reminders by text and email on Day 1, Day 3, Day 5, then weekly, until each item is marked done.", "deliverWork": "I am responsible to show up and deliver the work on time, and handle cancellations and rescheduling with customers", "agreeRequired": "Check all boxes above to finish signup.", "signatureHelp": "Typed signature is enough. Date and IP address are recorded with your signature for audit.", "drawOptional": "Optional: draw your signature", "clearDraw": "Clear drawing"}}, "es": {"ownerName": ["¿Cuál es su nombre?", ""], "isOwner": ["¿Es usted el dueño que puede aceptar el piloto gratis?", ""], "businessName": ["¿Nombre del negocio que conocen los clientes?", ""], "phone": ["¿Su celular para avisos de trabajos?", "Le enviamos los trabajos reservados aquí."], "email": ["¿Su correo?", "Aquí llegan la confirmación y el acuerdo."], "servicesDo": ["¿Qué servicios hace?", "Toque algunos, o escriba los suyos. Ejemplo: reparación de aire acondicionado."], "days": ["¿Qué días trabaja?", "Toque cada día que trabaja. Sin escribir."], "hours": ["¿En qué horario abre?", "Elija la hora de apertura y cierre."], "area": ["¿Dónde trabaja?", "Toque sus ciudades. Agregue otra ciudad o código postal solo si hace falta."], "customerNumber": ["¿A qué número llaman los clientes ahora?", "Siguen llamando a ese mismo número. Usted suena primero."], "legalName": ["¿Nombre legal del negocio?", "Solo si es diferente. Omita si no sabe."], "trade": ["¿Sus oficios?", "Toque todos los que apliquen. Puede elegir más de uno."], "logo": ["¿Logo o foto de su negocio/camión?", "Opcional. Omita y envíelo después."], "servicesNot": ["¿Servicios que NO hace?", "Para que su asistente los rechace con amabilidad."], "prices": ["¿Guía de precios?", "Precios desde, si quiere. Omita si no sabe."], "quoteRule": ["¿Puede su asistente dar precios?", ""], "emergency": ["¿Qué es una emergencia para usted?", "Ejemplo: sin aire en verano, tubería rota."], "emergencyTransfer": ["En una emergencia, ¿qué debe pasar?", ""], "ringWhere": ["¿Dónde suena su número ahora?", ""], "forwardOk": ["Usted suena primero. Si no puede contestar, las llamadas pasan a su asistente. ¿Está bien?", "Lo confirmamos juntos al inicio."], "calendarWhere": ["¿Dónde se reservan los trabajos?", "Toque una opción. Nunca comparta una contraseña aquí."], "alertBy": ["¿Cómo quiere los avisos?", ""], "assistantName": ["Nombre para su asistente", "El nombre que quiera. Omita y usamos uno amable."], "language": ["¿Idioma del asistente?", ""], "voiceStyle": ["¿Cómo debe sonar su asistente?", "Cálido y amable en todo caso."], "servicesInterested": ["¿En qué más le ayudamos?", "Toque todo lo que le interese. Llamadas perdidas es su piloto gratis. Lo demás lo definimos con usted, sin costo por preguntar."], "reviewsDetails": ["Reseñas: su perfil de Google", "Pedimos reseñas a clientes contentos y le ayudamos a responder. Nunca comparta una contraseña. Usted da acceso en Google después, le recordamos hasta terminar."], "websiteDetails": ["Ayuda con su sitio web", "Nunca comparta una contraseña aquí. El acceso se conecta seguro después, le recordamos hasta terminar."], "databaseDetails": ["Recuperar clientes anteriores", "Su lista queda privada. La sube seguro después, le recordamos hasta terminar."], "quoteDetails": ["Seguimiento de estimados", "Damos seguimiento a estimados abiertos para no perder trabajos. Nunca comparta una contraseña aquí."], "speedLeadDetails": ["Responder rápido a clientes nuevos", "Enviamos texto/correo enseguida para que usted sea primero. La conexión es segura después."], "areasNot": ["¿Áreas donde NO trabaja?", "Para que su asistente las rechace con amabilidad."], "freeEstimates": ["¿Estimados gratis?", ""], "transferNumber": ["¿Número para emergencias?", "Usamos su celular si no lo cambia."], "phoneSystemDetails": ["Su número de clientes en ese sistema", "Confirme el número al que llaman ahí. El desvío se configura juntos al inicio, nunca una contraseña."], "ringSeconds": ["¿Cuánto debe sonar usted primero?", "Después su asistente atiende."], "afterHours": ["¿Cuándo debe atender su asistente?", ""], "calendarDetails": ["Conectar su calendario", "Enlace de reserva o correo de la cuenta para invitar/conectar después. Nunca una contraseña."], "calendarPermission": ["Permiso para reservar en su calendario", "Conectamos seguro al inicio. Sin contraseña, nunca."], "jobLength": ["¿Cuánto dura una visita típica?", "Ayuda a reservar el tiempo correcto."], "sameDay": ["¿Trabajos el mismo día?", ""], "assistantSay": ["¿Algo que su asistente siempre debe decir, o nunca decir?", "Opcional. Ejemplo: siempre mencionar estimados gratis."], "agree": ["Último paso: aceptar y registrarse", ""], "ui": {"back": "Atrás", "next": "Continuar", "skip": "Omitir por ahora", "finish": "Terminar registro ahora", "resume": "Continuar donde quedé", "required": "Lo básico", "optional": "Opcional — omita lo que quiera, lo terminamos al inicio", "agreePhase": "Acuerdo", "progress": "", "saved": "Guardado en este dispositivo. Puede salir y volver. Nunca ingrese SSN, tarjeta ni contraseña aquí.", "yes": "Sí", "no": "No", "open": "Abre", "close": "Cierra", "choices": {"starting": "Dar precios desde", "never": "Nunca dar precios, yo confirmo", "exact": "Solo lista exacta", "transfer": "Pasármela directo", "book": "Reservar rápido y avisarme", "ask-me": "Preguntarme primero", "cell": "Mi celular", "shop": "Teléfono del negocio", "housecall": "Housecall Pro", "jobber": "Jobber", "other": "Otro", "talk-first": "Hablar conmigo primero", "setup-for-me": "Crear un calendario para mí", "google": "Google Calendar", "both": "Texto y correo", "text": "Texto", "email": "Correo", "en": "Inglés", "es": "Español", "warm-female": "Voz cálida de mujer", "warm-male": "Voz cálida de hombre", "no-preference": "Sin preferencia", "depends": "Depende", "have": "Tengo uno", "none": "No tengo", "not-sure": "No sé", "redesign": "Tengo uno, rehacerlo", "crm": "CRM / Housecall Pro / Jobber", "spreadsheet": "Hoja de cálculo", "paper": "Papel / contactos del teléfono", "email-quotes": "Correo", "paper-quotes": "Papel / texto", "missed-and-after-hours": "Llamadas perdidas + fuera de horario", "after-hours-only": "Solo fuera de horario", "always": "Contestar cada llamada primero", "15": "15 segundos", "20": "20 segundos", "30": "30 segundos", "60": "1 hora", "90": "1.5 horas", "120": "2 horas", "varies": "Varía", "both-lang": "Inglés y español"}, "agreeSummary": "30 días gratis desde la activación, $0 de instalación, sin tarjeta, cancele cuando quiera en los 30 días, después $495/mes solo si continúa. Sin generación de clientes: usted trae las llamadas, nosotros atendemos y reservamos, usted hace el trabajo. Un paso seguro después: verificación de identidad para su nueva línea de mensajes. Preparamos todo y lo hacemos con usted al inicio. Usted solo hace el paso seguro de identidad. Sin SSN en este formulario.", "agreePilot": "Acepto el acuerdo del piloto gratis de 30 días", "agreeRecording": "Doy permiso para que mi asistente conteste, grabe y transcriba llamadas del negocio, y envíe textos a quienes llaman, para calificar y reservar trabajos", "checkCalendarDaily": "Revisaré mi calendario todos los días para ver trabajos reservados", "typedName": "Escriba su nombre legal completo para firmar", "doneSteps": ["Firme el acuerdo del piloto gratis (correo aparte).", "Elija una llamada corta de inicio. Preparamos todo y hacemos con usted la verificación segura de identidad para su nueva línea de mensajes. Usted solo hace ese paso seguro de identidad. Sin SSN en este formulario, nunca.", "Mientras la verificación está pendiente, creamos su asistente de voz, correo y calendario. Su cuenta normalmente queda activa unos 2 a 3 días después de la aprobación, y empieza la atención de llamadas perdidas. Sus 30 días gratis empiezan al activarse, no mientras espera. Si se atasca, le damos seguimiento con calma y le ayudamos."], "finishLater": "Omitir el resto y terminar el registro", "otherCityZip": "Otra ciudad o código postal (opcional)", "tradeOther": "¿Qué otro oficio?", "tradeOtherHelp": "Díganos el otro oficio para que su asistente lo sepa.", "days": {"Mon": "Lun", "Tue": "Mar", "Wed": "Mié", "Thu": "Jue", "Fri": "Vie", "Sat": "Sáb", "Sun": "Dom"}, "trades": {"HVAC": "Aire acondicionado (HVAC)", "Plumbing": "Plomería", "Roofing": "Techos", "Electrical": "Electricidad", "Landscaping / handyman": "Jardinería / mantenimiento", "Detailing": "Detallado de autos", "Other": "Otro"}, "serviceChips": ["Reparaciones", "Instalaciones", "Mantenimiento", "Emergencias", "Estimados", "Limpiezas"], "calendarOther": "¿Qué calendario usa?", "calendarOtherHelp": "Solo el nombre. Sin contraseña, nunca.", "conditional": "Detalles — para no molestarlo después", "services": {"missed-calls": "Llamadas perdidas (piloto gratis)", "reviews": "Más reseñas en Google", "website": "Sitio web", "database-reactivation": "Recuperar clientes anteriores", "quote-follow-up": "Seguimiento de estimados", "after-hours": "Atención fuera de horario", "speed-to-lead": "Responder rápido a clientes nuevos"}, "gbpHave": "Enlace o nombre exacto de Google Business Profile", "gbpPermission": "Autorizo a Lobsang a pedir acceso y ayudar a pedir y responder reseñas. Daré acceso en Google (nunca una contraseña).", "websiteUrl": "Su sitio web actual", "websitePermission": "Autorizo a Lobsang a crear/actualizar mi sitio y usar mi logo/fotos. El acceso a dominio/hosting se conecta seguro después (nunca una contraseña aquí).", "customerListWhere": "¿Dónde está su lista de clientes anteriores?", "databasePermission": "Autorizo a Lobsang a contactar a mis clientes anteriores por mí. Entregaré la lista seguro después.", "quotesWhereLabel": "¿Dónde están sus estimados abiertos?", "quotesOther": "¿Qué sistema?", "quotePermission": "Autorizo a Lobsang a dar seguimiento a mis estimados abiertos. La conexión es segura después.", "leadSourcesLabel": "¿De dónde vienen clientes nuevos? Toque todos.", "leadSources": {"website": "Sitio web", "facebook": "Facebook", "google": "Google", "thumbtack": "Thumbtack", "angi": "Angi", "other": "Otro"}, "speedLeadPermission": "Autorizo a Lobsang a enviar texto/correo enseguida a clientes nuevos por mí. La conexión es segura después.", "phoneSystemName": "¿Qué sistema telefónico?", "phoneSystemNumber": "Número al que llaman los clientes en ese sistema", "bookingLink": "Enlace de reserva (opcional si da correo)", "calendarAccountEmail": "Correo de la cuenta para invitar/conectar", "calendarUseSignupEmail": "Usar mi correo de registro / no tengo enlace de reserva", "calendarPermissionText": "Autorizo a Lobsang a agregar y actualizar trabajos en mi calendario. La invitación/conexión es segura al inicio (nunca una contraseña).", "calendarFallback": "Usar un calendario de Lobsang mejor", "ownerChecklist": "Su lista — le recordamos hasta terminar cada paso", "ownerActions": {"sign-agreement": "Firmar el acuerdo del piloto gratis", "book-onboarding": "Elegir su llamada corta de inicio", "a2p-registration": "Verificación segura de identidad para su nueva línea de mensajes (lo hacemos con usted)", "calendar-connect": "Aceptar invitación / conectar calendario seguro", "phone-forwarding": "Activar desvío de llamadas (le guiamos, usted suena primero)", "google-reviews-access": "Dar acceso a reseñas en Google", "google-profile-create-claim": "Crear o reclamar su Google Business Profile (le guiamos)", "website-access": "Conectar sitio/dominio seguro o enviar logo y fotos", "customer-list-upload": "Subir lista de clientes anteriores seguro", "quote-system-access": "Conectar sistema de estimados seguro", "lead-source-connect": "Conectar fuentes de clientes seguro"}, "reminderNote": "Recordatorios por texto y correo el Día 1, Día 3, Día 5, luego semanal, hasta marcar cada paso terminado.", "deliverWork": "Soy responsable de presentarme y entregar el trabajo a tiempo, y manejar cancelaciones y cambios de horario con clientes", "agreeRequired": "Marque todas las casillas para terminar el registro.", "signatureHelp": "La firma escrita es suficiente. La fecha y dirección IP se guardan con su firma para auditoría.", "drawOptional": "Opcional: dibuje su firma", "clearDraw": "Borrar dibujo"}}};
+Q.en.ui.progress=function(a,b){return "Question "+a+" of "+b;};
+Q.es.ui.progress=function(a,b){return "Pregunta "+a+" de "+b;};
+var q=new URLSearchParams(location.search);
+var lang=q.get("lang")==="es"?"es":"en";
+var leak=Number(q.get("monthlyLeak"))||PilotFlow.leakMonthly(q.get("missed")||4,q.get("value")||250,30);
+var queue=[], idx=0, data={};
+var KEY="lobsang-pilot-draft-v3";
+try{var saved=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){saved=null;}
+// Prefill calculator/FB params, then saved progress wins for entered answers
+var params={}; q.forEach(function(v,k){params[k]=v;});
+data=Object.assign({},PilotFlow.prefill(params));
+if(params.monthlyLeak)data.monthlyLeak=params.monthlyLeak;
+if(params.biggestLeak)data.servicesInterested=params.biggestLeak;
+if(saved&&saved.data){data=Object.assign(data,saved.data);idx=saved.idx||0;
+ if(idx>0){resumeNote.classList.remove("hidden");}}
+function steps(){return PilotFlow.visibleSteps(data);}
+function curStep(){var st=steps();return st[Math.min(idx,st.length-1)];}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({data:data,idx:idx,lang:lang}));}catch(e){}}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function renderResult(){
+ var s=PilotFlow.STRINGS[lang],u=Q[lang].ui; document.documentElement.lang=lang;
+ resultKicker.textContent=s.resultKicker; resultHead.textContent=s.resultHead(PilotFlow.money(leak));
+ resultSub.textContent=s.resultSub; ctaNote.textContent=s.ctaNote; ctaBtn.textContent=s.cta;
+ talkFirst.textContent=s.talkFirst; noCardNote.textContent=lang==="es"?"Sin tarjeta. Nunca ingrese SSN, tarjeta ni contraseña aquí.":"No card. Never enter SSN, card, or password here."; resumeBtn.textContent=u.resume; signUpBtn.textContent=lang==="es"?"Registrarse":"Sign up";
+}
+function renderStep(){
+ var step=curStep(),u=Q[lang].ui,qq=Q[lang][step.key]||[step.key,""];
+ var pr=PilotFlow.progress(idx,steps().length);
+ barFill.style.width=pr.pct+"%"; bar.setAttribute("aria-valuenow",pr.pct);
+ progressText.textContent=u.progress(pr.step,pr.total);
+ phaseText.textContent=step.phase==="required"?u.required:step.phase==="optional"?u.optional:step.phase==="conditional"?u.conditional:u.agreePhase;
+ qText.textContent=qq[0]; qHelp.textContent=qq[1]; msg.textContent="";
+ backBtn.textContent=u.back; backBtn.disabled=idx===0;
+ nextBtn.textContent=step.phase==="agree"?PilotFlow.STRINGS[lang].submit:u.next;
+ nextBtn.classList.toggle("hidden",step.type==="choice"||(step.type==="calendar"&&data.calendarWhere!=="other"));
+ nextBtn.disabled=step.phase==="agree"&&!(data.agreePilot&&data.agreeRecording&&data.checkCalendarDaily&&data.deliverWork);
+ skipBtn.textContent=u.skip; skipBtn.classList.toggle("hidden",step.phase!=="optional");
+ finishBtn.textContent=u.finishLater; finishWrap.classList.toggle("hidden",step.phase!=="optional");
+ saveNote.textContent=u.saved;
+ var b="";
+ var chipHtml=function(key,options,labels){return '<div class="chips" role="group" aria-label="'+esc(qq[0])+'">'+options.map(function(o){
+   return '<button type="button" class="chip" data-chip="'+esc(key)+'" data-v="'+esc(o)+'" aria-pressed="'+PilotFlow.hasItem(data[key],o)+'">'+esc(labels[o]||o)+"</button>";}).join("")+"</div>";};
+ if(step.type==="days"){ b=chipHtml("days",step.options,u.days);
+ } else if(step.type==="area"){ b=chipHtml("area",step.options,{})+
+   '<input id="areaOther" aria-label="'+esc(u.otherCityZip)+'" placeholder="'+esc(u.otherCityZip)+'" value="'+esc(data.areaOther||"")+'">';
+ } else if(step.type==="trades"){ b=chipHtml("trade",step.options,u.trades)+
+   (PilotFlow.hasItem(data.trade,"Other")?'<p>'+esc(u.tradeOtherHelp)+'</p><input id="tradeOther" aria-label="'+esc(u.tradeOther)+'" placeholder="'+esc(u.tradeOther)+'" value="'+esc(data.tradeOther||"")+'">':"");
+
+ } else if(step.type==="services"){ b=chipHtml("servicesInterested",step.options,u.services);
+ } else if(step.type==="reviewsDetails"){
+   b=["have","none","not-sure"].map(function(o){return '<button type="button" class="choice" data-set="gbpStatus" data-v="'+o+'" aria-pressed="'+(data.gbpStatus===o)+'">'+esc(u.choices[o]||o)+"</button>";}).join("")+
+   (data.gbpStatus==="have"?'<input id="googleProfile" aria-label="'+esc(u.gbpHave)+'" placeholder="'+esc(u.gbpHave)+'" value="'+esc(data.googleProfile||"")+'">':"")+
+   '<label class="check"><input type="checkbox" id="reviewsAccessPermission" '+(data.reviewsAccessPermission?"checked":"")+">"+esc(u.gbpPermission)+"</label>";
+ } else if(step.type==="websiteDetails"){
+   b=["have","none","redesign"].map(function(o){return '<button type="button" class="choice" data-set="websiteStatus" data-v="'+o+'" aria-pressed="'+(data.websiteStatus===o)+'">'+esc(u.choices[o]||o)+"</button>";}).join("")+
+   ((data.websiteStatus==="have"||data.websiteStatus==="redesign")?'<input id="website" aria-label="'+esc(u.websiteUrl)+'" placeholder="'+esc(u.websiteUrl)+'" value="'+esc(data.website||"")+'">':"")+
+   '<label class="check"><input type="checkbox" id="websiteAccessPermission" '+(data.websiteAccessPermission?"checked":"")+">"+esc(u.websitePermission)+"</label>";
+ } else if(step.type==="databaseDetails"){
+   b='<p>'+esc(u.customerListWhere)+"</p>"+["crm","spreadsheet","paper","none"].map(function(o){return '<button type="button" class="choice" data-set="customerListSource" data-v="'+o+'" aria-pressed="'+(data.customerListSource===o)+'">'+esc(u.choices[o]||o)+"</button>";}).join("")+
+   '<label class="check"><input type="checkbox" id="databasePermission" '+(data.databasePermission?"checked":"")+">"+esc(u.databasePermission)+"</label>";
+ } else if(step.type==="quoteDetails"){
+   b='<p>'+esc(u.quotesWhereLabel)+"</p>"+["housecall","jobber","email-quotes","paper-quotes","other"].map(function(o){return '<button type="button" class="choice" data-set="quotesWhere" data-v="'+o+'" aria-pressed="'+(data.quotesWhere===o)+'">'+esc(u.choices[o]||o)+"</button>";}).join("")+
+   (data.quotesWhere==="other"?'<input id="quotesOther" aria-label="'+esc(u.quotesOther)+'" placeholder="'+esc(u.quotesOther)+'" value="'+esc(data.quotesOther||"")+'">':"")+
+   '<label class="check"><input type="checkbox" id="quotePermission" '+(data.quotePermission?"checked":"")+">"+esc(u.quotePermission)+"</label>";
+ } else if(step.type==="speedLeadDetails"){
+   b='<p>'+esc(u.leadSourcesLabel)+"</p>"+chipHtml("leadSources",["website","facebook","google","thumbtack","angi","other"],u.leadSources)+
+   '<label class="check"><input type="checkbox" id="speedLeadPermission" '+(data.speedLeadPermission?"checked":"")+">"+esc(u.speedLeadPermission)+"</label>";
+ } else if(step.type==="phoneSystemDetails"){
+   b=(data.ringWhere==="other"?'<input id="phoneSystemName" aria-label="'+esc(u.phoneSystemName)+'" placeholder="'+esc(u.phoneSystemName)+'" value="'+esc(data.phoneSystemName||"")+'">':"")+
+   '<input id="phoneSystemNumber" type="tel" aria-label="'+esc(u.phoneSystemNumber)+'" placeholder="'+esc(u.phoneSystemNumber)+'" value="'+esc(data.phoneSystemNumber||data.customerNumber||"")+'">';
+ } else if(step.type==="calendarDetails"){
+   b='<input id="bookingLink" aria-label="'+esc(u.bookingLink)+'" placeholder="'+esc(u.bookingLink)+'" value="'+esc(data.bookingLink||"")+'">'+
+   '<input id="calendarAccountEmail" type="email" aria-label="'+esc(u.calendarAccountEmail)+'" placeholder="'+esc(u.calendarAccountEmail)+'" value="'+esc(data.calendarAccountEmail||"")+'">'+
+   '<label class="check"><input type="checkbox" id="calendarUseSignupEmail" '+(data.calendarUseSignupEmail?"checked":"")+">"+esc(u.calendarUseSignupEmail)+"</label>";
+ } else if(step.type==="calendarPermission"){
+   b='<label class="check"><input type="checkbox" id="calendarPermission" '+(data.calendarPermission?"checked":"")+">"+esc(u.calendarPermissionText)+"</label>"+
+   '<button type="button" class="choice" id="calendarFallback">'+esc(u.calendarFallback)+"</button>";
+ } else if(step.type==="calendar"){
+   b=step.options.map(function(o){
+     return '<button type="button" class="choice" data-cal="'+esc(o)+'" aria-pressed="'+(data.calendarWhere===o)+'">'+esc(u.choices[o]||o)+"</button>";}).join("")+
+     (data.calendarWhere==="other"?'<p>'+esc(u.calendarOtherHelp)+'</p><input id="calendarOther" aria-label="'+esc(u.calendarOther)+'" placeholder="'+esc(u.calendarOther)+'" value="'+esc(data.calendarOther||"")+'">':"");
+ } else if(step.type==="choice"){
+   b=step.options.map(function(o){
+     var label=o==="yes"?u.yes:o==="no"?u.no:(step.key==="language"&&o==="both"?u.choices["both-lang"]:(u.choices[o]||o));
+     return '<button type="button" class="choice" data-v="'+esc(o)+'" aria-pressed="'+(data[step.key]===o)+'">'+esc(label)+"</button>";
+   }).join("");
+ } else if(step.type==="hours"){
+   var opts=function(sel){var o="";for(var i=0;i<48;i++){var h=Math.floor(i/2),m=i%2?"30":"00";
+     var v=(h<10?"0":"")+h+":"+m,lab=(h%12||12)+":"+m+" "+(h<12?"AM":"PM");
+     o+='<option value="'+v+'"'+(v===sel?" selected":"")+">"+lab+"</option>";}return o;};
+   b='<label>'+u.open+'<select id="openTime">'+opts(data.openTime||"08:00")+'</select></label>'+
+     '<label>'+u.close+'<select id="closeTime">'+opts(data.closeTime||"17:00")+'</select></label>';
+ } else if(step.type==="agree"){
+   b='<p class="offer">'+esc(u.agreeSummary)+"</p>"+
+   ["agreePilot","agreeRecording","checkCalendarDaily","deliverWork"].map(function(k){
+     return '<label class="check"><input type="checkbox" id="'+k+'" '+(data[k]?"checked":"")+">"+esc(u[k])+"</label>";}).join("")+
+   '<input id="typedName" placeholder="'+esc(u.typedName)+'" value="'+esc(data.typedName||data.ownerName||"")+'"><p><small id="agreeRequired">'+esc(u.agreeRequired)+'</small></p>';
+ } else if(step.type==="file"){
+   b='<input type="file" id="field" accept="image/*"><small>'+esc(data.logo||"")+"</small>";
+ } else if(step.type==="textarea"){
+   b=(step.key==="servicesDo"?chipHtml("servicesDo",u.serviceChips,{}):"")+
+     '<textarea id="field" rows="3">'+esc(data[step.key]||"")+"</textarea>";
+ } else {
+   var t=step.type==="tel"?"tel":step.type==="email"?"email":"text";
+   b='<input id="field" type="'+t+'" value="'+esc(data[step.key]||(step.key==="transferNumber"?data.phone||"":""))+'" autocomplete="on">';
+ }
+ qBody.innerHTML=b;
+ qBody.querySelectorAll(".choice").forEach(function(btn){btn.onclick=function(){
+   data[step.key]=btn.dataset.v; save(); advance();};});
+ qBody.querySelectorAll("[data-set]").forEach(function(btn){btn.onclick=function(){collectStep();data[btn.dataset.set]=btn.dataset.v;save();renderStep();};});
+ var fb=document.getElementById("calendarFallback"); if(fb)fb.onclick=function(){data.calendarWhere="setup-for-me";data.calendarPermission=false;save();idx=steps().findIndex(function(x){return x.key==="jobLength";});renderStep();};
+ qBody.querySelectorAll("[data-cal]").forEach(function(btn){btn.onclick=function(){
+   data.calendarWhere=btn.dataset.cal; save();
+   if(btn.dataset.cal==="other")renderStep(); else advance();};});
+ qBody.querySelectorAll(".chip").forEach(function(btn){btn.onclick=function(){
+   collectStep(); data[btn.dataset.chip]=PilotFlow.toggleList(data[btn.dataset.chip],btn.dataset.v);
+   if(btn.dataset.chip==="trade"&&!PilotFlow.hasItem(data.trade,"Other"))data.tradeOther="";
+   save(); renderStep();};});
+ qBody.querySelectorAll('input[type="checkbox"]').forEach(function(cb){cb.addEventListener("change",function(){collectStep();renderStep();});});
+ var pad=document.getElementById("sigPad");
+ if(pad){var ctx=pad.getContext("2d");ctx.lineWidth=2.5;ctx.lineCap="round";var drawing=false;
+  var pos=function(e){var r=pad.getBoundingClientRect();return [(e.clientX-r.left)*pad.width/r.width,(e.clientY-r.top)*pad.height/r.height];};
+  pad.addEventListener("pointerdown",function(e){drawing=true;var p=pos(e);ctx.beginPath();ctx.moveTo(p[0],p[1]);pad.setPointerCapture(e.pointerId);});
+  pad.addEventListener("pointermove",function(e){if(!drawing)return;var p=pos(e);ctx.lineTo(p[0],p[1]);ctx.stroke();data.signatureDrawn=true;});
+  pad.addEventListener("pointerup",function(){drawing=false;save();});
+  document.getElementById("sigClear").onclick=function(){ctx.clearRect(0,0,pad.width,pad.height);data.signatureDrawn=false;save();};}
+ var f=document.getElementById("field");
+ if(f){f.focus(); f.addEventListener("keydown",function(e){if(e.key==="Enter"&&step.type!=="textarea"){e.preventDefault();advance();}});}
+ save();
+}
+function collectStep(){
+ var step=curStep();
+ if(step.type==="hours"){data.openTime=document.getElementById("openTime").value;data.closeTime=document.getElementById("closeTime").value;}
+ else if(step.type==="agree"){
+   ["agreePilot","agreeRecording","checkCalendarDaily","deliverWork"].forEach(function(k){data[k]=document.getElementById(k).checked;});
+   data.typedName=document.getElementById("typedName").value.trim();
+ } else if(step.type==="file"){
+   qBody.querySelectorAll('input[type="checkbox"]').forEach(function(cb){cb.addEventListener("change",function(){collectStep();renderStep();});});
+ var f=document.getElementById("field"); if(f&&f.files&&f.files[0])data.logo=f.files[0].name;
+ } else if(step.type==="area"){
+   var ao=document.getElementById("areaOther"); if(ao)data.areaOther=ao.value.trim();
+ } else if(step.type==="calendar"){
+   var co=document.getElementById("calendarOther"); if(co)data.calendarOther=co.value.trim();
+ } else if(step.type==="trades"){
+   var to=document.getElementById("tradeOther"); if(to)data.tradeOther=to.value.trim();
+ } else if(step.type==="reviewsDetails"||step.type==="websiteDetails"||step.type==="databaseDetails"||step.type==="quoteDetails"||step.type==="speedLeadDetails"||step.type==="phoneSystemDetails"||step.type==="calendarDetails"||step.type==="calendarPermission"){
+   ["googleProfile","website","quotesOther","phoneSystemName","phoneSystemNumber","bookingLink","calendarAccountEmail"].forEach(function(k){var el=document.getElementById(k);if(el)data[k]=el.value.trim();});
+   ["reviewsAccessPermission","websiteAccessPermission","databasePermission","quotePermission","speedLeadPermission","calendarUseSignupEmail","calendarPermission"].forEach(function(k){var el=document.getElementById(k);if(el)data[k]=el.checked;});
+ } else if(step.type!=="choice"&&step.type!=="services"){
+   var f2=document.getElementById("field"); if(f2)data[step.key]=f2.value.trim();
+ }
+ save();
+}
+function advance(){
+ collectStep();
+ var step=curStep(),v=PilotFlow.validateStep(step,data);
+ if(!v.ok){msg.textContent=v.errors.join(",").indexOf("calendarOther")>-1?(lang==="es"?"Escriba qué calendario usa, o elija otra opción.":"Please type which calendar you use, or pick another option."):v.errors.join(",").indexOf("tradeOther")>-1?(lang==="es"?"Escriba el otro oficio, o quite Otro.":"Please type the other trade, or untap Other."):PilotFlow.STRINGS[lang].errorsHead+" "+v.errors.join(", ");return;}
+ if(step.key==="isOwner"&&data.isOwner!=="yes"){msg.textContent=lang==="es"?"Hablemos primero: reserve una llamada corta.":"Let us talk first: book a short call.";return;}
+ if(step.phase==="agree"){submit();return;}
+ idx=Math.min(idx+1,steps().length-1); renderStep();
+}
+function submit(){
+ var v=PilotFlow.validateSetup(data);
+ if(!v.ok){msg.textContent=PilotFlow.STRINGS[lang].errorsHead+" "+v.errors.join(", ");return;}
+ nextBtn.disabled=true; nextBtn.textContent=lang==="es"?"Enviando…":"Sending…"; msg.textContent="";
+ var payload={email:data.email,lang:lang,monthlyLeak:Number(data.monthlyLeak)||leak||0,
+   data:PilotFlow.applyDefaults(data,lang)};
+ fetch("https://calc-verify.long-snow-aaab.workers.dev/pilot-signup",{method:"POST",
+   headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)})
+ .then(function(r){return r.json().catch(function(){return{};}).then(function(out){
+   if(!r.ok||!out.ok)throw new Error(out.error||"submit failed"); return out;});})
+ .then(function(){
+   try{localStorage.removeItem(KEY);}catch(e){}
+   stageForm.classList.add("hidden");stageDone.classList.remove("hidden");
+   doneHead.textContent=PilotFlow.STRINGS[lang].doneHead;
+   doneSteps.innerHTML=Q[lang].ui.doneSteps.map(function(x){return "<li>"+esc(x)+"</li>";}).join("");
+   checklistHead.textContent=Q[lang].ui.ownerChecklist; reminderNote.textContent=Q[lang].ui.reminderNote;
+   ownerChecklist.innerHTML=PilotFlow.ownerActions(PilotFlow.applyDefaults(data,lang)).map(function(a){return "<li>"+esc(Q[lang].ui.ownerActions[a.key]||a.key)+"</li>";}).join("");
+   confirmNote.textContent=lang==="es"?"Le enviamos la confirmación por correo.":"Confirmation sent to your email.";
+   onboardLink.textContent=lang==="es"?"Reservar mi llamada de inicio":"Book my onboarding call";
+   window.scrollTo(0,0);
+ })
+ .catch(function(){
+   nextBtn.disabled=false; nextBtn.textContent=PilotFlow.STRINGS[lang].submit;
+   msg.textContent=lang==="es"?"No se pudo enviar. Inténtelo de nuevo, o llame al (737) 271-0776. Sus respuestas quedan guardadas.":"Could not send. Please try again, or call (737) 271-0776. Your answers are saved.";
+ });
+}
+function start(resume){ if(!resume){idx=0;} stageResult.classList.add("hidden");stageForm.classList.remove("hidden");renderStep(); }
+ctaBtn.onclick=function(){start(false);}; signUpBtn.onclick=function(){start(false);};
+resumeBtn.onclick=function(){start(true);};
+backBtn.onclick=function(){collectStep();idx=Math.max(0,idx-1);renderStep();};
+skipBtn.onclick=function(){if(curStep().key==="calendarWhere"){if(data.calendarWhere==="other")data.calendarWhere="";data.calendarOther="";save();}
+ if(curStep().key==="trade"){data.trade=PilotFlow.listOf(data.trade).filter(function(x){return x!=="Other";}).join(", ");data.tradeOther="";save();}idx=Math.min(idx+1,steps().length-1);renderStep();};
+finishBtn.onclick=function(){idx=steps().length-1;renderStep();};
+nextBtn.onclick=advance;
+langEn.onclick=function(){lang="en";renderResult();if(!stageForm.classList.contains("hidden"))renderStep();};
+langEs.onclick=function(){lang="es";renderResult();if(!stageForm.classList.contains("hidden"))renderStep();};
+renderResult();
+</script></body></html>

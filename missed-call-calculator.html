@@ -481,7 +481,7 @@ body.unlocked.calc-result-step #gate{border:none;padding:8px 0;margin-bottom:8px
 <div class="row"><span>Your assistant<span class="hint">Free 30 day pilot, then $495 a month</span></span><b>$495 / mo</b></div>
 <div class="row"><span><b>Net gain</b><span class="hint">Won back minus $495</span></span><b class="net" id="netMonth">$0 / mo</b></div>
 <div class="row"><span>Net gain, first year<span class="hint">Pilot month is free</span></span><b class="net" id="netYear">$0</b></div>
-</div><div class="segmentBox" id="segmentBox" aria-live="polite"></div><p class="breakEven" id="breakEvenBox"></p><div class="pareto" id="paretoBox"></div><p class="pilotNext">Begin saving right away. Free 30-day pilot, $0 setup, no card. Get started and we activate your pilot, or book a free setup call first.</p><div class="ctaRow"><a class="btn" id="getStartedBtn" href="mailto:contact@lobsangsolutions.com?subject=Activate%20my%20free%20pilot">Get started</a><a class="btn btnAlt" href="https://lobsangsolutions.com/discovery-call">Book free setup</a></div>
+</div><div class="segmentBox" id="segmentBox" aria-live="polite"></div><p class="breakEven" id="breakEvenBox"></p><div class="pareto" id="paretoBox"></div><p class="pilotNext">Begin saving right away. Free 30-day pilot, $0 setup, no card. Get started and we activate your pilot, or book a free setup call first.</p><div class="ctaRow"><a class="btn" id="getStartedBtn" href="/pilot-signup">Get started</a><a class="btn btnAlt" href="https://lobsangsolutions.com/discovery-call">Book free setup</a></div>
 </aside></div>
 <div class="stepnav" id="stepNav"><button type="button" id="stepBack" disabled aria-disabled="true">Back</button><button type="button" class="next" id="stepNext">Next</button></div>
 </main>
@@ -667,12 +667,11 @@ function calcLink(){var q=(window.__selectedTracks&&window.__selectedTracks.leng
 window.__calcLink=calcLink;
 window.__refreshSummary=function(){calc();if(unlocked)el('summaryText').value=summary();};
 function refreshGetStarted(){var b=el('getStartedBtn');if(!b)return;var es=calcLangEs();var g=gateVals();
- var body=(es?'Hola Tenzin, quiero activar mi piloto gratuito de 30 días.':'Hi Tenzin, I want to activate my free 30-day pilot.')
-  +(g.name?'\n'+(es?'Nombre':'Name')+': '+g.name:'')+(g.business?'\n'+(es?'Negocio':'Business')+': '+g.business:'')
-  +(g.email?'\nEmail: '+g.email:'')+(g.phone?'\n'+(es?'Teléfono':'Phone')+': '+g.phone:'')
-  +'\n'+(es?'Podría recuperar':'Could win back')+': '+el('totMonth').textContent+' ('+el('totYear').textContent+(es?' al año':' a year')+')'
-  +'\n'+(es?'Siguiente paso: activen mi piloto y díganme qué necesitan de mí.':'Next step: please activate my pilot and tell me what you need from me.');
- b.href='mailto:contact@lobsangsolutions.com?subject='+encodeURIComponent(es?'Activar mi piloto gratuito':'Activate my free pilot')+'&body='+encodeURIComponent(body);}
+ var p=new URLSearchParams(); if(es)p.set('lang','es');
+ if(g.name)p.set('name',g.name); if(g.business)p.set('business',g.business);
+ if(g.email)p.set('email',g.email); if(g.phone)p.set('phone',g.phone);
+ var leakNum=parseFloat(String(el('totMonth').textContent).replace(/[^0-9.]/g,'')); if(leakNum)p.set('monthlyLeak',String(Math.round(leakNum)));
+ b.href='/pilot-signup?'+p.toString();}
 document.addEventListener('input',refreshGetStarted);refreshGetStarted();
 function shareSummary(){
  calc();
