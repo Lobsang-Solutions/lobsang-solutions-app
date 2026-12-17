@@ -104,25 +104,57 @@
    "What else can we help with?",
    "Tap all that interest you. Missed calls is your free pilot. The rest we scope with you, no charge to ask."
   ],
-  "reviewsDetails": [
-   "Reviews: your Google profile",
+  "gbpStatus": [
+   "Reviews: do you have a Google Business Profile?",
    "We ask happy customers for reviews and help you reply. Never share a password. You grant access in Google later, we remind you until it is done."
   ],
-  "websiteDetails": [
-   "Website help",
+  "googleProfile": [
+   "Reviews: your Google profile",
+   "Link or exact name. Never share a password."
+  ],
+  "reviewsAccessPermission": [
+   "Reviews permission",
+   ""
+  ],
+  "websiteStatus": [
+   "Website help: do you have a website?",
    "Never share a password here. Access is connected securely later, we remind you until it is done."
   ],
-  "databaseDetails": [
-   "Bring back past customers",
+  "website": [
+   "Your current website",
+   ""
+  ],
+  "websiteAccessPermission": [
+   "Website permission",
+   ""
+  ],
+  "customerListSource": [
+   "Where is your past customer list?",
    "Your list stays private. You upload it securely later, we remind you until it is done."
   ],
-  "quoteDetails": [
-   "Quote follow-up",
+  "databasePermission": [
+   "Past customers permission",
+   ""
+  ],
+  "quotesWhere": [
+   "Where do your open quotes live?",
    "We follow up open quotes so jobs do not go cold. Never share a password here."
   ],
-  "speedLeadDetails": [
-   "Answer new leads fast",
-   "We text/email new leads right away so you are first. Connect happens securely later."
+  "quotesOther": [
+   "What system?",
+   "Name only. Never share a password."
+  ],
+  "quotePermission": [
+   "Quote follow-up permission",
+   ""
+  ],
+  "leadSources": [
+   "Where do new leads come from?",
+   "Tap all that apply. We text/email new leads right away so you are first. Connect happens securely later."
+  ],
+  "speedLeadPermission": [
+   "New leads permission",
+   ""
   ],
   "areasNot": [
    "Areas you do NOT serve?",
@@ -441,25 +473,57 @@
    "¿En qué más le ayudamos?",
    "Toque todo lo que le interese. Llamadas perdidas es su piloto gratis. Lo demás lo definimos con usted, sin costo por preguntar."
   ],
-  "reviewsDetails": [
-   "Reseñas: su perfil de Google",
+  "gbpStatus": [
+   "Reseñas: ¿tiene un perfil de Google Business?",
    "Pedimos reseñas a clientes contentos y le ayudamos a responder. Nunca comparta una contraseña. Usted da acceso en Google después, le recordamos hasta terminar."
   ],
-  "websiteDetails": [
-   "Ayuda con su sitio web",
+  "googleProfile": [
+   "Reseñas: su perfil de Google",
+   "Enlace o nombre exacto. Nunca comparta una contraseña."
+  ],
+  "reviewsAccessPermission": [
+   "Permiso de reseñas",
+   ""
+  ],
+  "websiteStatus": [
+   "Ayuda con su sitio web: ¿tiene un sitio web?",
    "Nunca comparta una contraseña aquí. El acceso se conecta seguro después, le recordamos hasta terminar."
   ],
-  "databaseDetails": [
-   "Recuperar clientes anteriores",
+  "website": [
+   "Su sitio web actual",
+   ""
+  ],
+  "websiteAccessPermission": [
+   "Permiso de sitio web",
+   ""
+  ],
+  "customerListSource": [
+   "¿Dónde está su lista de clientes anteriores?",
    "Su lista queda privada. La sube seguro después, le recordamos hasta terminar."
   ],
-  "quoteDetails": [
-   "Seguimiento de estimados",
+  "databasePermission": [
+   "Permiso de clientes anteriores",
+   ""
+  ],
+  "quotesWhere": [
+   "¿Dónde están sus estimados abiertos?",
    "Damos seguimiento a estimados abiertos para no perder trabajos. Nunca comparta una contraseña aquí."
   ],
-  "speedLeadDetails": [
-   "Responder rápido a clientes nuevos",
-   "Enviamos texto/correo enseguida para que usted sea primero. La conexión es segura después."
+  "quotesOther": [
+   "¿Qué sistema?",
+   "Solo el nombre. Nunca comparta una contraseña."
+  ],
+  "quotePermission": [
+   "Permiso de seguimiento de estimados",
+   ""
+  ],
+  "leadSources": [
+   "¿De dónde vienen clientes nuevos?",
+   "Toque todos los que apliquen. Enviamos texto/correo enseguida para que usted sea primero. La conexión es segura después."
+  ],
+  "speedLeadPermission": [
+   "Permiso de clientes nuevos",
+   ""
   ],
   "areasNot": [
    "¿Áreas donde NO trabaja?",

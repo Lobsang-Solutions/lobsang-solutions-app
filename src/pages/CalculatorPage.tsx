@@ -130,7 +130,7 @@ const STR = {
     sizeTitle: 'How big is your shop? (Optional)',
     crewTitle: 'How many people are on your crew, including you? (Optional)',
     revenueTitle: 'What is your monthly revenue? (Optional)',
-    optionalSkip: 'Optional. Tap Next to skip.',
+    optionalSkip: 'Optional. Tap Skip to skip.',
     missedClamp: 'Missed calls cannot be more than your calls per day, so we cap them at your calls per day. A month counts as 30 days.',
     sizeHelp: 'This only sets sensible ranges and defaults. A solo handyman and a large crew should not get the same questions or numbers. You can change every number.',
     crew: 'Crew size, including you', justMe: 'Just me',
@@ -153,7 +153,7 @@ const STR = {
     adsCapture: 'Are leads captured, followed up and booked, or falling through?',
     adsPick: 'Pick one', adsWell: 'We capture and follow up well', adsSome: 'Some fall through',
     adsMany: 'Many fall through, no real follow up or booking system', adsNone: 'We do not run ads',
-    back: 'Back', next: 'Next', seeResult: 'Get your free result',
+    back: 'Back', next: 'Next', skip: 'Skip', seeResult: 'Get your free result',
     savedNote: 'Refreshing this page starts the calculator over from step 1.',
     startOver: 'Start over',
     stepOf: (a: number, b: number) => `Step ${a} of ${b}`,
@@ -267,7 +267,7 @@ const STR = {
     sizeTitle: '¿Qué tamaño tiene su negocio? (Opcional)',
     crewTitle: '¿Cuántas personas hay en su equipo, incluyéndolo a usted? (Opcional)',
     revenueTitle: '¿Cuáles son sus ingresos mensuales? (Opcional)',
-    optionalSkip: 'Opcional. Toque Siguiente para saltar.',
+    optionalSkip: 'Opcional. Toque Omitir para saltar.',
     missedClamp: 'Las llamadas perdidas no pueden ser más que sus llamadas por día, así que las limitamos a sus llamadas por día. Un mes cuenta como 30 días.',
     sizeHelp: 'Esto solo ajusta rangos y valores sensatos. Un trabajador solo y un equipo grande no deben recibir las mismas preguntas ni números. Puede cambiar cada número.',
     crew: 'Tamaño del equipo, incluyéndolo a usted', justMe: 'Solo yo',
@@ -290,7 +290,7 @@ const STR = {
     adsCapture: '¿Los clientes se capturan, reciben seguimiento y reservan, o se pierden?',
     adsPick: 'Elija uno', adsWell: 'Capturamos y damos seguimiento bien', adsSome: 'Algunos se pierden',
     adsMany: 'Muchos se pierden, sin sistema real de seguimiento o reservas', adsNone: 'No usamos anuncios',
-    back: 'Atrás', next: 'Siguiente', seeResult: 'Ver mi resultado gratis',
+    back: 'Atrás', next: 'Siguiente', skip: 'Omitir', seeResult: 'Ver mi resultado gratis',
     savedNote: 'Al actualizar esta página, la calculadora vuelve a empezar desde el paso 1.',
     startOver: 'Empezar de nuevo',
     stepOf: (a: number, b: number) => `Paso ${a} de ${b}`,
@@ -825,6 +825,40 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
     setStepIdx((i) => Math.min(i + 1, steps.length - 1));
   }
 
+  /*
+   * Navigation rule (quiz + signup): single-select questions
+   * auto-advance on tap and show no Next/Continue button;
+   * multi-select (picker) and text/number/slider steps keep Next.
+   * Optional single-select steps (crew/revenue/who/locations) show
+   * Skip instead of Next. Demo (/calc) is all-on-one-page: no advance.
+   * Answering only inserts/removes steps after the current one
+   * (who/locations, covered-track fields, branch fields, ads missed),
+   * and result always stays last, so current index + 1 is the next
+   * screen in the recomputed step list.
+   */
+  function isSingleSelectStep(stepId: Step): boolean {
+    return (
+      ['crew', 'revenue', 'who', 'locations', 'niche', 'ads:capture'].includes(stepId) ||
+      stepId.startsWith('quiz:') ||
+      stepId.startsWith('gate:')
+    );
+  }
+
+  function autoAdvance() {
+    if (demo) return;
+    setPickerError('');
+    setStepIdx((i) => Math.min(i + 1, steps.length - 1));
+  }
+
+  /** Skip an optional single-select step, clearing any earlier answer. */
+  function skipStep() {
+    if (step === 'crew') applySize('', revenue);
+    else if (step === 'revenue') applySize(crew, 'skip');
+    else if (step === 'who') { setWho(''); setWhoLarge(''); }
+    else if (step === 'locations') setLocations('');
+    autoAdvance();
+  }
+
   function goBack() {
     if (stepIdx === 0) return;
     // Prefer real history so browser forward still works; fall back to
@@ -1241,7 +1275,7 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
           {radioOpts('calc-adsCapture', branch.adsCapture,
             (v) => setBranch((b) => ({ ...b, adsCapture: v as BranchState['adsCapture'] })),
             [['well', t.adsWell], ['some', t.adsSome], ['many', t.adsMany], ['none', t.adsNone]],
-            'calc-ads-capture-title')}
+            'calc-ads-capture-title', true)}
         </section>
       );
     }
@@ -1314,10 +1348,10 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
         </h2>
         {track === 'speed' && radioOpts('calc-speedHasLeads', branch.speedHasLeads,
           (v) => setBranch((b) => ({ ...b, speedHasLeads: v as BranchState['speedHasLeads'] })),
-          [['yes', t.yes], ['no', t.noPhone]], `calc-gate-${track}-title`)}
+          [['yes', t.yes], ['no', t.noPhone]], `calc-gate-${track}-title`, true)}
         {track === 'crm' && radioOpts('calc-crmHasList', branch.crmHasList,
           (v) => setBranch((b) => ({ ...b, crmHasList: v as BranchState['crmHasList'] })),
-          [['yes', t.yes], ['no', t.noListYet], ['unsure', t.notSure]], `calc-gate-${track}-title`)}
+          [['yes', t.yes], ['no', t.noListYet], ['unsure', t.notSure]], `calc-gate-${track}-title`, true)}
         {excluded && note && (
           <div className="calc-note" role="note">
             {note.text}
@@ -1460,13 +1494,15 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
     onChange: (v: string) => void,
     opts: Array<[string, string]>,
     labelledBy: string,
+    auto = false,
   ) {
     return (
       <div className="calc-opts" role="radiogroup" aria-labelledby={labelledBy}>
         {opts.map(([val, label]) => (
           <label key={val}>
             <input type="radio" name={name} value={val} checked={value === val}
-              onChange={() => onChange(val)} />
+              onChange={() => onChange(val)}
+              onClick={auto ? () => { onChange(val); autoAdvance(); } : undefined} />
             {label}
           </label>
         ))}
@@ -1511,7 +1547,7 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
         <p className="calc-small">{t.sizeHelp}</p>
         <p className="calc-small">{t.optionalSkip}</p>
         {radioOpts('calc-sizeCrew', crew, (v) => applySize(v, revenue),
-          [['solo', t.justMe], ['2-3', '2-3'], ['4-9', '4-9'], ['10+', '10+']], 'calc-crew-title')}
+          [['solo', t.justMe], ['2-3', '2-3'], ['4-9', '4-9'], ['10+', '10+']], 'calc-crew-title', true)}
       </section>
     );
   }
@@ -1525,7 +1561,7 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
         <p className="calc-small">{t.optionalSkip}</p>
         {radioOpts('calc-sizeRevenue', revenue, (v) => applySize(crew, v),
           [['under10k', t.under10k], ['10-50k', '$10k-$50k'], ['over50k', t.over50k], ['skip', t.preferNot]],
-          'calc-revenue-title')}
+          'calc-revenue-title', true)}
       </section>
     );
   }
@@ -1541,10 +1577,10 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
         {large
           ? radioOpts('calc-whoAnswersLarge', whoLarge, setWhoLarge,
               [['office', t.whoOffice], ['overflow', t.whoOverflow], ['software', t.whoSoftwareLarge], ['none', t.whoNone]],
-              'calc-who-title')
+              'calc-who-title', true)
           : radioOpts('calc-whoAnswers', who, setWho,
               [['nobody', t.whoNobody], ['me', t.whoMe], ['software', t.whoSoftware], ['helper', t.whoHelper]],
-              'calc-who-title')}
+              'calc-who-title', true)}
       </section>
     );
   }
@@ -1557,7 +1593,7 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
         </h2>
         <p className="calc-small">{t.optionalSkip}</p>
         {radioOpts('calc-locations', locations, setLocations,
-          [['1', '1'], ['2-3', '2-3'], ['4+', '4+']], 'calc-locations-title')}
+          [['1', '1'], ['2-3', '2-3'], ['4+', '4+']], 'calc-locations-title', true)}
       </section>
     );
   }
@@ -1574,7 +1610,7 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
               key={key}
               type="button"
               aria-pressed={niche === key}
-              onClick={() => applyNiche(key)}
+              onClick={() => { if (key !== niche) applyNiche(key); autoAdvance(); }}
             >
               {lang === 'es' ? PRESETS[key].labelEs : PRESETS[key].label}
             </button>
@@ -1603,6 +1639,7 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
                   value={val}
                   checked={quiz[track] === val}
                   onChange={() => setQuiz((q) => ({ ...q, [track]: val }))}
+                  onClick={() => { setQuiz((q) => ({ ...q, [track]: val })); autoAdvance(); }}
                 />
                 {label}
               </label>
@@ -1941,7 +1978,12 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
             >
               {t.back}
             </button>
-            {step !== 'result' && (
+            {['crew', 'revenue', 'who', 'locations'].includes(step) && (
+              <button type="button" className="calc-skip" onClick={skipStep}>
+                {t.skip}
+              </button>
+            )}
+            {step !== 'result' && !isSingleSelectStep(step) && (
               <button type="button" className="calc-next" onClick={goNext}>
                 {stepIdx === steps.length - 2 ? t.seeResult : t.next}
               </button>

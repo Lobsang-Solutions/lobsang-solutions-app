@@ -78,13 +78,13 @@ const TEXT = {
     next: 'Next', seeResult: 'Get your free result', picker: 'What do you want to check?',
     crew: 'How many people are on your crew', calls: 'How many calls do you get on an average day?',
     missed: 'how many do you miss', gate: 'Email me a code to unlock',
-    book: 'Book free setup', startPilot: 'Start my free pilot', pilot: '$495',
+    book: 'Book free setup', startPilot: 'Get started', pilot: '$495', skip: 'Skip',
   },
   es: {
     next: 'Siguiente', seeResult: 'Ver mi resultado gratis', picker: '¿Qué quiere revisar?',
     crew: '¿Cuántas personas hay en su equipo', calls: '¿Cuántas llamadas recibe en un día promedio?',
     missed: '¿cuántas pierde', gate: 'Enviarme un código para desbloquear',
-    book: 'Reservar configuración gratuita', startPilot: 'Empezar mi piloto gratis', pilot: '$495',
+    book: 'Reservar configuración gratuita', startPilot: 'Empezar ahora', pilot: '$495', skip: 'Omitir',
   },
 };
 
@@ -106,18 +106,27 @@ try {
       check(`${tag} picker heading`, (await page.locator('.calc-card h2').first().innerText()).includes(t.picker));
       await page.screenshot({ path: join(shotsDir, `react-${tag}-picker.png`) });
 
+      check(`${tag} picker multi-select keeps Next`, (await page.locator('.calc-next').count()) === 1);
       await page.check('#calc-track-missed');
       await page.click('.calc-next');
       await page.waitForFunction(
         (txt) => document.querySelector('.calc-card h2')?.textContent?.includes(txt), t.crew);
       check(`${tag} crew is its own screen`, (await page.locator('.calc-page .calc-card').count()) === 1);
 
-      // crew -> revenue -> niche -> calls/day (skip optional size)
-      for (let i = 0; i < 3; i++) {
-        await page.click('.calc-next');
-        await page.waitForTimeout(120);
-      }
+      // crew/revenue are optional single-select: no Next, Skip instead.
+      // Niche is single-select: tap auto-advances, no Next.
+      check(`${tag} crew single-select no Next`, (await page.locator('.calc-next').count()) === 0);
+      check(`${tag} crew Skip label`, (await page.locator('.calc-skip').innerText()).trim() === t.skip);
+      await page.click('.calc-skip');
+      await page.waitForTimeout(150);
+      check(`${tag} revenue single-select no Next`, (await page.locator('.calc-next').count()) === 0);
+      await page.click('.calc-skip');
+      await page.waitForTimeout(150);
+      check(`${tag} niche single-select no Next`, (await page.locator('.calc-next').count()) === 0);
+      await page.click('.calc-card button[aria-pressed="true"]');
+      await page.waitForTimeout(150);
       await page.waitForSelector('#calc-calls-num');
+      check(`${tag} slider/number field keeps Next`, (await page.locator('.calc-next').count()) === 1);
       const callsLabel = await page.locator('.calc-field-label span').first().innerText();
       check(`${tag} calls/day first field`, callsLabel.includes(t.calls), callsLabel);
       await page.fill('#calc-calls-num', '4');
@@ -184,12 +193,18 @@ try {
       const book = page.locator('.calc-book-alt');
       check(`${tag} result unlocked`, (await book.count()) === 1 && (await page.locator('.calc-book').count()) === 2);
       if ((await book.count()) === 1) {
-        // Pilot signup draft not approved for live (PILOT_SIGNUP_LIVE=false):
-        // primary result CTA is Book your free setup, no pilot-signup link.
+        // Primary CTA: Get started -> pilot signup prefilled from the
+        // calculator (editable); secondary: Book free setup call.
         check(`${tag} result CTA label`, (await book.innerText()).trim() === t.book, await book.innerText());
-        const pilotHref = await book.getAttribute('href') || '';
-        check(`${tag} result CTA href`, pilotHref.includes('discovery-call'), pilotHref);
-        check(`${tag} no pilot signup link`, (await page.locator('a[href*="/pilot-signup"]').count()) === 0);
+        const bookHref = await book.getAttribute('href') || '';
+        check(`${tag} result CTA href`, bookHref.includes('discovery-call'), bookHref);
+        const pilotLink = page.locator('.calc-page a.calc-book[href^="/pilot-signup"]');
+        check(`${tag} pilot signup link`, (await pilotLink.count()) === 1);
+        check(`${tag} pilot CTA label`, (await pilotLink.innerText()).trim() === t.startPilot, await pilotLink.innerText());
+        const pilotHref = await pilotLink.getAttribute('href') || '';
+        check(`${tag} pilot prefill editable params`,
+          pilotHref.includes('name=Test+Owner') && pilotHref.includes('email=owner%40example.com')
+          && (lang === 'en' || pilotHref.includes('lang=es')), pilotHref);
         const resultText = await page.locator('.calc-page').innerText();
         check(`${tag} result shows pilot price`, resultText.includes(t.pilot));
         await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(350);
@@ -197,6 +212,72 @@ try {
       }
       await ctx.close();
     }
+  }
+
+  // Nav-rule audit, everything track (desktop EN+ES): every screen is
+  // either single-select (tap auto-advances, no Next) or multi/number/
+  // slider (Next visible). Drive by tapping the first option / Next.
+  for (const lang of ['en', 'es']) {
+    const ctx2 = await browser.newContext({ viewport: VIEWPORTS[0][1] });
+    const pg = await ctx2.newPage();
+    await pg.goto(`${base}/missed-call-calculator?lang=${lang}&quiz=everything`, { waitUntil: 'domcontentloaded' });
+    await pg.evaluate(() => localStorage.clear());
+    await pg.reload({ waitUntil: 'domcontentloaded' });
+    await pg.waitForSelector('.calc-card');
+    let singleScreens = 0, nextScreens = 0, reachedGate = false;
+    for (let i = 0; i < 80; i++) {
+      if (await pg.locator('#calc-gate-name').count()) { reachedGate = true; break; }
+      const state = await pg.evaluate(() => ({
+        heading: document.querySelector('.calc-card h2')?.textContent?.trim() || '',
+        next: !!document.querySelector('.calc-next'),
+        radios: document.querySelectorAll('.calc-card input[type="radio"]').length,
+        niche: !!document.querySelector('.calc-card .calc-presets button[aria-pressed]'),
+        picker: !!document.querySelector('.calc-picker'),
+        field: !!document.querySelector('.calc-card input[type="range"], .calc-card .calc-ads-grid input[type="number"]'),
+      }));
+      const single = state.radios > 0 || state.niche;
+      const needsNext = state.picker || state.field;
+      if (single) { singleScreens++; check(`everything-${lang} single-select no Next: ${state.heading.slice(0, 40)}`, !state.next); }
+      if (needsNext) { nextScreens++; check(`everything-${lang} multi/number/slider keeps Next: ${state.heading.slice(0, 40)}`, state.next); }
+      if (!single && !needsNext) { check(`everything-${lang} unclassified screen ${state.heading}`, false); break; }
+      if (single && state.radios > 0) await pg.locator('.calc-card .calc-opts label').first().click();
+      else if (single) await pg.click('.calc-card button[aria-pressed="true"]');
+      else await pg.click('.calc-next');
+      await pg.waitForTimeout(90);
+    }
+    check(`everything-${lang} reached gate`, reachedGate);
+    check(`everything-${lang} audited single+next screens`, singleScreens >= 10 && nextScreens >= 10,
+      `single=${singleScreens} next=${nextScreens}`);
+    await ctx2.close();
+  }
+
+  // Back + re-tap the same (prefilled) radio still auto-advances, and
+  // the crew answer is recorded (segment known -> who screen appears).
+  {
+    const ctx3 = await browser.newContext({ viewport: VIEWPORTS[0][1] });
+    const pg = await ctx3.newPage();
+    await pg.goto(`${base}/missed-call-calculator?lang=en&quiz=missed`, { waitUntil: 'domcontentloaded' });
+    await pg.evaluate(() => localStorage.clear());
+    await pg.reload({ waitUntil: 'domcontentloaded' });
+    await pg.waitForSelector('.calc-picker');
+    await pg.click('.calc-next'); // picker multi -> crew
+    await pg.locator('.calc-opts label', { hasText: '2-3' }).click();
+    await pg.waitForTimeout(150);
+    check('retap crew answer advances to revenue',
+      (await pg.locator('.calc-card h2').innerText()).includes('monthly revenue'));
+    await pg.locator('.calc-nav button', { hasText: 'Back' }).click();
+    await pg.waitForTimeout(150);
+    check('retap back returns to crew checked',
+      await pg.locator('input[name="calc-sizeCrew"][value="2-3"]').isChecked());
+    await pg.locator('.calc-opts label', { hasText: '2-3' }).click();
+    await pg.waitForTimeout(150);
+    check('retap same crew radio advances again',
+      (await pg.locator('.calc-card h2').innerText()).includes('monthly revenue'));
+    await pg.locator('.calc-opts label', { hasText: '$10k-$50k' }).click();
+    await pg.waitForTimeout(150);
+    check('retap revenue recorded, who screen appears',
+      (await pg.locator('.calc-card h2').innerText()).includes('Bigger shop check'));
+    await ctx3.close();
   }
 
   // Audience separation + booking hrefs + chat presence (desktop EN, spot ES)

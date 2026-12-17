@@ -36,7 +36,7 @@ t('external calendar conditional details+permission, default GoHighLevel',()=>{
 t('services multi-select + reviews conditional GBP/permission',()=>{
  assert.ok(SERVICES.includes('database-reactivation')&&SERVICES.includes('speed-to-lead'));
  const rev={...minimal,servicesInterested:'missed-calls, reviews'};
- assert.ok(visibleSteps(rev).some(s=>s.key==='reviewsDetails'));
+ assert.deepEqual(visibleSteps(rev).filter(s=>['gbpStatus','googleProfile','reviewsAccessPermission'].includes(s.key)).map(s=>s.key),['gbpStatus','reviewsAccessPermission']); assert.ok(visibleSteps({...rev,gbpStatus:'have'}).some(s=>s.key==='googleProfile'));
  assert.ok(validateAll(rev).includes('reviewsAccessPermission'));
  assert.deepEqual(validateAll({...rev,gbpStatus:'have',googleProfile:'Test Shop',reviewsAccessPermission:true}),[]);
  assert.deepEqual(validateAll({...rev,gbpStatus:'not-sure',reviewsAccessPermission:true}),[]);});
@@ -45,4 +45,30 @@ t('owner actions reminders until done',()=>{
  assert.ok(a.some(x=>x.key==='google-reviews-access')&&a.some(x=>x.key==='website-access')&&a.some(x=>x.key==='calendar-connect'));
  assert.ok(a.every(x=>x.reminders.includes('weekly until done')&&x.stopWhen==='marked done'));});
 t('language both label separate from alerts both',()=>{const q=JSON.parse(readFileSync(new URL('./questions.json',import.meta.url),'utf8'));assert.equal(q.en.ui.choices['both-lang'],'English and Spanish');assert.equal(q.en.ui.choices.both,'Text and email');assert.equal(q.es.ui.choices['both-lang'],'Inglés y español');});
+t('nav rule: choice=single auto-advance, multi/text/hours/permission/agree keep Continue',()=>{
+ const byType={}; for(const st of STEPS)(byType[st.type]??=[]).push(st.key);
+ // Every single-select screen is type choice (or calendar, auto except Other text).
+ assert.deepEqual(byType.choice,['isOwner','gbpStatus','websiteStatus','customerListSource','quotesWhere','quoteRule','freeEstimates','emergencyTransfer','ringWhere','forwardOk','ringSeconds','afterHours','jobLength','sameDay','alertBy','language','voiceStyle']);
+ for(const st of STEPS.filter(x=>x.type==='choice')) assert.ok(st.options?.length>1,st.key);
+ assert.deepEqual(byType.calendar,['calendarWhere']);
+ // Multi-select screens keep Continue.
+ assert.deepEqual([...byType.days,...byType.area,...byType.trades,...byType.services,...byType.leadSources],['days','area','trade','servicesInterested','leadSources']);
+ assert.deepEqual(byType.permission,['reviewsAccessPermission','websiteAccessPermission','databasePermission','quotePermission','speedLeadPermission']);
+ assert.deepEqual(byType.hours,['hours']); assert.deepEqual(byType.agree,['agree']);
+ const page=readFileSync(new URL('../pages/PilotSignupPage.tsx',import.meta.url),'utf8');
+ assert.match(page,/step\.type !== 'choice' && \(step\.type !== 'calendar' \|\| data\.calendarWhere === 'other'\)/);
+ assert.match(page,/\[step\.key\]: o \}; setData\(d\); advance\(d\);/);
+});
+t('split conditional follow-ups validate same fields, EN/ES headings for every step',()=>{
+ const all={...minimal,servicesInterested:'reviews, website, database-reactivation, quote-follow-up, speed-to-lead'};
+ const keys=visibleSteps(all).map(s=>s.key);
+ for(const k of ['gbpStatus','websiteStatus','customerListSource','quotesWhere','leadSources']) assert.ok(keys.includes(k),k);
+ for(const k of ['googleProfile','website','quotesOther']) assert.ok(!keys.includes(k),k+' hidden until trigger');
+ const errs=validateAll(all);
+ for(const k of ['gbpStatus','reviewsAccessPermission','websiteStatus','websiteAccessPermission','customerListSource','databasePermission','quotesWhere','quotePermission','leadSources','speedLeadPermission']) assert.ok(errs.includes(k),k);
+ const done={...all,gbpStatus:'have',googleProfile:'Shop',reviewsAccessPermission:true,websiteStatus:'redesign',website:'shop.example',websiteAccessPermission:true,customerListSource:'crm',databasePermission:true,quotesWhere:'other',quotesOther:'Square',quotePermission:true,leadSources:'website, google',speedLeadPermission:true};
+ assert.deepEqual(validateAll(done),[]);
+ const q=JSON.parse(readFileSync(new URL('./questions.json',import.meta.url),'utf8'));
+ for(const lang of ['en','es']) for(const st of STEPS) assert.ok(q[lang][st.key]?.[0],lang+' '+st.key);
+});
 console.log(n+' pass');

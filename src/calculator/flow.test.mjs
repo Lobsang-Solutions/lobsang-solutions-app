@@ -194,4 +194,28 @@ check('button pattern CSS: radius10, 11x20, min48, gold shine, reduced motion', 
   assert.match(mobile, /\.calc-primary, \.calc-book \{ width: 100%; \}/);
 });
 
+check('nav rule: single-select auto-advances with no Next, multi/slider/number keep Next', () => {
+  const src = read('src/pages/CalculatorPage.tsx');
+  // Classification: crew/revenue/who/locations/niche/ads capture/quiz/gate are single-select.
+  assert.match(src, /\['crew', 'revenue', 'who', 'locations', 'niche', 'ads:capture'\]/);
+  assert.match(src, /stepId\.startsWith\('quiz:'\)/);
+  assert.match(src, /stepId\.startsWith\('gate:'\)/);
+  // Next renders only for non-single-select steps (picker multi, ads number, field slider/number).
+  assert.match(src, /step !== 'result' && !isSingleSelectStep\(step\)/);
+  // Optional single-select steps show Skip (EN/ES), not Next.
+  assert.match(src, /\['crew', 'revenue', 'who', 'locations'\]\.includes\(step\)/);
+  assert.match(src, /className="calc-skip" onClick=\{skipStep\}/);
+  assert.match(src, /skip: 'Skip'/);
+  assert.match(src, /skip: 'Omitir'/);
+  assert.match(src, /Optional\. Tap Skip to skip\./);
+  assert.match(src, /Opcional\. Toque Omitir para saltar\./);
+  assert.doesNotMatch(src, /Tap Next to skip|Toque Siguiente para saltar/);
+  // Tap records the answer and advances in the same click (click fires
+  // before change; re-tapping a prefilled radio fires no change).
+  assert.match(src, /onClick=\{auto \? \(\) => \{ onChange\(val\); autoAdvance\(\); \} : undefined\}/);
+  assert.match(src, /if \(key !== niche\) applyNiche\(key\); autoAdvance\(\);/);
+  // Demo all-on-one-page never advances.
+  assert.match(src, /function autoAdvance\(\) \{\s*if \(demo\) return;/);
+});
+
 console.log(`\n${passed} flow tests passed`);

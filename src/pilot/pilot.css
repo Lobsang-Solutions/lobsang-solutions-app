@@ -9,6 +9,7 @@
 .pilot input:focus,.pilot textarea:focus{outline:3px solid #188bf6;outline-offset:1px;border-color:#188bf6}
 .pilot .choice{display:block;width:100%;text-align:left;font-size:17px;padding:15px 16px;margin:10px 0;background:#fff;border:1.5px solid #c4d6e4;border-radius:12px;cursor:pointer;color:#16324a}
 .pilot .choice:hover{border-color:#188bf6;background:#f2f8fe}
+.pilot .choice[aria-pressed="true"]{background:#eaf4fe;border-color:#0f6fd0;font-weight:650}
 .pilot .nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px;align-items:center;position:sticky;bottom:0;background:#fff;padding:14px 0 10px;border-top:1px solid #e3edf5}
 .pilot .nav .spacer{flex:1}
 .pilot button.primary{background:#0f6fd0;color:#fff;border:0;border-radius:12px;padding:13px 24px;font-size:17px;font-weight:650;cursor:pointer;min-height:50px}

@@ -88,28 +88,45 @@ try {
         const cont = async () => clickText(t.cont);
         if (/name\?|nombre\?/.test(h) && !/Business|negocio|Legal|legal|assistant|asistente/.test(h)) {
           await page.locator('.pilot input').first().fill('Test Owner'); await cont();
-        } else if (/owner|dueño/.test(h)) await clickText(t.yes);
+        } else if (/owner|dueño/.test(h)) {
+          check(`${tag} isOwner single-select no Continue`, await page.getByRole('button',{name:t.cont,exact:true}).count() === 0);
+          await clickText(t.yes);
+        }
         else if (/Business name|Nombre del negocio/.test(h)) { await page.locator('.pilot input').first().fill('Test Shop LLC'); await cont(); }
         else if (/mobile|celular/.test(h)) { await page.locator('.pilot input').first().fill('512-555-0100'); await cont(); }
         else if (/email|correo/.test(h) && !/calendar|calendario/.test(h)) { await page.locator('.pilot input').first().fill('test@example.com'); await cont(); }
         else if (/services do you do|servicios hace/.test(h)) { await page.locator('.pilot textarea').fill('HVAC repair'); await cont(); }
-        else if (/days|días/.test(h)) { await clickText(t.mon); await clickText(t.sat); await cont(); }
+        else if (/days|días/.test(h)) {
+          check(`${tag} days multi-select keeps Continue`, await page.getByRole('button',{name:t.cont,exact:true}).count() === 1);
+          await clickText(t.mon); await clickText(t.sat); await cont(); }
         else if (/hours|horario/.test(h)) await cont();
         else if (/Where do you work|Dónde trabaja/.test(h)) { await clickText('Austin'); await clickText('Round Rock'); await cont(); }
         else if (/customers call now|clientes ahora/.test(h)) { await page.locator('.pilot input').first().fill('5125550100'); await cont(); }
         else if (/help with|le ayudamos/.test(h)) {
+          check(`${tag} services multi-select keeps Continue`, await page.getByRole('button',{name:t.cont,exact:true}).count() === 1);
           await clickText(t.missed); await clickText(t.reviews);
           if (!svcShot) { await page.screenshot({ path: join(shots,`react-pilot-services-${vp}-${lang}.png`) }); svcShot=true; }
           await cont();
-        } else if (/Reviews:|Reseñas:/.test(h)) {
+        } else if (/Reviews: do you have|Reseñas: ¿tiene/.test(h)) {
+          check(`${tag} gbpStatus single-select no Continue`, await page.getByRole('button',{name:t.cont,exact:true}).count() === 0);
           await clickText(t.have);
-          await page.locator('.pilot input[type="text"], .pilot input:not([type])').first().fill('Test Shop LLC Austin');
+        } else if (/Reviews: your Google profile|Reseñas: su perfil/.test(h)) {
+          check(`${tag} googleProfile text keeps Continue`, await page.getByRole('button',{name:t.cont,exact:true}).count() === 1);
+          await page.locator('.pilot input').first().fill('Test Shop LLC Austin'); await cont();
+        } else if (/Reviews permission|Permiso de reseñas/.test(h)) {
+          check(`${tag} reviews permission keeps Continue`, await page.getByRole('button',{name:t.cont,exact:true}).count() === 1);
           await page.locator('.pilot input[type="checkbox"]').check(); await cont();
-        } else if (/ring now|suena su número/.test(h)) await clickText(t.housecall);
+        } else if (/ring now|suena su número/.test(h)) {
+          check(`${tag} ringWhere single-select no Continue`, await page.getByRole('button',{name:t.cont,exact:true}).count() === 0);
+          await clickText(t.housecall);
+        }
         else if (/that system|ese sistema/.test(h)) await cont();
         else if (/ring first|suena primero/.test(h) && /forward|pasan/.test(h)) await clickText(t.yes);
         else if (/How long should you ring|Cuánto debe sonar/.test(h)) await clickText(t.ring);
-        else if (/jobs be booked|se reservan/.test(h)) await clickText(t.housecall);
+        else if (/jobs be booked|se reservan/.test(h)) {
+          check(`${tag} calendar single-select no Continue`, await page.getByRole('button',{name:t.cont,exact:true}).count() === 0);
+          await clickText(t.housecall);
+        }
         else if (/Connect your calendar|Conectar su calendario/.test(h)) {
           await page.locator('.pilot input[type="checkbox"]').check(); await cont();
         } else if (/Permission to book|Permiso para reservar/.test(h)) {
@@ -132,6 +149,28 @@ try {
       await page.screenshot({ path: join(shots,`react-pilot-confirm-${vp}-${lang}.png`) });
       await ctx.close();
     }
+  }
+  // Prefill from calculator params stays editable (EN + ES).
+  for (const lang of ['en','es']) {
+    const ctx = await browser.newContext({ viewport:{width:1280,height:900} });
+    const page = await ctx.newPage();
+    await page.goto(`${base}/pilot-signup?lang=${lang}&name=Prefill+Owner&business=Prefill+Shop&email=prefill@example.com`, { waitUntil:'domcontentloaded' });
+    await page.evaluate(() => localStorage.clear());
+    await page.reload({ waitUntil:'domcontentloaded' });
+    await page.getByRole('button', { name: lang === 'es' ? 'Empezar' : 'Start', exact:true }).click();
+    const nameInput = page.locator('.pilot input').first();
+    check(`prefill-${lang} owner name prefilled`, await nameInput.inputValue() === 'Prefill Owner', await nameInput.inputValue());
+    await nameInput.fill('Edited Owner');
+    await page.getByRole('button',{name: lang === 'es' ? 'Continuar' : 'Continue', exact:true}).click();
+    await page.getByRole('button',{name: lang === 'es' ? 'Sí' : 'Yes', exact:true}).click();
+    const bizInput = page.locator('.pilot input').first();
+    check(`prefill-${lang} business prefilled editable`, await bizInput.inputValue() === 'Prefill Shop', await bizInput.inputValue());
+    // Back to the owner choice and re-tap Yes: auto-advances again.
+    await page.getByRole('button',{name: lang === 'es' ? 'Atrás' : 'Back', exact:true}).click();
+    check(`prefill-${lang} owner choice no Continue on back`, await page.getByRole('button',{name: lang === 'es' ? 'Continuar' : 'Continue', exact:true}).count() === 0);
+    await page.getByRole('button',{name: lang === 'es' ? 'Sí' : 'Yes', exact:true}).click();
+    check(`prefill-${lang} re-tap Yes advances to business`, await page.locator('.pilot input').first().inputValue() === 'Prefill Shop');
+    await ctx.close();
   }
 } finally { await browser.close(); server.close(); }
 console.log(`\nPilot E2E: ${pass} passed, ${fail} failed`);

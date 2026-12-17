@@ -11,6 +11,9 @@ import Q from '../pilot/questions.json';
  * Sub-account creation stays manual behind the scenes.
  * Tap first, type only when needed: days/cities/trades are multi-select
  * chips (an owner may do several trades), hours are time pickers.
+ * Navigation rule: single-select choice steps auto-advance on tap and
+ * show no Continue button (optional ones show Skip); multi-select,
+ * text/number/hours/permission steps keep Continue; agree submits.
  * Required minimum first; optional steps have ONE clear primary action
  * (Continue) plus Skip; finishing early is a small separated link.
  * Mirror: leads/self-serve-pilot-dec16/pilot-signup-draft.html
@@ -154,46 +157,20 @@ export default function PilotSignupPage({ lang = 'en' as Lang }) {
       <h2>{question}</h2>
       {help && <p className="help">{help}</p>}
       {step.type === 'choice' && step.options?.map((o) => (
-        <button key={o} className="choice" onClick={() => { const d = { ...data, [step.key]: o }; setData(d); advance(d); }}>
+        <button key={o} className="choice" aria-pressed={data[step.key] === o} onClick={() => { const d = { ...data, [step.key]: o }; setData(d); advance(d); }}>
           {o === 'yes' ? ui.yes as string : o === 'no' ? ui.no as string : step.key === 'language' && o === 'both' ? choices['both-lang'] : choices[o] || o}</button>))}
 
       {step.type === 'services' && chips('servicesInterested', step.options || [], ui.services as Record<string,string>)}
-      {step.type === 'reviewsDetails' && (<>
-        {['have','none','not-sure'].map((o) => (
-          <button key={o} className="choice" aria-pressed={data.gbpStatus === o} onClick={() => set('gbpStatus', o)}>{choices[o] || o}</button>))}
-        {data.gbpStatus === 'have' && (
-          <input aria-label={ui.gbpHave as string} placeholder={ui.gbpHave as string}
-            value={String(data.googleProfile || '')} onChange={(e) => set('googleProfile', e.target.value)} />)}
-        <label className="check"><input type="checkbox" checked={data.reviewsAccessPermission === true}
-          onChange={(e) => set('reviewsAccessPermission', e.target.checked)} /> {ui.gbpPermission as string}</label></>)}
-      {step.type === 'websiteDetails' && (<>
-        {['have','none','redesign'].map((o) => (
-          <button key={o} className="choice" aria-pressed={data.websiteStatus === o} onClick={() => set('websiteStatus', o)}>{choices[o] || o}</button>))}
-        {(data.websiteStatus === 'have' || data.websiteStatus === 'redesign') && (
-          <input aria-label={ui.websiteUrl as string} placeholder={ui.websiteUrl as string}
-            value={String(data.website || '')} onChange={(e) => set('website', e.target.value)} />)}
-        <label className="check"><input type="checkbox" checked={data.websiteAccessPermission === true}
-          onChange={(e) => set('websiteAccessPermission', e.target.checked)} /> {ui.websitePermission as string}</label></>)}
-      {step.type === 'databaseDetails' && (<>
-        <p className="help">{ui.customerListWhere as string}</p>
-        {['crm','spreadsheet','paper','none'].map((o) => (
-          <button key={o} className="choice" aria-pressed={data.customerListSource === o} onClick={() => set('customerListSource', o)}>{choices[o] || o}</button>))}
-        <label className="check"><input type="checkbox" checked={data.databasePermission === true}
-          onChange={(e) => set('databasePermission', e.target.checked)} /> {ui.databasePermission as string}</label></>)}
-      {step.type === 'quoteDetails' && (<>
-        <p className="help">{ui.quotesWhereLabel as string}</p>
-        {['housecall','jobber','email-quotes','paper-quotes','other'].map((o) => (
-          <button key={o} className="choice" aria-pressed={data.quotesWhere === o} onClick={() => set('quotesWhere', o)}>{choices[o] || o}</button>))}
-        {data.quotesWhere === 'other' && (
-          <input aria-label={ui.quotesOther as string} placeholder={ui.quotesOther as string}
-            value={String(data.quotesOther || '')} onChange={(e) => set('quotesOther', e.target.value)} />)}
-        <label className="check"><input type="checkbox" checked={data.quotePermission === true}
-          onChange={(e) => set('quotePermission', e.target.checked)} /> {ui.quotePermission as string}</label></>)}
-      {step.type === 'speedLeadDetails' && (<>
-        <p className="help">{ui.leadSourcesLabel as string}</p>
-        {chips('leadSources', ['website','facebook','google','thumbtack','angi','other'], ui.leadSources as Record<string,string>)}
-        <label className="check"><input type="checkbox" checked={data.speedLeadPermission === true}
-          onChange={(e) => set('speedLeadPermission', e.target.checked)} /> {ui.speedLeadPermission as string}</label></>)}
+      {step.type === 'leadSources' && chips('leadSources', ['website','facebook','google','thumbtack','angi','other'], ui.leadSources as Record<string,string>)}
+      {step.type === 'permission' && (
+        <label className="check"><input type="checkbox" checked={data[step.key] === true}
+          onChange={(e) => set(step.key, e.target.checked)} /> {{
+            reviewsAccessPermission: ui.gbpPermission,
+            websiteAccessPermission: ui.websitePermission,
+            databasePermission: ui.databasePermission,
+            quotePermission: ui.quotePermission,
+            speedLeadPermission: ui.speedLeadPermission,
+          }[step.key] as string}</label>)}
       {step.type === 'phoneSystemDetails' && (<>
         {data.ringWhere === 'other' && (
           <input aria-label={ui.phoneSystemName as string} placeholder={ui.phoneSystemName as string}
@@ -279,6 +256,7 @@ export default function PilotSignupPage({ lang = 'en' as Lang }) {
         <textarea rows={3} value={String(data[step.key] || '')} onChange={(e) => set(step.key, e.target.value)} /></>)}
       {['text', 'tel', 'email'].includes(step.type) && (
         <input type={step.type} value={String(data[step.key] || (step.key === 'transferNumber' ? data.phone || '' : ''))} autoFocus
+          placeholder={{ googleProfile: ui.gbpHave, website: ui.websiteUrl, quotesOther: ui.quotesOther }[step.key] as string | undefined}
           onChange={(e) => set(step.key, e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') advance(); }} />)}
       {error && <p className="err" role="alert">{error}</p>}

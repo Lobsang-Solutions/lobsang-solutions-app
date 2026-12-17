@@ -1,4 +1,8 @@
-/** Self-serve pilot signup logic. Draft/preview only, submits nowhere.
+/** Self-serve pilot signup logic.
+ * Navigation rule: single-select choice steps auto-advance on tap and
+ * show no Continue button; multi-select (days/area/trades/services/
+ * leadSources) and text/number/hours/permission/agree keep Continue
+ * or submit. Optional steps also show Skip.
  * Required minimum first; optional tap questions; conditional follow-ups
  * only when relevant (external calendar, phone system, chosen services),
  * so setup is collected once and onboarding is only secure connect/A2P.
@@ -29,11 +33,22 @@ export const STEPS: Step[] = [
   {key:'legalName',phase:'optional',type:'text'},
   {key:'trade',phase:'optional',type:'trades',options:TRADES},
   {key:'servicesInterested',phase:'optional',type:'services',options:SERVICES},
-  {key:'reviewsDetails',phase:'conditional',type:'reviewsDetails'},
-  {key:'websiteDetails',phase:'conditional',type:'websiteDetails'},
-  {key:'databaseDetails',phase:'conditional',type:'databaseDetails'},
-  {key:'quoteDetails',phase:'conditional',type:'quoteDetails'},
-  {key:'speedLeadDetails',phase:'conditional',type:'speedLeadDetails'},
+  // Conditional service follow-ups are split one question per screen:
+  // single-select choice (auto-advance, no Continue), then any text,
+  // then the permission checkbox (agree-like, keeps Continue).
+  {key:'gbpStatus',phase:'conditional',type:'choice',options:['have','none','not-sure']},
+  {key:'googleProfile',phase:'conditional',type:'text'},
+  {key:'reviewsAccessPermission',phase:'conditional',type:'permission'},
+  {key:'websiteStatus',phase:'conditional',type:'choice',options:['have','none','redesign']},
+  {key:'website',phase:'conditional',type:'text'},
+  {key:'websiteAccessPermission',phase:'conditional',type:'permission'},
+  {key:'customerListSource',phase:'conditional',type:'choice',options:['crm','spreadsheet','paper','none']},
+  {key:'databasePermission',phase:'conditional',type:'permission'},
+  {key:'quotesWhere',phase:'conditional',type:'choice',options:['housecall','jobber','email-quotes','paper-quotes','other']},
+  {key:'quotesOther',phase:'conditional',type:'text'},
+  {key:'quotePermission',phase:'conditional',type:'permission'},
+  {key:'leadSources',phase:'conditional',type:'leadSources'},
+  {key:'speedLeadPermission',phase:'conditional',type:'permission'},
   {key:'logo',phase:'optional',type:'file'},
   {key:'servicesNot',phase:'optional',type:'textarea'},
   {key:'areasNot',phase:'optional',type:'textarea'},
@@ -77,11 +92,19 @@ export function isPhoneSystem(data: Data): boolean { return PHONE_SYSTEMS.includ
 /** Conditional steps appear only when their trigger was chosen. */
 export function stepApplies(step: Step, data: Data): boolean {
   switch (step.key) {
-    case 'reviewsDetails': return wants(data, 'reviews');
-    case 'websiteDetails': return wants(data, 'website');
-    case 'databaseDetails': return wants(data, 'database-reactivation');
-    case 'quoteDetails': return wants(data, 'quote-follow-up');
-    case 'speedLeadDetails': return wants(data, 'speed-to-lead');
+    case 'gbpStatus':
+    case 'reviewsAccessPermission': return wants(data, 'reviews');
+    case 'googleProfile': return wants(data, 'reviews') && data.gbpStatus === 'have';
+    case 'websiteStatus':
+    case 'websiteAccessPermission': return wants(data, 'website');
+    case 'website': return wants(data, 'website') && (data.websiteStatus === 'have' || data.websiteStatus === 'redesign');
+    case 'customerListSource':
+    case 'databasePermission': return wants(data, 'database-reactivation');
+    case 'quotesWhere':
+    case 'quotePermission': return wants(data, 'quote-follow-up');
+    case 'quotesOther': return wants(data, 'quote-follow-up') && data.quotesWhere === 'other';
+    case 'leadSources':
+    case 'speedLeadPermission': return wants(data, 'speed-to-lead');
     case 'calculatorAnswers': return !!String(data.calculatorAnswers || '').trim();
     case 'transferNumber': return data.emergencyTransfer === 'transfer';
     case 'phoneSystemDetails': return isPhoneSystem(data);
@@ -110,39 +133,21 @@ export function validateStep(step: Step, data: Data): string[] {
     // only the secure connect. Easy taps (no profile, use my email)
     // keep owners from getting stuck. Back changes the trigger.
     switch (step.key) {
-      case 'reviewsDetails': {
-        const e: string[] = [];
-        if (!data.gbpStatus) e.push('gbpStatus');
-        if (data.gbpStatus === 'have' && !String(data.googleProfile || '').trim()) e.push('googleProfile');
-        if (data.reviewsAccessPermission !== true) e.push('reviewsAccessPermission');
-        return e;
-      }
-      case 'websiteDetails': {
-        const e: string[] = [];
-        if (!data.websiteStatus) e.push('websiteStatus');
-        if ((data.websiteStatus === 'have' || data.websiteStatus === 'redesign') && !String(data.website || '').trim()) e.push('website');
-        if (data.websiteAccessPermission !== true) e.push('websiteAccessPermission');
-        return e;
-      }
-      case 'databaseDetails': {
-        const e: string[] = [];
-        if (!data.customerListSource) e.push('customerListSource');
-        if (data.databasePermission !== true) e.push('databasePermission');
-        return e;
-      }
-      case 'quoteDetails': {
-        const e: string[] = [];
-        if (!data.quotesWhere) e.push('quotesWhere');
-        if (data.quotesWhere === 'other' && !String(data.quotesOther || '').trim()) e.push('quotesOther');
-        if (data.quotePermission !== true) e.push('quotePermission');
-        return e;
-      }
-      case 'speedLeadDetails': {
-        const e: string[] = [];
-        if (!listOf(data.leadSources).length) e.push('leadSources');
-        if (data.speedLeadPermission !== true) e.push('speedLeadPermission');
-        return e;
-      }
+      // Split follow-ups validate the same fields as the old bundled
+      // steps, one screen at a time.
+      case 'gbpStatus': return data.gbpStatus ? [] : ['gbpStatus'];
+      case 'googleProfile': return String(data.googleProfile || '').trim() ? [] : ['googleProfile'];
+      case 'reviewsAccessPermission': return data.reviewsAccessPermission === true ? [] : ['reviewsAccessPermission'];
+      case 'websiteStatus': return data.websiteStatus ? [] : ['websiteStatus'];
+      case 'website': return String(data.website || '').trim() ? [] : ['website'];
+      case 'websiteAccessPermission': return data.websiteAccessPermission === true ? [] : ['websiteAccessPermission'];
+      case 'customerListSource': return data.customerListSource ? [] : ['customerListSource'];
+      case 'databasePermission': return data.databasePermission === true ? [] : ['databasePermission'];
+      case 'quotesWhere': return data.quotesWhere ? [] : ['quotesWhere'];
+      case 'quotesOther': return String(data.quotesOther || '').trim() ? [] : ['quotesOther'];
+      case 'quotePermission': return data.quotePermission === true ? [] : ['quotePermission'];
+      case 'leadSources': return listOf(data.leadSources).length ? [] : ['leadSources'];
+      case 'speedLeadPermission': return data.speedLeadPermission === true ? [] : ['speedLeadPermission'];
       case 'transferNumber':
         return normalizePhone(data.transferNumber || data.phone) ? [] : ['transferNumber'];
       case 'phoneSystemDetails': {
