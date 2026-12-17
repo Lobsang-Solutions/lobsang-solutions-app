@@ -297,6 +297,11 @@ body.public .subq-note{display:none!important}
 .total .btn{background:#fff;color:#0A2540;font-size:16px;padding:11px 20px;min-height:48px;border-radius:10px;display:flex;width:fit-content;margin:14px auto 0}
 .total .btn:hover{background:#0f6fd0;color:#fff}
 .total .pilotNext{color:#d6e7f7;font-size:15px;margin-top:14px;text-align:center}
+.total .ctaRow{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.total .ctaRow .btn{margin:0}
+.total .btnAlt{background:transparent;color:#fff;border:2px solid #fff}
+.total .btnAlt:hover{background:#fff;color:#0A2540}
+@media(max-width:760px){.total .ctaRow{flex-direction:column;align-items:stretch}.total .ctaRow .btn{width:100%}}
 .bizName{display:none!important}
 body.public.unlocked:not(.calc-result-step) .total{display:none!important}
 body.unlocked.calc-result-step main>h1,body.unlocked.calc-result-step main>.lede,body.unlocked.calc-result-step .progressWrap{display:none!important}
@@ -470,7 +475,7 @@ body.unlocked.calc-result-step #gate{border:none;padding:8px 0;margin-bottom:8px
 <div class="row"><span>Your assistant<span class="hint">Free 30 day pilot, then $495 a month</span></span><b>$495 / mo</b></div>
 <div class="row"><span><b>Net gain</b><span class="hint">Won back minus $495</span></span><b class="net" id="netMonth">$0 / mo</b></div>
 <div class="row"><span>Net gain, first year<span class="hint">Pilot month is free</span></span><b class="net" id="netYear">$0</b></div>
-</div><div class="segmentBox" id="segmentBox" aria-live="polite"></div><p class="breakEven" id="breakEvenBox"></p><div class="pareto" id="paretoBox"></div><p class="pilotNext">Free 30-day pilot. $0 setup. No card. Judge it by booked jobs.</p><a class="btn" href="https://lobsangsolutions.com/discovery-call">Book your free setup</a>
+</div><div class="segmentBox" id="segmentBox" aria-live="polite"></div><p class="breakEven" id="breakEvenBox"></p><div class="pareto" id="paretoBox"></div><p class="pilotNext">Begin saving right away. Free 30-day pilot, $0 setup, no card. Get started and we activate your pilot, or book a free setup call first.</p><div class="ctaRow"><a class="btn" id="getStartedBtn" href="mailto:contact@lobsangsolutions.com?subject=Activate%20my%20free%20pilot">Get started</a><a class="btn btnAlt" href="https://lobsangsolutions.com/discovery-call">Book free setup</a></div>
 </aside></div>
 <div class="stepnav" id="stepNav"><button type="button" id="stepBack" disabled aria-disabled="true">Back</button><button type="button" class="next" id="stepNext">Next</button></div>
 </main>
@@ -641,7 +646,7 @@ el('verifyBtn').addEventListener('click',function(){
  .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d}})})
  .then(function(x){el('verifyBtn').disabled=false;
    if(x.ok&&x.d.verified){if(window.fbq)fbq('track','Lead',{content_name:'Revenue Leak Calculator',content_category:currentNiche});
-     unlocked=true;try{sessionStorage.setItem('calcUnlocked','1')}catch(e){}el('codeRow').style.display='none';applyLock();}
+     unlocked=true;try{sessionStorage.setItem('calcUnlocked','1')}catch(e){}el('codeRow').style.display='none';applyLock();refreshGetStarted();}
    else el('gateNote').textContent=(x.d&&x.d.error)||'That code did not match. Try again.';})
  .catch(function(){el('verifyBtn').disabled=false;el('gateNote').textContent='Could not reach the verification service. Try again in a minute.';});
 });
@@ -653,6 +658,14 @@ el('copyBtn').addEventListener('click',function(){
 function calcLink(){var q=(window.__selectedTracks&&window.__selectedTracks.length)?'&quiz='+(window.__selectedTracks.length===6?'everything':window.__selectedTracks.map(function(k){return {missed:'missed-calls',voice:'after-hours',reviews:'reviews',quotes:'quote-follow-up',crm:'database-reactivation',speed:'speed-to-lead'}[k]}).join(',')):'';return 'https://lobsangsolutions.com/missed-call-calculator?niche='+currentNiche+q+(window.__sizeParams||'');}
 window.__calcLink=calcLink;
 window.__refreshSummary=function(){calc();if(unlocked)el('summaryText').value=summary();};
+function refreshGetStarted(){var b=el('getStartedBtn');if(!b)return;var es=calcLangEs();var g=gateVals();
+ var body=(es?'Hola Tenzin, quiero activar mi piloto gratuito de 30 días.':'Hi Tenzin, I want to activate my free 30-day pilot.')
+  +(g.name?'\n'+(es?'Nombre':'Name')+': '+g.name:'')+(g.business?'\n'+(es?'Negocio':'Business')+': '+g.business:'')
+  +(g.email?'\nEmail: '+g.email:'')+(g.phone?'\n'+(es?'Teléfono':'Phone')+': '+g.phone:'')
+  +'\n'+(es?'Podría recuperar':'Could win back')+': '+el('totMonth').textContent+' ('+el('totYear').textContent+(es?' al año':' a year')+')'
+  +'\n'+(es?'Siguiente paso: activen mi piloto y díganme qué necesitan de mí.':'Next step: please activate my pilot and tell me what you need from me.');
+ b.href='mailto:contact@lobsangsolutions.com?subject='+encodeURIComponent(es?'Activar mi piloto gratuito':'Activate my free pilot')+'&body='+encodeURIComponent(body);}
+document.addEventListener('input',refreshGetStarted);refreshGetStarted();
 function shareSummary(){
  calc();
  var lines=['Revenue leak estimate'+(bizName()?' for '+bizName():'')+' ('+PRESETS[currentNiche].label+')' ,
@@ -943,7 +956,7 @@ window.__renderPareto=function(){
  var max=r.rows[0].amt;
  var h='<h3>Where the money is leaking</h3>';
  r.rows.forEach(function(x,i){
-  h+='<div class="pbar'+(i===0?' top':'')+'"><div class="plab"><span>'+(i+1)+'. '+esc(x.label)+(i===0?'<span class="startBadge">Recommended: start here</span>':'')+'</span><span>'+money(x.amt)+' / mo &middot; '+Math.round(x.pct)+'%</span></div>'
+  h+='<div class="pbar'+(i===0?' top':'')+'"><div class="plab"><span>'+(i+1)+'. '+esc(x.label)+(i===0?'<span class="startBadge">Highest saving · Recommended</span>':'')+'</span><span>'+money(x.amt)+' / mo &middot; '+Math.round(x.pct)+'%</span></div>'
    +'<div class="ptrack"><div class="pfill" style="width:'+Math.max(3,x.amt/max*100)+'%"></div></div></div>';
  });
  box.innerHTML=h;
@@ -1200,7 +1213,7 @@ var D={
 "Free 30 day pilot. $0 setup.":"Prueba gratuita de 30 días. $0 de instalación.",
 "Your assistant answers every call, texts customers back within a minute, asks happy customers for reviews, and follows up on quotes. After the pilot it is $495 a month. Judge it by booked jobs, not promises.":"Su asistente contesta cada llamada, responde a los clientes por mensaje en menos de un minuto, pide reseñas a clientes contentos y da seguimiento a cotizaciones. Después de la prueba cuesta $495 al mes. Júzguelo por trabajos reservados, no por promesas.",
 "These are estimates based on the numbers you enter, not a promise of results. Defaults are set low on purpose. A month counts as 30 days. After hours and speed to lead start unticked so the total does not double count the same job twice. Prefer to talk first? Call us at":"Son estimados según los números que usted escriba, no una promesa de resultados. Los valores iniciales son bajos a propósito. Un mes cuenta como 52 semanas entre 12. Fuera de horario y respuesta rápida empiezan sin marcar para no contar el mismo trabajo dos veces. ¿Prefiere hablar primero? Llámenos al",
-"Your total leak":"Su pérdida total","Your free Revenue Leak Report":"Su informe gratuito de ingresos perdidos","What you are losing":"Lo que pierde","Where the money is leaking":"Dónde se está perdiendo el dinero","Start here":"Empiece aquí","Recommended: start here":"Recomendado: empiece aquí","Free 30-day pilot. $0 setup. No card. Judge it by booked jobs.":"Prueba gratuita de 30 días. $0 de instalación. Sin tarjeta. Júzguelo por trabajos reservados.","Business name (for your PDF)":"Nombre de su negocio (para su PDF)",
+"Your total leak":"Su pérdida total","Your free Revenue Leak Report":"Su informe gratuito de ingresos perdidos","What you are losing":"Lo que pierde","Where the money is leaking":"Dónde se está perdiendo el dinero","Start here":"Empiece aquí","Highest saving · Recommended":"Mayor ahorro · Recomendado","Free 30-day pilot. $0 setup. No card. Judge it by booked jobs.":"Prueba gratuita de 30 días. $0 de instalación. Sin tarjeta. Júzguelo por trabajos reservados.","Business name (for your PDF)":"Nombre de su negocio (para su PDF)",
 "a year your assistant could help win back, from the sections ticked on":"al año que su asistente podría ayudarle a recuperar, de las secciones marcadas",
 "Review automation":"Reseñas automáticas","After hours voice":"Voz fuera de horario",
 "Could win back":"Podría recuperar","Your assistant":"Su asistente","Free 30 day pilot, then $495 a month":"Prueba gratuita de 30 días, luego $495 al mes",
@@ -1261,7 +1274,7 @@ var D={
 "Pick at least one to check.":"Elija al menos una opción, o toque Muéstreme todo.",
 "Pick what you want to check":"Elija qué quiere revisar","Crew size":"Tamaño del equipo","Monthly revenue":"Ingresos mensuales",
 "Share your results":"Comparta sus resultados","Total":"Total",
-"Book your free setup":"Reserve su configuración gratuita","Get your free result":"Obtenga su resultado gratis",
+"Book your free setup":"Reserve su configuración gratuita","Book free setup":"Reservar configuración gratuita","Get started":"Empezar ahora","Begin saving right away. Free 30-day pilot, $0 setup, no card. Get started and we activate your pilot, or book a free setup call first.":"Empiece a ahorrar de inmediato. Prueba gratuita de 30 días, $0 de instalación, sin tarjeta. Toque Empezar ahora y activamos su piloto, o reserve primero una llamada gratuita de configuración.","Get your free result":"Obtenga su resultado gratis",
 "What type of business do you run?":"¿Qué tipo de negocio tiene?",
 "How much do you spend on ads per month?":"¿Cuánto gasta en anuncios por mes?",
 "How many leads per month do you get from ads and Google?":"¿Cuántos clientes potenciales por mes recibe de anuncios y Google?",
