@@ -1,7 +1,7 @@
 /** Pilot signup preview E2E: desktop/tablet/mobile x EN/ES.
  * Walks required tap steps, services multi-select, reviews conditional,
  * Housecall phone + calendar conditionals, language/alert labels, agree,
- * owner checklist. Preview only, submits nowhere. Run after build. */
+ * owner checklist. Submit mocked at Worker route (no real lead). Run after build. */
 import { createServer } from 'node:http';
 import { readFile, mkdir, readdir } from 'node:fs/promises';
 import { existsSync, statSync } from 'node:fs';
@@ -59,11 +59,19 @@ try {
       const t = T[lang], tag = `${vp}-${lang}`;
       const ctx = await browser.newContext({ viewport });
       const page = await ctx.newPage();
+      let submitted = null;
+      await page.route('**/pilot-signup', async (route) => {
+        if (route.request().method() === 'POST') {
+          submitted = JSON.parse(route.request().postData() || '{}');
+          await route.fulfill({ status: 200, contentType: 'application/json',
+            body: JSON.stringify({ ok: true, contactId: 'test', opportunityId: 'test' }) });
+        } else await route.continue();
+      });
       await page.goto(`${base}/?lang=${lang}`, { waitUntil:'domcontentloaded' });
       await page.evaluate(() => localStorage.clear());
       const signupLinks = await page.locator('a[href^="/pilot-signup"]').count();
-      // PILOT_SIGNUP_LIVE=false: draft not approved, no Sign up link anywhere.
-      check(`${tag} header Sign up gated off`, signupLinks === 0, `links=${signupLinks}`);
+      // PILOT_SIGNUP_LIVE=true: Sign up in header on automation pages.
+      check(`${tag} header Sign up live`, signupLinks >= 1, `links=${signupLinks}`);
       for (const route of ['/enterprise','/staffing','/careers']) {
         await page.goto(`${base}${route}?lang=${lang}`, { waitUntil:'domcontentloaded' });
         check(`${tag} no signup on ${route}`, await page.locator('a[href^="/pilot-signup"]').count() === 0);
@@ -118,6 +126,7 @@ try {
       }
       const doneBody = await page.locator('.pilot').innerText();
       check(`${tag} signup done + owner checklist`, doneBody.includes(t.done) && doneBody.includes(t.checklist), doneBody.slice(0,200));
+      check(`${tag} submitted to worker with agreements`, !!submitted && submitted.data.agreePilot === true && submitted.email === 'test@example.com', JSON.stringify(submitted||{}).slice(0,200));
       check(`${tag} language Both label correct`, langOk);
       check(`${tag} alerts Both label correct`, alertOk);
       await page.screenshot({ path: join(shots,`react-pilot-confirm-${vp}-${lang}.png`) });

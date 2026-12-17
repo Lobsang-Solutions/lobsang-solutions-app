@@ -25,7 +25,6 @@ import { STR_OVERRIDES, fieldLabel, trackText } from '../calculator/nicheTerms';
 import { FIELDS } from '../calculator/fields';
 import type { FieldDef } from '../calculator/fields';
 import { buildSteps, hiddenFieldIds } from '../calculator/steps';
-import { PILOT_SIGNUP_LIVE } from '../site';
 import type { Step } from '../calculator/steps';
 import type {
   BranchState,
@@ -1735,13 +1734,11 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
           <div className="calc-cta">
             <p className="calc-cta-title">{t.pilotBox}</p>
             <p className="calc-cta-text">{t.pilotBoxText}</p>
-            {/* Two clear options. Signup backend is not live yet, so
-                Get started queues pilot activation by prefilled email
-                (no broken submit); flip PILOT_SIGNUP_LIVE to route it
-                to the self-serve pilot form instead. */}
+            {/* Two clear options: Get started opens the self-serve
+                pilot signup form prefilled from the calculator;
+                Book free setup books a call instead. No email compose. */}
             <div className="calc-cta-row">
-              <a className="calc-book" href={PILOT_SIGNUP_LIVE
-                ? `/pilot-signup?${new URLSearchParams({
+              <a className="calc-book" href={`/pilot-signup?${new URLSearchParams({
                     ...(lang === 'es' ? { lang: 'es' } : {}),
                     ...(gate.name.trim() ? { name: gate.name.trim() } : {}),
                     ...(gate.business.trim() ? { business: gate.business.trim() } : {}),
@@ -1749,16 +1746,7 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
                     ...(gate.phone.trim() ? { phone: gate.phone.trim() } : {}),
                     monthlyLeak: String(Math.round(result.gaining)),
                     ...(ranking.rows[0] ? { biggestLeak: ranking.rows[0].track } : {}),
-                  }).toString()}`
-                : `mailto:contact@lobsangsolutions.com?subject=${encodeURIComponent(lang === 'es' ? 'Activar mi piloto gratuito' : 'Activate my free pilot')}&body=${encodeURIComponent(
-                    `${lang === 'es' ? 'Hola Tenzin, quiero activar mi piloto gratuito de 30 días.' : 'Hi Tenzin, I want to activate my free 30-day pilot.'}`
-                    + (gate.name.trim() ? `\n${lang === 'es' ? 'Nombre' : 'Name'}: ${gate.name.trim()}` : '')
-                    + (gate.business.trim() ? `\n${lang === 'es' ? 'Negocio' : 'Business'}: ${gate.business.trim()}` : '')
-                    + (gate.email.trim() ? `\nEmail: ${gate.email.trim()}` : '')
-                    + (gate.phone.trim() ? `\n${lang === 'es' ? 'Teléfono' : 'Phone'}: ${gate.phone.trim()}` : '')
-                    + `\n${lang === 'es' ? 'Podría recuperar' : 'Could win back'}: ${money(result.gaining)} ${t.perMo} (${money(result.gainingYear)} ${lang === 'es' ? 'al año' : 'a year'})`
-                    + `\n${lang === 'es' ? 'Siguiente paso: activen mi piloto y díganme qué necesitan de mí.' : 'Next step: please activate my pilot and tell me what you need from me.'}`,
-                  )}`}>{t.startPilot}</a>
+                  }).toString()}`}>{t.startPilot}</a>
               <a className="calc-book calc-book-alt" href={BOOKING_URL}>{t.book}</a>
             </div>
             <p className="calc-small">{t.startPilotNote}</p>

@@ -50,11 +50,11 @@ export function bookingPropsForPath(raw: string) {
    (it is deliberately absent from this codebase), so enterprise,
    staffing and careers pages show calendar/email/form only. */
 export const ENTERPRISE_PHONE_VERIFIED = false;
-/* Self-serve pilot signup is a draft (submits nowhere) and NOT approved
-   for live (Dec 16, 2026). While false: no Sign up nav, calculator CTA
-   books a call instead, /pilot-signup is noindex + robots-disallowed.
-   Flip only after Tenzin approves look/copy AND backend E2E passes. */
-export const PILOT_SIGNUP_LIVE = false;
+/* Self-serve pilot signup LIVE (Dec 16, 2026 late, Tenzin asked Get
+   started to use the form, not email compose). Submits to the
+   calc-verify Worker /pilot-signup: HighLevel contact + opportunity +
+   pilot-lead tag + notification + confirmation. */
+export const PILOT_SIGNUP_LIVE = true;
 export function phoneForPath(raw: string) {
   const pathname = raw.length > 1 ? raw.replace(/\/+$/, '') : raw;
   if (

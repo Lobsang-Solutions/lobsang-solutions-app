@@ -6,7 +6,9 @@ import Q from '../pilot/questions.json';
 
 /**
  * Self-serve free pilot signup, one simple question at a time.
- * PREVIEW ONLY: submits nowhere, no live wiring, no sub-account creation.
+ * LIVE: submits to calc-verify Worker /pilot-signup (HighLevel contact
+ * + opportunity + pilot-lead tag + notification + confirmation email).
+ * Sub-account creation stays manual behind the scenes.
  * Tap first, type only when needed: days/cities/trades are multi-select
  * chips (an owner may do several trades), hours are time pickers.
  * Required minimum first; optional steps have ONE clear primary action
@@ -25,6 +27,7 @@ export default function PilotSignupPage({ lang = 'en' as Lang }) {
   const [idx, setIdx] = useState(0);
   const [started, setStarted] = useState(false);
   const [done, setDone] = useState(false);
+  const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
   const padRef = useRef<HTMLCanvasElement>(null);
   const drawing = useRef(false);
@@ -34,7 +37,9 @@ export default function PilotSignupPage({ lang = 'en' as Lang }) {
     new URLSearchParams(window.location.search).forEach((v, k) => { params[k] = v; });
     let saved: Data = {};
     try { saved = JSON.parse(window.localStorage.getItem(KEY) || '{}').data || {}; } catch { /* ignore */ }
-    return { openTime: '08:00', closeTime: '17:00', ...prefill(params), ...saved };
+    const leak = params.monthlyLeak ? { monthlyLeak: params.monthlyLeak } : {};
+    const svc = params.biggestLeak ? { servicesInterested: params.biggestLeak } : {};
+    return { openTime: '08:00', closeTime: '17:00', ...prefill(params), ...svc, ...leak, ...saved };
   });
   useEffect(() => {
     try { window.localStorage.setItem(KEY, JSON.stringify({ data, idx, lang })); } catch { /* ignore */ }
@@ -69,11 +74,30 @@ export default function PilotSignupPage({ lang = 'en' as Lang }) {
     if (step.phase === 'agree') {
       const all = validateAll(nextData);
       if (all.length) { setError(all.join(', ')); return; }
-      setDone(true);
-      try { window.localStorage.removeItem(KEY); } catch { /* ignore */ }
+      void submit(nextData);
       return;
     }
     setIdx(Math.min(idx + 1, visibleSteps(nextData).length - 1));
+  }
+  async function submit(finalData: Data) {
+    if (sending) return;
+    setSending(true); setError('');
+    try {
+      const r = await fetch('https://calc-verify.long-snow-aaab.workers.dev/pilot-signup', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: finalData.email, lang,
+          monthlyLeak: Number(finalData.monthlyLeak) || 0,
+          data: applyDefaults(finalData, lang) }),
+      });
+      const out = await r.json().catch(() => ({}));
+      if (!r.ok || !out.ok) throw new Error(out.error || 'submit failed');
+      setDone(true);
+      try { window.localStorage.removeItem(KEY); } catch { /* ignore */ }
+    } catch {
+      setError(lang === 'es'
+        ? 'No se pudo enviar. Inténtelo de nuevo, o llame al (737) 271-0776. Sus respuestas quedan guardadas.'
+        : 'Could not send. Please try again, or call (737) 271-0776. Your answers are saved.');
+    } finally { setSending(false); }
   }
   const skip = () => {
     // Skipping trade clears a half-typed Other so it never blocks later.
@@ -93,7 +117,7 @@ export default function PilotSignupPage({ lang = 'en' as Lang }) {
         : 'Free 30 days from go-live, $0 setup, no card. Then $495/month only if you continue.'}</p>
       <div className="nav"><button className="primary" onClick={() => setStarted(true)}>
         {lang === 'es' ? 'Empezar' : 'Start'}</button></div>
-      <p className="small">Preview only. Nothing is sent or charged.</p>
+      <p className="small">{lang === 'es' ? 'Sin tarjeta. Nunca ingrese SSN, tarjeta ni contraseña aquí.' : 'No card. Never enter SSN, card, or password here.'}</p>
     </main>);
 
   if (done) {
@@ -110,7 +134,7 @@ export default function PilotSignupPage({ lang = 'en' as Lang }) {
         <p className="small">{ui.reminderNote as string}</p>
         <p className="small">{lang === 'es' ? 'Lo omitido lo terminamos juntos al inicio: ' : 'Anything skipped, we finish together on onboarding: '}
           {laterItems(data).length} {lang === 'es' ? 'temas opcionales.' : 'optional items.'}</p>
-        <p className="small">Preview only. Nothing was sent.</p>
+        <p className="small">{lang === 'es' ? 'Le enviamos la confirmación por correo.' : 'Confirmation sent to your email.'}</p>
       </main>);
   }
 
@@ -264,8 +288,8 @@ export default function PilotSignupPage({ lang = 'en' as Lang }) {
         {step.phase === 'optional' && (
           <button className="plain" onClick={skip}>{ui.skip as string}</button>)}
         {(step.type !== 'choice' && (step.type !== 'calendar' || data.calendarWhere === 'other')) && (
-          <button className="primary" disabled={step.phase === 'agree' && !(data.agreePilot && data.agreeRecording && data.checkCalendarDaily && data.deliverWork)} onClick={() => advance()}>
-            {step.phase === 'agree' ? (lang === 'es' ? 'Registrarme en mi piloto gratis' : 'Sign up for my free pilot') : ui.next as string}
+          <button className="primary" disabled={sending || (step.phase === 'agree' && !(data.agreePilot && data.agreeRecording && data.checkCalendarDaily && data.deliverWork))} onClick={() => advance()}>
+            {step.phase === 'agree' ? (sending ? (lang === 'es' ? 'Enviando…' : 'Sending…') : (lang === 'es' ? 'Registrarme en mi piloto gratis' : 'Sign up for my free pilot')) : ui.next as string}
           </button>)}
       </div>
       {step.phase === 'optional' && (
