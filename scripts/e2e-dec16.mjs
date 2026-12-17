@@ -79,12 +79,14 @@ const TEXT = {
     crew: 'How many people are on your crew', calls: 'How many calls do you get on an average day?',
     missed: 'how many do you miss', gate: 'Email me a code to unlock',
     book: 'Book free setup', startPilot: 'Get started', pilot: '$495', skip: 'Skip',
+    bizSearch: 'chiro', bizOption: 'Chiropractor', bizGateNiche: 'Chiropractor', maxLabel: 'Max', back: 'Back',
   },
   es: {
     cont: 'Continuar', picker: '¿Qué quiere revisar?',
     crew: '¿Cuántas personas hay en su equipo', calls: '¿Cuántas llamadas recibe en un día promedio?',
     missed: '¿cuántas pierde', gate: 'Enviarme un código para desbloquear',
     book: 'Reservar configuración gratuita', startPilot: 'Empezar ahora', pilot: '$495', skip: 'Omitir',
+    bizSearch: 'fisioterapeuta', bizOption: 'Fisioterapeuta', bizGateNiche: 'Physiotherapist / physical therapy', maxLabel: 'Máx.', back: 'Atrás',
   },
 };
 
@@ -129,7 +131,17 @@ try {
       await page.click('.calc-skip');
       await page.waitForTimeout(150);
       check(`${tag} niche single-select no Continue`, (await page.locator('.calc-continue').count()) === 0);
-      await page.click('.calc-card button[aria-pressed="true"]');
+      check(`${tag} biz picker lists 60 grouped types`, (await page.locator('.calc-biz-option').count()) === 60
+        && (await page.locator('.calc-biz-group-title').count()) === 4,
+        `options=${await page.locator('.calc-biz-option').count()}`);
+      const bizOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      check(`${tag} biz picker no horizontal overflow`, bizOverflow <= 1, `overflow=${bizOverflow}`);
+      await page.fill('#calc-biz-search', t.bizSearch);
+      await page.waitForTimeout(120);
+      check(`${tag} biz search narrows to one`, (await page.locator('.calc-biz-option').count()) === 1
+        && (await page.locator('.calc-biz-option').first().innerText()).includes(t.bizOption),
+        await page.locator('.calc-biz-list').innerText());
+      await page.click('.calc-biz-option');
       await page.waitForTimeout(150);
       await page.waitForSelector('#calc-calls-num');
       check(`${tag} slider/number field keeps Continue`, (await page.locator('.calc-continue').count()) === 1);
@@ -147,6 +159,28 @@ try {
       check(`${tag} missed clamps to calls`, Number(missedVal) === 4, `missed=${missedVal}`);
       const monthVal = await page.inputValue('#calc-missed-month');
       check(`${tag} missed/month is 30 days`, Number(monthVal) === 120, `month=${monthVal}`);
+      // Subset clamp: slider max + aria-valuemax + number max = calls entered (4).
+      const missedRange = page.locator('#calc-missed-range');
+      check(`${tag} missed slider max = calls entered`,
+        (await missedRange.getAttribute('max')) === '4'
+        && (await missedRange.getAttribute('aria-valuemax')) === '4'
+        && (await page.locator('#calc-missed-num').getAttribute('max')) === '4',
+        `max=${await missedRange.getAttribute('max')} aria=${await missedRange.getAttribute('aria-valuemax')}`);
+      check(`${tag} missed dynamic max label under slider`,
+        (await page.locator('.calc-scale').innerText()).includes(`${t.maxLabel} 4`),
+        await page.locator('.calc-scale').innerText());
+      // Lowering total calls clamps missed value and slider max.
+      await page.locator('.calc-nav button', { hasText: t.back }).click();
+      await page.waitForSelector('#calc-calls-num');
+      await page.fill('#calc-calls-num', '2');
+      await page.click('.calc-continue');
+      await page.waitForSelector('#calc-missed-num');
+      await page.waitForTimeout(120);
+      check(`${tag} lowering calls clamps missed + slider max`,
+        Number(await page.inputValue('#calc-missed-num')) === 2
+        && (await page.locator('#calc-missed-range').getAttribute('max')) === '2'
+        && Number(await page.inputValue('#calc-missed-month')) === 60,
+        `missed=${await page.inputValue('#calc-missed-num')} max=${await page.locator('#calc-missed-range').getAttribute('max')}`);
       await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(350);
       await page.screenshot({ path: join(shotsDir, `react-${tag}-missed.png`) });
 
@@ -205,6 +239,7 @@ try {
       await page.click('.calc-primary');
       await page.waitForSelector('#calc-gate-code', { timeout: 5000 });
       check(`${tag} send-code lang payload`, sendPayload && sendPayload.lang === lang && sendPayload.email === 'owner@example.com', JSON.stringify(sendPayload));
+      check(`${tag} gate niche is picked business type`, sendPayload && sendPayload.niche === t.bizGateNiche, JSON.stringify(sendPayload));
       check(`${tag} code input labelled`, (await page.locator('label[for="calc-gate-code"]').count()) === 1);
       await page.fill('#calc-gate-code', '123456');
       await page.click('.calc-primary');
@@ -224,6 +259,8 @@ try {
         check(`${tag} pilot prefill editable params`,
           pilotHref.includes('name=Test+Owner') && pilotHref.includes('email=owner%40example.com')
           && (lang === 'en' || pilotHref.includes('lang=es')), pilotHref);
+        check(`${tag} pilot prefill niche is picked business type`,
+          new URLSearchParams(pilotHref.split('?')[1]).get('niche') === t.bizGateNiche, pilotHref);
         const resultText = await page.locator('.calc-page').innerText();
         check(`${tag} result shows pilot price`, resultText.includes(t.pilot));
         await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(350);
@@ -250,7 +287,7 @@ try {
         heading: document.querySelector('.calc-card h2')?.textContent?.trim() || '',
         cont: !!document.querySelector('.calc-continue'),
         radios: document.querySelectorAll('.calc-card input[type="radio"]').length,
-        niche: !!document.querySelector('.calc-card .calc-presets button[aria-pressed]'),
+        niche: !!document.querySelector('.calc-card .calc-biz-option'),
         picker: !!document.querySelector('.calc-picker'),
         field: !!document.querySelector('.calc-card input[type="range"], .calc-card .calc-ads-grid input[type="text"]'),
       }));
@@ -260,7 +297,7 @@ try {
       if (needsContinue) { contScreens++; check(`everything-${lang} multi/number/slider keeps Continue: ${state.heading.slice(0, 40)}`, state.cont); }
       if (!single && !needsContinue) { check(`everything-${lang} unclassified screen ${state.heading}`, false); break; }
       if (single && state.radios > 0) await pg.locator('.calc-card .calc-opts label').first().click();
-      else if (single) await pg.click('.calc-card button[aria-pressed="true"]');
+      else if (single) await pg.locator('.calc-card .calc-biz-option').first().click();
       else await pg.click('.calc-continue');
       await pg.waitForTimeout(90);
     }
@@ -297,6 +334,161 @@ try {
     check('retap revenue recorded, who screen appears',
       (await pg.locator('.calc-card h2').innerText()).includes('Bigger shop check'));
     await ctx3.close();
+  }
+
+  // Business-type picker: ?niche= preselect, Back shows selection,
+  // accent search, no-match custom type (mobile EN + ES).
+  {
+    const ctxB = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const pg = await ctxB.newPage();
+    await pg.goto(`${base}/missed-call-calculator?lang=en&quiz=missed&niche=chiropractor`, { waitUntil: 'domcontentloaded' });
+    await pg.evaluate(() => localStorage.clear());
+    await pg.reload({ waitUntil: 'domcontentloaded' });
+    await pg.waitForSelector('.calc-picker');
+    await pg.click('.calc-continue');
+    await pg.click('.calc-skip'); await pg.waitForTimeout(120);
+    await pg.click('.calc-skip'); await pg.waitForTimeout(120);
+    check('biz ?niche=chiropractor preselected in search box',
+      (await pg.inputValue('#calc-biz-search')) === 'Chiropractor', await pg.inputValue('#calc-biz-search'));
+    check('biz preselected option highlighted',
+      (await pg.locator('.calc-biz-option.is-selected').count()) === 1
+      && (await pg.locator('.calc-biz-option.is-selected').innerText()).includes('Chiropractor'));
+    await pg.locator('.calc-biz-option.is-selected').click();
+    await pg.waitForSelector('#calc-calls-num');
+    check('biz re-tap selection auto-advances', true);
+    await pg.locator('.calc-nav button', { hasText: 'Back' }).click();
+    await pg.waitForTimeout(200);
+    check('biz Back shows selection in search box',
+      (await pg.inputValue('#calc-biz-search')) === 'Chiropractor'
+      && (await pg.locator('.calc-biz-option').count()) === 60,
+      await pg.inputValue('#calc-biz-search'));
+    // Accent-insensitive ES keyword from EN page, then custom type.
+    await pg.fill('#calc-biz-search', 'plomero');
+    await pg.waitForTimeout(120);
+    check('biz search plomero finds Plumbing',
+      (await pg.locator('.calc-biz-option').count()) === 1
+      && (await pg.locator('.calc-biz-option').first().innerText()).includes('Plumbing'));
+    await pg.fill('#calc-biz-search', 'Dog grooming');
+    await pg.waitForTimeout(120);
+    check('biz no-match offers custom Use option',
+      (await pg.locator('.calc-biz-custom').innerText()).includes('Use "Dog grooming"'),
+      await pg.locator('.calc-biz-list').innerText());
+    await pg.click('.calc-biz-custom');
+    await pg.waitForSelector('#calc-calls-num');
+    check('biz custom type auto-advances', true);
+    await pg.locator('.calc-nav button', { hasText: 'Back' }).click();
+    await pg.waitForTimeout(200);
+    check('biz Back shows custom type', (await pg.inputValue('#calc-biz-search')) === 'Dog grooming',
+      await pg.inputValue('#calc-biz-search'));
+    await ctxB.close();
+  }
+
+  // Subset clamps mobile EN/ES: after-hours <= calls, out-of-10 <= 10,
+  // ads missed <= ads leads, quote lift <= 10-close. Screenshots in
+  // ~/workspace/leads/biztype-dec16/clamp-mobile-*.png
+  {
+    const clampShots = join(homedir(), 'workspace/leads/biztype-dec16');
+    await mkdir(clampShots, { recursive: true });
+    async function toBiz(page, lang, quiz) {
+      await page.goto(`${base}/missed-call-calculator?lang=${lang}&quiz=${quiz}`, { waitUntil: 'domcontentloaded' });
+      await page.evaluate(() => localStorage.clear());
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await page.waitForSelector('.calc-picker');
+      await page.click('.calc-continue');
+      await page.click('.calc-skip'); await page.waitForTimeout(120);
+      await page.click('.calc-skip'); await page.waitForTimeout(120);
+      await page.locator('.calc-biz-option').first().click(); // HVAC
+      await page.waitForTimeout(150);
+    }
+    for (const lang of ['en', 'es']) {
+      const maxLabel = lang === 'es' ? 'Máx.' : 'Max';
+      const backLabel = lang === 'es' ? 'Atrás' : 'Back';
+      const ctxC = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      const pg = await ctxC.newPage();
+      await toBiz(pg, lang, 'missed,voice');
+      // quiz missed + quiz voice: tap first option each
+      await pg.locator('.calc-opts label').first().click(); await pg.waitForTimeout(120);
+      await pg.locator('.calc-opts label').first().click(); await pg.waitForTimeout(120);
+      await pg.waitForSelector('#calc-calls-num');
+      await pg.fill('#calc-calls-num', '3');
+      await pg.click('.calc-continue');
+      await pg.waitForSelector('#calc-missed-num');
+      await pg.fill('#calc-missed-num', '9'); await pg.waitForTimeout(120);
+      check(`clamp-${lang} missed number+slider cap at calls 3`,
+        Number(await pg.inputValue('#calc-missed-num')) === 3
+        && (await pg.locator('#calc-missed-range').getAttribute('max')) === '3');
+      await pg.click('.calc-continue'); // value
+      await pg.waitForSelector('#calc-value-num');
+      await pg.click('.calc-continue'); // close (out of 10)
+      await pg.waitForSelector('#calc-close-num');
+      await pg.fill('#calc-close-num', '99'); await pg.waitForTimeout(120);
+      check(`clamp-${lang} out-of-10 number+slider cap at 10`,
+        Number(await pg.inputValue('#calc-close-num')) === 10
+        && (await pg.locator('#calc-close-range').getAttribute('max')) === '10'
+        && (await pg.locator('#calc-close-range').getAttribute('aria-valuemax')) === '10');
+      await pg.click('.calc-continue'); // recover
+      await pg.waitForSelector('#calc-recover-num');
+      await pg.click('.calc-continue'); // after-hours calls
+      await pg.waitForSelector('#calc-ahCalls-num');
+      await pg.fill('#calc-ahCalls-num', '9'); await pg.waitForTimeout(150);
+      check(`clamp-${lang} after-hours cap at calls 3`,
+        Number(await pg.inputValue('#calc-ahCalls-num')) === 3
+        && (await pg.locator('#calc-ahCalls-range').getAttribute('max')) === '3'
+        && (await pg.locator('#calc-ahCalls-range').getAttribute('aria-valuemax')) === '3'
+        && (await pg.locator('.calc-scale').innerText()).includes(`${maxLabel} 3`),
+        `ah=${await pg.inputValue('#calc-ahCalls-num')} scale=${await pg.locator('.calc-scale').innerText()}`);
+      await pg.evaluate(() => document.querySelector('.calc-card')?.scrollIntoView());
+      await pg.waitForTimeout(200);
+      await pg.screenshot({ path: join(clampShots, `clamp-mobile-${lang}-after-hours.png`) });
+      await ctxC.close();
+
+      // Ads missed <= ads leads, lowering leads clamps missed.
+      const ctxA = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      const pa = await ctxA.newPage();
+      await toBiz(pa, lang, 'speed');
+      await pa.locator('.calc-opts label').nth(1).click(); await pa.waitForTimeout(120); // some fall through
+      await pa.click('.calc-continue'); // spend (empty ok)
+      await pa.waitForTimeout(150);
+      await pa.locator('.calc-ads-grid input').fill('10'); // leads
+      await pa.click('.calc-continue');
+      await pa.waitForTimeout(150);
+      const adsMissed = pa.locator('.calc-ads-grid input');
+      await adsMissed.fill('50'); await pa.waitForTimeout(150);
+      check(`clamp-${lang} ads missed cap at leads 10`,
+        Number(await adsMissed.inputValue()) === 10
+        && (await adsMissed.getAttribute('max')) === '10',
+        `missed=${await adsMissed.inputValue()} max=${await adsMissed.getAttribute('max')}`);
+      await pa.evaluate(() => document.querySelector('.calc-card')?.scrollIntoView());
+      await pa.waitForTimeout(200);
+      await pa.screenshot({ path: join(clampShots, `clamp-mobile-${lang}-ads-missed.png`) });
+      await pa.locator('.calc-nav button', { hasText: backLabel }).click();
+      await pa.waitForTimeout(150);
+      await pa.locator('.calc-ads-grid input').fill('5'); // lower leads
+      await pa.click('.calc-continue');
+      await pa.waitForTimeout(150);
+      check(`clamp-${lang} lowering leads clamps ads missed to 5`,
+        Number(await pa.locator('.calc-ads-grid input').inputValue()) === 5,
+        await pa.locator('.calc-ads-grid input').inputValue());
+      await ctxA.close();
+    }
+    // Quote lift <= 10 - close rate (EN).
+    const ctxQ = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const pq = await ctxQ.newPage();
+    await toBiz(pq, 'en', 'quotes');
+    await pq.waitForSelector('#calc-qCount-num');
+    await pq.click('.calc-continue');
+    await pq.waitForSelector('#calc-qValue-num');
+    await pq.click('.calc-continue');
+    await pq.waitForSelector('#calc-qClose-num');
+    await pq.fill('#calc-qClose-num', '8');
+    await pq.click('.calc-continue');
+    await pq.waitForSelector('#calc-qLift-num');
+    await pq.fill('#calc-qLift-num', '5'); await pq.waitForTimeout(120);
+    check('clamp-en quote lift cap at 10-close = 2',
+      Number(await pq.inputValue('#calc-qLift-num')) === 2
+      && (await pq.locator('#calc-qLift-range').getAttribute('max')) === '2',
+      `lift=${await pq.inputValue('#calc-qLift-num')}`);
+    await ctxQ.close();
   }
 
   // Audience separation + booking hrefs + chat presence (desktop EN, spot ES)

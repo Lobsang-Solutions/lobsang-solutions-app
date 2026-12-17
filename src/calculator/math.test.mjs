@@ -9,8 +9,11 @@ import {
   PRICE,
   PRESETS,
   TRACKS,
+  OUT_OF_TEN_IDS,
   adsInsight,
   calculate,
+  clampAdsMissed,
+  clampInputs,
   effectiveTracks,
   includedTracks,
   money,
@@ -177,6 +180,48 @@ check('month is 30 days and missed/day clamps to calls/day', () => {
   for (const preset of Object.values(PRESETS)) {
     assert.ok(preset.vals.calls >= preset.vals.missed);
   }
+});
+
+check('clampInputs: missed and after-hours subsets of calls/day', () => {
+  const c = clampInputs({ ...PRESETS.home.vals, calls: 3, missed: 9, ahCalls: 7 });
+  assert.equal(c.missed, 3);
+  assert.equal(c.ahCalls, 3);
+  // Lowering the whole clamps the parts; raising it leaves them.
+  assert.equal(clampInputs({ ...c, calls: 1 }).missed, 1);
+  assert.equal(clampInputs({ ...c, calls: 10 }).missed, 3);
+  assert.equal(clampInputs({ ...c, calls: 0 }).ahCalls, 0);
+  // Math agrees even if unclamped inputs reach calculate().
+  const r = calculate({ ...PRESETS.home.vals, calls: 2, ahCalls: 9 }, ['voice']);
+  assert.equal(r.detail.voice.extra.ahPerDay, 2);
+  assert.equal(r.detail.voice.extra.callsPerMonth, 60);
+  // Every preset already satisfies the subsets.
+  for (const preset of Object.values(PRESETS)) {
+    assert.deepEqual(clampInputs(preset.vals), preset.vals);
+  }
+});
+
+check('clampInputs: out-of-10 capped at 10, lift at 10-close', () => {
+  const over = { ...PRESETS.home.vals };
+  for (const id of OUT_OF_TEN_IDS) over[id] = 99;
+  const c = clampInputs(over);
+  for (const id of OUT_OF_TEN_IDS) assert.ok(c[id] <= 10, `${id}=${c[id]}`);
+  assert.equal(c.close, 10);
+  assert.equal(c.qLift, 0); // qClose capped at 10 leaves no lift room
+  assert.equal(c.webLift, 0);
+  const lift = clampInputs({ ...PRESETS.home.vals, qClose: 8, qLift: 5, webClose: 6.5, webLift: 9 });
+  assert.equal(lift.qLift, 2);
+  assert.equal(lift.webLift, 3.5);
+  // Negative / non-finite become 0.
+  const bad = clampInputs({ ...PRESETS.home.vals, calls: -1, missed: NaN });
+  assert.equal(bad.calls, 0);
+  assert.equal(bad.missed, 0);
+});
+
+check('clampAdsMissed: missed leads subset of leads', () => {
+  assert.equal(clampAdsMissed(40, 50), 40);
+  assert.equal(clampAdsMissed(40, 10), 10);
+  assert.equal(clampAdsMissed(0, 10), 0);
+  assert.equal(clampAdsMissed(NaN, 10), 0);
 });
 
 console.log(`\n${passed} tests passed`);

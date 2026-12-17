@@ -106,6 +106,46 @@
 }
 .calc-presets button[aria-pressed="true"] { background: var(--calc-blue-aa); color: #fff; }
 
+/* searchable business-type picker (Dec 16): search box + scrollable
+   grouped list, 48px tap targets, 16px input (no iOS zoom), no
+   horizontal overflow at 360/390px. */
+.calc-bizsearch { margin: 8px 0 4px; min-width: 0; }
+.calc-bizsearch input[type="search"] {
+  width: 100%; min-height: 48px; padding: 12px 14px;
+  border: 2px solid var(--calc-line); border-radius: 10px;
+  font-size: 16px; font-family: inherit; color: var(--calc-ink); background: #fff;
+}
+.calc-bizsearch input[type="search"]:focus-visible {
+  outline: 3px solid var(--calc-blue-aa); outline-offset: 2px; border-color: var(--calc-blue-aa);
+}
+.calc-biz-list {
+  margin-top: 10px; max-height: min(52vh, 430px); overflow-y: auto;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--calc-line); border-radius: 12px; background: #fff;
+}
+.calc-biz-group-title {
+  position: sticky; top: 0; z-index: 1; margin: 0; padding: 10px 14px;
+  background: var(--calc-soft); color: var(--calc-navy);
+  font-size: 13px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+}
+.calc-biz-option {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  width: 100%; min-height: 48px; padding: 11px 14px;
+  border: 0; border-top: 1px solid var(--calc-soft); background: #fff;
+  color: var(--calc-ink); font-size: 16px; font-family: inherit;
+  text-align: left; cursor: pointer; overflow-wrap: anywhere;
+}
+.calc-biz-option:hover { background: var(--calc-soft); }
+.calc-biz-option:focus-visible { outline: 3px solid var(--calc-blue-aa); outline-offset: -3px; }
+.calc-biz-option.is-selected {
+  background: #eaf4fe; color: var(--calc-navy); font-weight: 800;
+  box-shadow: inset 4px 0 0 var(--calc-blue-aa);
+}
+.calc-biz-custom { color: var(--calc-blue-aa); font-weight: 800; }
+@media (max-width: 640px) {
+  .calc-biz-list { max-height: 48vh; }
+}
+
 /* numeric fields: label + number + slider */
 .calc-field { margin-bottom: 20px; }
 .calc-field > label, .calc-field-label {

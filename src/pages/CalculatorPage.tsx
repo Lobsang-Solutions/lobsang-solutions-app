@@ -13,6 +13,8 @@ import {
   DAYS_PER_MONTH,
   adsInsight,
   calculate,
+  clampAdsMissed,
+  clampInputs,
   count,
   effectiveTracks,
   includedTracks,
@@ -22,6 +24,14 @@ import {
   segmentFor,
 } from '../calculator/math';
 import { STR_OVERRIDES, fieldLabel, trackText } from '../calculator/nicheTerms';
+import {
+  BUSINESS_TYPE_GROUPS,
+  bizTypeLabel,
+  businessTypeBySlug,
+  sanitizeBizType,
+  searchBusinessTypes,
+} from '../calculator/businessTypes';
+import type { BusinessType, SelectedBizType } from '../calculator/businessTypes';
 import { FIELDS } from '../calculator/fields';
 import type { FieldDef } from '../calculator/fields';
 import { buildSteps, hiddenFieldIds } from '../calculator/steps';
@@ -134,6 +144,9 @@ const STR = {
     revenueTitle: 'What is your monthly revenue? (Optional)',
     optionalSkip: 'Optional. Tap Skip to skip.',
     missedClamp: 'Missed calls cannot be more than your calls per day, so we cap them at your calls per day. A month counts as 30 days.',
+    ahClamp: 'After-hours calls cannot be more than your calls per day, so we cap them there.',
+    maxLabel: 'Max',
+    adsMissedMax: (n: string) => `Missed leads cannot be more than your ${n} leads, so we cap them there.`,
     sizeHelp: 'This only sets sensible ranges and defaults. A solo handyman and a large crew should not get the same questions or numbers. You can change every number.',
     crew: 'Crew size, including you', justMe: 'Just me',
     revenue: 'Monthly revenue, optional', under10k: 'Under $10k', over50k: 'Over $50k', preferNot: 'Prefer not to say',
@@ -144,6 +157,11 @@ const STR = {
     whoSoftwareLarge: 'Software, no human follow up', whoNone: 'No clear owner',
     locations: 'How many locations or crews?',
     nicheTitle: 'Pick your type of business',
+    bizSearchLabel: 'Search business types',
+    bizSearchPlaceholder: 'Search: HVAC, chiropractor, salon...',
+    bizSearchHelp: 'Search, or pick from the list. Tap one to continue.',
+    bizUseCustom: (typed: string) => `Use "${typed}"`,
+    bizResults: (n: number) => `${n} business type${n === 1 ? '' : 's'}`,
     nicheDefaultsNote: 'Starting numbers are editable examples only, not industry statistics. Change every number to yours.',
     quizTitle: 'Quick check: where is your biggest leak?',
     quizHelp: 'Answer fast. If you already have a system and it works well, we mark it covered and push it down the list. The result ranks every leak by size, so you start with the low-hanging fruit.',
@@ -271,6 +289,9 @@ const STR = {
     revenueTitle: '¿Cuáles son sus ingresos mensuales? (Opcional)',
     optionalSkip: 'Opcional. Toque Omitir para saltar.',
     missedClamp: 'Las llamadas perdidas no pueden ser más que sus llamadas por día, así que las limitamos a sus llamadas por día. Un mes cuenta como 30 días.',
+    ahClamp: 'Las llamadas fuera de horario no pueden ser más que sus llamadas por día, así que las limitamos a ese número.',
+    maxLabel: 'Máx.',
+    adsMissedMax: (n: string) => `Los clientes perdidos no pueden ser más que sus ${n} clientes, así que los limitamos a ese número.`,
     sizeHelp: 'Esto solo ajusta rangos y valores sensatos. Un trabajador solo y un equipo grande no deben recibir las mismas preguntas ni números. Puede cambiar cada número.',
     crew: 'Tamaño del equipo, incluyéndolo a usted', justMe: 'Solo yo',
     revenue: 'Ingresos mensuales, opcional', under10k: 'Menos de $10k', over50k: 'Más de $50k', preferNot: 'Prefiero no decir',
@@ -281,6 +302,11 @@ const STR = {
     whoSoftwareLarge: 'Software, sin seguimiento humano', whoNone: 'Sin responsable claro',
     locations: '¿Cuántas ubicaciones o equipos tiene?',
     nicheTitle: 'Elija su tipo de negocio',
+    bizSearchLabel: 'Buscar tipos de negocio',
+    bizSearchPlaceholder: 'Buscar: plomería, quiropráctico, salón...',
+    bizSearchHelp: 'Busque, o elija de la lista. Toque uno para continuar.',
+    bizUseCustom: (typed: string) => `Usar "${typed}"`,
+    bizResults: (n: number) => `${n} tipo${n === 1 ? '' : 's'} de negocio`,
     nicheDefaultsNote: 'Los números iniciales son solo ejemplos editables, no estadísticas del sector. Cambie cada número por el suyo.',
     quizTitle: 'Revisión rápida: ¿dónde está su mayor fuga?',
     quizHelp: 'Responda rápido. Si ya tiene un sistema y funciona bien, lo marcamos como cubierto y baja en la lista. El resultado ordena cada fuga por tamaño, para empezar con lo más fácil y rentable.',
@@ -401,6 +427,8 @@ const STR = {
 interface InitialState {
   lang: CalcLang | null;
   niche: Niche;
+  /** Specific business type from ?niche=<slug>, when it names one. */
+  bizType: SelectedBizType | null;
   selected: Track[];
   crew: string;
   revenue: string;
@@ -415,7 +443,7 @@ interface InitialState {
 
 function parseQuery(): InitialState {
   const out: InitialState = {
-    lang: null, niche: 'home', selected: [], crew: '', revenue: '',
+    lang: null, niche: 'home', bizType: null, selected: [], crew: '', revenue: '',
     hasNiche: false, hasSelected: false, hasCrew: false, hasRevenue: false, resume: false,
   };
   if (typeof window === 'undefined') return out;
@@ -424,8 +452,16 @@ function parseQuery(): InitialState {
   const lang = (qs.get('lang') || '').toLowerCase();
   if (lang === 'es' || lang === 'en') out.lang = lang;
   // Deliberately ignore ?demo: demo mode comes only from the /calc route prop.
-  const nicheSlug = NICHE_SLUGS[(qs.get('niche') || '').toLowerCase()];
-  if (nicheSlug) { out.niche = nicheSlug; out.hasNiche = true; }
+  const nicheParam = (qs.get('niche') || '').toLowerCase();
+  const bizParam = businessTypeBySlug(nicheParam);
+  if (bizParam) {
+    out.niche = bizParam.preset;
+    out.bizType = { slug: bizParam.slug, en: bizParam.en, es: bizParam.es };
+    out.hasNiche = true;
+  } else {
+    const nicheSlug = NICHE_SLUGS[nicheParam];
+    if (nicheSlug) { out.niche = nicheSlug; out.hasNiche = true; }
+  }
   const quiz = (qs.get('quiz') || '').toLowerCase();
   if (quiz === 'everything' || quiz === 'all') out.selected = [...TRACKS];
   else if (quiz) {
@@ -460,6 +496,7 @@ function withSegmentDefaults(base: Inputs, segment: Segment, touched: Set<InputI
 
 interface CalcSnapshot {
   niche: Niche;
+  bizType: SelectedBizType | null;
   selected: Track[];
   crew: string;
   revenue: string;
@@ -538,26 +575,36 @@ function loadSnapshot(demo: boolean): CalcSnapshot | null {
     : {}) as Record<string, unknown>;
   const adsField = (v: unknown): string =>
     typeof v === 'string' && v.length <= 12 && /^[0-9]*\.?[0-9]*$/.test(v) ? v : '';
+  const ads = {
+    spend: adsField(savedAds.spend),
+    leads: adsField(savedAds.leads),
+    missed: adsField(savedAds.missed),
+  };
+  // Restored subsets clamp to their whole (ads missed <= ads leads;
+  // a missing leads total rises to at least the missed count).
+  const savedLeads = parseAmount(ads.leads);
+  const savedMissed = parseAmount(ads.missed);
+  if (savedMissed !== null && savedMissed > 0) {
+    if (savedLeads === null) ads.leads = String(savedMissed);
+    else if (savedMissed > savedLeads) ads.missed = String(clampAdsMissed(savedLeads, savedMissed));
+  }
   const stepRaw = typeof data.stepIdx === 'number' && Number.isFinite(data.stepIdx)
     ? Math.floor(data.stepIdx)
     : 0;
   return {
     niche,
+    bizType: sanitizeBizType(data.bizType),
     selected,
     crew: pickAllowed(data.crew, ['solo', '2-3', '4-9', '10+']),
     revenue: pickAllowed(data.revenue, ['under10k', '10-50k', 'over50k', 'skip']),
     who: pickAllowed(data.who, ['nobody', 'me', 'software', 'helper']),
     whoLarge: pickAllowed(data.whoLarge, ['office', 'overflow', 'software', 'none']),
     locations: pickAllowed(data.locations, ['1', '2-3', '4+']),
-    inputs,
+    inputs: clampInputs(inputs),
     touched,
     quiz,
     branch,
-    ads: {
-      spend: adsField(savedAds.spend),
-      leads: adsField(savedAds.leads),
-      missed: adsField(savedAds.missed),
-    },
+    ads,
     stepIdx: Math.max(0, Math.min(stepRaw, 20)),
   };
 }
@@ -582,9 +629,9 @@ function bootState(initial: InitialState, demo: boolean): CalcSnapshot {
   const revenue = initial.hasRevenue ? initial.revenue : saved?.revenue ?? '';
   const sameNiche = saved !== null && saved.niche === niche;
   const touched = sameNiche ? saved.touched : [];
-  const inputs = sameNiche
+  const inputs = clampInputs(sameNiche
     ? withSegmentDefaults({ ...saved.inputs }, segmentFor(crew, revenue), new Set(touched))
-    : { ...PRESETS[niche].vals };
+    : { ...PRESETS[niche].vals });
   const quiz = saved?.quiz ?? {};
   const branch = saved?.branch ?? { crmHasList: '', speedHasLeads: '', adsCapture: '' };
   const selectionChanged =
@@ -598,6 +645,7 @@ function bootState(initial: InitialState, demo: boolean): CalcSnapshot {
     : Math.min(saved.stepIdx, steps.length - 1);
   return {
     niche,
+    bizType: initial.hasNiche ? initial.bizType : saved?.bizType ?? null,
     selected,
     crew,
     revenue,
@@ -629,6 +677,11 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
 
   const [boot] = useState<CalcSnapshot>(() => bootState(initial, demo));
   const [niche, setNiche] = useState<Niche>(boot.niche);
+  const [bizType, setBizType] = useState<SelectedBizType | null>(boot.bizType);
+  /* Search box shows the picked type, so Back lands on the selection. */
+  const [bizQuery, setBizQuery] = useState(() =>
+    boot.bizType ? bizTypeLabel(boot.bizType, initial.lang || langProp, '') : '',
+  );
   /* Niche wording merged over home-services baseline (jobs -> appointments etc). */
   const nicheStr = STR_OVERRIDES[niche]?.[lang] ?? {};
   const t = {
@@ -645,6 +698,7 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
   const segment = segmentFor(crew, revenue);
 
   const touched = useRef<Set<InputId>>(new Set(boot.touched));
+  const [callsEntered, setCallsEntered] = useState(boot.touched.includes('calls'));
   const [inputs, setInputs] = useState<Inputs>(boot.inputs);
   const [quiz, setQuiz] = useState<Partial<Record<Track, QuizAnswer>>>(boot.quiz);
   const [branch, setBranch] = useState<BranchState>(boot.branch);
@@ -680,14 +734,14 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
         return;
       }
       const snapshot: CalcSnapshot = {
-        niche, selected, crew, revenue, who, whoLarge, locations,
+        niche, bizType, selected, crew, revenue, who, whoLarge, locations,
         inputs, touched: [...touched.current], quiz, branch, ads, stepIdx,
       };
       window.localStorage.setItem(storageKey(demo), JSON.stringify(snapshot));
     } catch {
       /* private mode / quota: calculator still works for this visit */
     }
-  }, [demo, niche, selected, crew, revenue, who, whoLarge, locations, inputs, quiz, branch, ads, stepIdx]);
+  }, [demo, niche, bizType, selected, crew, revenue, who, whoLarge, locations, inputs, quiz, branch, ads, stepIdx]);
 
   /*
    * Browser back/forward moves between calculator steps. Each step
@@ -790,15 +844,23 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
   const covered = selected.filter((k) => quiz[k] === 'covered');
   const adsInfo = adsInsight(parseAmount(ads.spend) || 0, parseAmount(ads.leads) || 0, parseAmount(ads.missed) || 0);
 
+  /** Total calls/day was actually asked (missed track or demo). */
+  function callsKnown(): boolean {
+    return demo || selected.includes('missed') || callsEntered;
+  }
+
   function setInput(id: InputId, value: number) {
     touched.current.add(id);
+    if (id === 'calls') setCallsEntered(true);
     const clean = Number.isFinite(value) ? Math.max(0, value) : 0;
     setInputs((prev) => {
       const next = { ...prev, [id]: clean };
-      // Missed/day can never exceed calls/day, whichever was just edited.
-      if (id === 'calls' && next.missed > clean) next.missed = clean;
-      if (id === 'missed' && clean > prev.calls) next.missed = prev.calls;
-      return next;
+      // Voice-only flow never asks total calls: after-hours raises the
+      // unseen total to at least itself instead of hitting a hidden cap.
+      if (id === 'ahCalls' && !callsKnown() && clean > next.calls) next.calls = clean;
+      // Subsets clamp to their whole whichever side was just edited:
+      // missed/after-hours <= calls, out-of-10 <= 10, lift <= 10-close.
+      return clampInputs(next);
     });
   }
 
@@ -807,13 +869,38 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
     setRevenue(nextRevenue);
     if (niche !== 'home') return; /* niche preset defaults stand */
     const seg = segmentFor(nextCrew, nextRevenue);
-    setInputs((prev) => withSegmentDefaults(prev, seg, touched.current));
+    setInputs((prev) => clampInputs(withSegmentDefaults(prev, seg, touched.current)));
   }
 
   function applyNiche(next: Niche) {
     setNiche(next);
     touched.current = new Set();
-    setInputs({ ...PRESETS[next].vals }); /* editable example defaults per niche */
+    setInputs(clampInputs({ ...PRESETS[next].vals })); /* editable example defaults per niche */
+  }
+
+  /** Tap a business type: record it, apply its preset, auto-advance. */
+  function chooseBizType(type: BusinessType) {
+    setBizType({ slug: type.slug, en: type.en, es: type.es });
+    setBizQuery(lang === 'es' ? type.es : type.en);
+    if (type.preset !== niche) applyNiche(type.preset);
+    autoAdvance();
+  }
+
+  /** Search box text: a shown selection relabels on language switch. */
+  function displayBizQuery(): string {
+    return bizType && (bizQuery === bizType.en || bizQuery === bizType.es)
+      ? bizTypeLabel(bizType, lang, '')
+      : bizQuery;
+  }
+
+  /** No catalog match: keep the owner's own words, home preset. */
+  function chooseCustomBizType() {
+    const typed = displayBizQuery().trim().slice(0, 80);
+    if (!typed) return;
+    setBizType({ slug: 'custom', en: typed, es: typed });
+    setBizQuery(typed);
+    if (niche !== 'home') applyNiche('home');
+    autoAdvance();
   }
 
   function toggleTrack(track: Track, on: boolean) {
@@ -900,18 +987,21 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
         ? (['missed'] as Track[])
         : [];
     touched.current = new Set();
+    setCallsEntered(false);
     setNiche(freshNiche);
+    setBizType(initial.bizType);
+    setBizQuery(initial.bizType ? bizTypeLabel(initial.bizType, lang, '') : '');
     setSelected(freshSelected);
     setCrew(initial.crew);
     setRevenue(initial.revenue);
     setWho('');
     setWhoLarge('');
     setLocations('');
-    setInputs(withSegmentDefaults(
+    setInputs(clampInputs(withSegmentDefaults(
       { ...PRESETS[freshNiche].vals },
       segmentFor(initial.crew, initial.revenue),
       new Set(),
-    ));
+    )));
     setQuiz({});
     setBranch({ crmHasList: '', speedHasLeads: '', adsCapture: '' });
     setAds({ spend: '', leads: '', missed: '' });
@@ -936,7 +1026,7 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
       ? `&quiz=${selected.length === TRACKS.length ? 'everything' : selected.map((k) => TRACK_TO_SLUG[k]).join(',')}`
       : '';
     const size = segment !== 'unknown' ? `&size=${segment}` : '';
-    return `${CALC_URL}?niche=${niche}${q}${size}&lang=${lang}`;
+    return `${CALC_URL}?niche=${bizType && bizType.slug !== 'custom' ? bizType.slug : niche}${q}${size}&lang=${lang}`;
   }
 
   function breakEvenText(): string {
@@ -955,6 +1045,14 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
     return segment === 'small' ? t.segSmall
       : segment === 'growing' ? t.segGrowing
       : segment === 'large' ? t.segLarge : t.segUnknown;
+  }
+
+  /** Picked business type label; preset label only as fallback. */
+  function businessLabel(): string {
+    return bizTypeLabel(bizType, lang, lang === 'es' ? PRESETS[niche].labelEs : PRESETS[niche].label);
+  }
+  function businessLabelEn(): string {
+    return bizType ? bizType.en : PRESETS[niche].label;
   }
 
   function recommendation(): string {
@@ -980,7 +1078,7 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
 
   function summaryText(): string {
     const lines: string[] = [
-      `${t.summaryTitle}${gate.business.trim() ? ` ${t.summaryFor} ${gate.business.trim()}` : ''} (${lang === 'es' ? PRESETS[niche].labelEs : PRESETS[niche].label})`,
+      `${t.summaryTitle}${gate.business.trim() ? ` ${t.summaryFor} ${gate.business.trim()}` : ''} (${businessLabel()})`,
       `${t.losing}: ${money(result.losing)} ${t.perMo}`,
       `${t.couldWinBack}: ${money(result.gaining)} ${t.perMo} (${money(result.gainingYear)}${lang === 'es' ? ' al año' : ' a year'})`,
       `${t.netGain} ${lang === 'es' ? 'después de' : 'after'} $495${lang === 'es' ? ' al mes' : ' a month'}: ${money(result.net)} ${t.perMo}`,
@@ -1003,7 +1101,7 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
     const al = adsLine();
     if (al) lines.push(al);
     lines.push(`${t.tracksChecked}: ${selected.join(', ') || 'everything'}`);
-    lines.push(`${t.businessType}: ${lang === 'es' ? PRESETS[niche].labelEs : PRESETS[niche].label}`);
+    lines.push(`${t.businessType}: ${businessLabel()}`);
     lines.push(`${t.pilotHint}.`);
     lines.push(`${t.seeCalc}: ${calcLink()}`);
     lines.push(`${t.bookFree}: ${BOOKING_URL}`);
@@ -1033,7 +1131,7 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
         body: JSON.stringify({
           name, business, email, phone: gate.phone.trim(),
           lang: lang === 'es' ? 'es' : 'en',
-          niche: PRESETS[niche].label,
+          niche: businessLabelEn(),
           answers: summaryText(),
           monthlyLeak: Math.round(result.losing),
         }),
@@ -1099,17 +1197,27 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
 
   /* ---- field rendering ---- */
 
-  function rangeMax(def: FieldDef): number {
+  /**
+   * Slider/number maximum. Subset fields cap at their whole: missed
+   * and after-hours at the total calls/day entered, lift at
+   * 10 - close rate, out-of-10 at 10. Others keep segment ranges.
+   */
+  function fieldMax(def: FieldDef): { max: number; subset: boolean } {
+    if (def.id === 'missed') return { max: inputs.calls, subset: true };
+    if (def.id === 'ahCalls' && callsKnown()) return { max: inputs.calls, subset: true };
+    if (def.id === 'qLift') return { max: Math.max(0, 10 - inputs.qClose), subset: true };
+    if (def.id === 'webLift') return { max: Math.max(0, 10 - inputs.webClose), subset: true };
+    if (def.unit === '/10') return { max: 10, subset: true };
     if (segment !== 'unknown') {
       const segMax = SEGMENT_RANGES[segment][def.id];
-      if (segMax !== undefined) return segMax;
+      if (segMax !== undefined) return { max: segMax, subset: false };
     }
-    return def.max;
+    return { max: def.max, subset: false };
   }
 
   function renderField(def: FieldDef) {
     const label = fieldLabel(niche, lang, def.id, def.label[lang]);
-    const max = rangeMax(def);
+    const { max, subset } = fieldMax(def);
     const value = inputs[def.id];
     const numId = `calc-${def.id}-num`;
     const rangeId = `calc-${def.id}-range`;
@@ -1131,6 +1239,8 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
               <>
                 <NumberInput
                   id={numId}
+                  min={0}
+                  max={subset ? max : undefined}
                   value={Number.isFinite(value) ? value : 0}
                   aria-label={`${label} (${lang === 'es' ? 'número' : 'number'})`}
                   onValueChange={(n) => setInput(def.id, n ?? 0)}
@@ -1147,13 +1257,16 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
           max={max}
           step={def.step}
           value={Math.max(def.min, Math.min(max, value || 0))}
+          aria-valuemin={def.min}
+          aria-valuemax={max}
+          aria-valuenow={Math.max(def.min, Math.min(max, value || 0))}
           aria-labelledby={`${rangeId}-label`}
           aria-valuetext={`${Math.max(def.min, Math.min(max, value || 0))}${def.unit === '%' ? (lang === 'es' ? ' por ciento' : ' percent') : def.unit === '$' ? (lang === 'es' ? ' dólares' : ' dollars') : def.unit === 'pts' ? (lang === 'es' ? ' puntos' : ' points') : ''}`}
           onChange={(e) => setInput(def.id, parseFloat(e.target.value))}
         />
         <div className="calc-scale" aria-hidden="true">
           <span>{def.unit === '$' ? money(def.min) : def.min}</span>
-          <span>{def.unit === '$' ? money(max) : max.toLocaleString('en-US')}</span>
+          <span>{subset ? `${t.maxLabel} ` : ''}{def.unit === '$' ? money(max) : max.toLocaleString('en-US', { maximumFractionDigits: 2 })}</span>
         </div>
       </div>
     );
@@ -1224,12 +1337,27 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
   }
 
   function setAdsField(key: 'spend' | 'leads' | 'missed', value: string) {
-    setAds((prev) => ({ ...prev, [key]: value }));
+    setAds((prev) => {
+      const next = { ...prev, [key]: value };
+      // Missed leads are a subset of leads: clamp whichever was edited.
+      // An empty leads total rises to at least the missed count instead
+      // of wiping the missed answer.
+      const leads = parseAmount(next.leads);
+      const missed = parseAmount(next.missed);
+      if (missed !== null && missed > 0) {
+        if (leads === null) next.leads = String(missed);
+        else if (missed > leads) next.missed = String(clampAdsMissed(leads, missed));
+      }
+      return next;
+    });
     // Live: ad leads prefill speed-to-lead leads until edited by hand.
-    if (key === 'leads' && selected.includes('speed') && !touched.current.has('webLeads')) {
-      const n = parseAmount(value);
+    const leadsText = key === 'leads'
+      ? value
+      : key === 'missed' && parseAmount(ads.leads) === null ? value : null;
+    if (leadsText !== null && selected.includes('speed') && !touched.current.has('webLeads')) {
+      const n = parseAmount(leadsText);
       if (n !== null && n > 0) {
-        setInputs((prev) => ({ ...prev, webLeads: n }));
+        setInputs((prev) => clampInputs({ ...prev, webLeads: n }));
       }
     }
   }
@@ -1254,7 +1382,8 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
           {branch.adsCapture !== 'none' && (
             <label>
               {t.adsMissed}
-              <NumberInput allowEmpty integer placeholder="10"
+              <NumberInput allowEmpty integer placeholder="10" min={0}
+                max={parseAmount(ads.leads) ?? undefined}
                 value={ads.missed} onValueChange={(_n, text) => setAdsField('missed', text)} />
             </label>
           )}
@@ -1272,6 +1401,9 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
             </select>
           </label>
         </div>
+        {parseAmount(ads.leads) !== null && (
+          <p className="calc-small">{t.adsMissedMax(count(parseAmount(ads.leads) ?? 0))}</p>
+        )}
         {showResult && adsLine() && <p className="calc-note" role="note">{adsLine()}</p>}
       </fieldset>
     );
@@ -1305,11 +1437,15 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
               <CurrencyInput allowEmpty placeholder="$1,000.00"
                 value={ads.spend} onValueChange={(_n, text) => setAdsField('spend', text)} />
             ) : (
-              <NumberInput allowEmpty integer placeholder={key === 'leads' ? '40' : '10'}
+              <NumberInput allowEmpty integer placeholder={key === 'leads' ? '40' : '10'} min={0}
+                max={key === 'missed' ? parseAmount(ads.leads) ?? undefined : undefined}
                 value={ads[key]} onValueChange={(_n, text) => setAdsField(key, text)} />
             )}
           </label>
         </div>
+        {key === 'missed' && parseAmount(ads.leads) !== null && (
+          <p className="calc-small">{t.adsMissedMax(count(parseAmount(ads.leads) ?? 0))}</p>
+        )}
       </section>
     );
   }
@@ -1326,16 +1462,15 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
             <NumberInput
               id="calc-missed-month"
               integer
+              min={0}
+              max={Math.round(inputs.calls * DAYS_PER_MONTH)}
               value={Math.round(inputs.missed * DAYS_PER_MONTH)}
               onValueChange={(m) => {
                 if (m !== null) {
                   touched.current.add('missed');
-                  setInputs((prev) => ({
+                  setInputs((prev) => clampInputs({
                     ...prev,
-                    missed: Math.min(
-                      Math.round((Math.max(0, m) / DAYS_PER_MONTH) * 100) / 100,
-                      prev.calls,
-                    ),
+                    missed: Math.round((Math.max(0, m) / DAYS_PER_MONTH) * 100) / 100,
                   }));
                 }
               }}
@@ -1400,6 +1535,7 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
         {renderField(def)}
         {def.id === 'missed' && renderMissedMonth()}
         {def.id === 'calls' && <p className="calc-small">{t.missedClamp}</p>}
+        {def.id === 'ahCalls' && callsKnown() && <p className="calc-small">{t.ahClamp}</p>}
         {!laterField && note && (
           <div className="calc-note" role="note">
             {note.text}
@@ -1612,22 +1748,80 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
   }
 
   function renderNiche() {
+    /* Searchable business-type picker: every major home service plus
+       health, beauty and other local businesses, grouped, one tap
+       auto-advances. A query equal to the current selection shows the
+       full list again, so Back lands on the highlighted pick. */
+    const shownQuery = displayBizQuery();
+    const showingSelection = bizType !== null
+      && (bizQuery === bizType.en || bizQuery === bizType.es);
+    const matches = searchBusinessTypes(showingSelection ? '' : shownQuery);
+    const typed = shownQuery.trim();
     return (
       <section className="calc-card" aria-labelledby="calc-niche-title">
         <h2 id="calc-niche-title" ref={step === 'niche' && !demo ? headingRef : undefined} tabIndex={-1}>
           {t.nicheTitle}
         </h2>
-        <div className="calc-presets" role="group" aria-label={t.nicheTitle}>
-          {(Object.keys(PRESETS) as Niche[]).map((key) => (
-            <button
-              key={key}
-              type="button"
-              aria-pressed={niche === key}
-              onClick={() => { if (key !== niche) applyNiche(key); autoAdvance(); }}
-            >
-              {lang === 'es' ? PRESETS[key].labelEs : PRESETS[key].label}
-            </button>
-          ))}
+        <p className="calc-small">{t.bizSearchHelp}</p>
+        <div className="calc-bizsearch">
+          <label className="calc-sr-only" htmlFor="calc-biz-search">{t.bizSearchLabel}</label>
+          <input
+            id="calc-biz-search"
+            type="search"
+            autoComplete="off"
+            placeholder={t.bizSearchPlaceholder}
+            aria-controls="calc-biz-list"
+            value={shownQuery}
+            onChange={(e) => setBizQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key !== 'Enter') return;
+              e.preventDefault();
+              const current = showingSelection && bizType
+                ? businessTypeBySlug(bizType.slug)
+                : null;
+              if (current) chooseBizType(current);
+              else if (matches.length > 0) chooseBizType(matches[0]);
+              else chooseCustomBizType();
+            }}
+          />
+          <p className="calc-sr-only" role="status" aria-live="polite">
+            {t.bizResults(matches.length)}
+          </p>
+          <div className="calc-biz-list" id="calc-biz-list" role="group" aria-label={t.nicheTitle}>
+            {BUSINESS_TYPE_GROUPS.map((group) => {
+              const inGroup = matches.filter((type) => type.group === group.id);
+              if (inGroup.length === 0) return null;
+              return (
+                <div className="calc-biz-group" key={group.id}>
+                  <h3 className="calc-biz-group-title">{lang === 'es' ? group.es : group.en}</h3>
+                  {inGroup.map((type) => {
+                    const selectedType = bizType?.slug === type.slug;
+                    return (
+                      <button
+                        key={type.slug}
+                        type="button"
+                        className={`calc-biz-option${selectedType ? ' is-selected' : ''}`}
+                        aria-pressed={selectedType}
+                        onClick={() => chooseBizType(type)}
+                      >
+                        <span>{lang === 'es' ? type.es : type.en}</span>
+                        {selectedType && <span aria-hidden="true">✓</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+              );
+            })}
+            {matches.length === 0 && typed && (
+              <button
+                type="button"
+                className="calc-biz-option calc-biz-custom"
+                onClick={chooseCustomBizType}
+              >
+                <span>{t.bizUseCustom(typed)}</span>
+              </button>
+            )}
+          </div>
         </div>
         <p className="calc-small">{t.nicheDefaultsNote}</p>
       </section>
@@ -1810,10 +2004,10 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
                     monthlyLeak: String(Math.round(result.gaining)),
                     ...(ranking.rows[0] ? { biggestLeak: ranking.rows[0].track } : {}),
                     ...(selected.length ? { tracks: selected.join(',') } : {}),
-                    niche: PRESETS[niche].label,
+                    niche: businessLabelEn(),
                     ...(inputs.value ? { jobValue: String(inputs.value) } : {}),
                     calculatorAnswers: [
-                      `Business type: ${PRESETS[niche].label}`,
+                      `Business type: ${businessLabelEn()}`,
                       ...(selected.length ? [`Checked: ${selected.join(', ')}`] : []),
                       ...(crew ? [`Crew size: ${crew}`] : []),
                       ...(revenue ? [`Revenue: ${revenue}`] : []),
@@ -1878,7 +2072,7 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
             {t.summaryTitle}
             {gate.business.trim() ? ` ${t.summaryFor} ${gate.business.trim()}` : ''}
           </h2>
-          <p>{lang === 'es' ? PRESETS[niche].labelEs : PRESETS[niche].label} · {today}</p>
+          <p>{businessLabel()} · {today}</p>
         </div>
         <div className="calc-print-big">{money(result.gainingYear)}</div>
         <p>{t.yearLabel}</p>

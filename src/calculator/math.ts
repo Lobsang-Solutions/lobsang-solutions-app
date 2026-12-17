@@ -159,6 +159,43 @@ export const SEGMENT_RANGES: Record<Exclude<Segment, 'unknown'>, Partial<Record<
   large: { calls: 60, missed: 21.43, value: 25000, revJobs: 1500, revValue: 25000, revCalls: 60, ahCalls: 21.43, ahValue: 25000, qCount: 400, qValue: 50000, webLeads: 1000, webValue: 25000, crmOld: 50000, crmValue: 25000 },
 };
 
+/* ---- subset clamps (Dec 16): a part can never exceed its whole ---- */
+
+/** Every "out of 10" rate field; number inputs clamp at 10 too. */
+export const OUT_OF_TEN_IDS: InputId[] = [
+  'close', 'recover', 'revNow', 'revTarget', 'revClose',
+  'ahClose', 'ahRecover', 'qClose', 'qLift', 'webClose', 'webLift',
+  'crmReach', 'crmReply', 'crmBook', 'crmRepeat',
+];
+
+/**
+ * Clamp subset inputs to their whole, in place on a copy:
+ * missed/day and after-hours/day <= calls/day, out-of-10 <= 10,
+ * extra-won lift <= 10 - close rate. Applied on every edit, preset,
+ * segment default and saved-state restore, so sliders, number inputs
+ * and math always agree. Non-finite/negative values become 0.
+ */
+export function clampInputs(inputs: Inputs): Inputs {
+  const next = { ...inputs };
+  for (const id of INPUT_IDS) {
+    const value = next[id];
+    next[id] = Number.isFinite(value) && value > 0 ? value : 0;
+  }
+  next.missed = Math.min(next.missed, next.calls);
+  next.ahCalls = Math.min(next.ahCalls, next.calls);
+  for (const id of OUT_OF_TEN_IDS) next[id] = Math.min(next[id], 10);
+  next.qLift = Math.min(next.qLift, Math.max(0, 10 - next.qClose));
+  next.webLift = Math.min(next.webLift, Math.max(0, 10 - next.webClose));
+  return next;
+}
+
+/** Ads missed leads can never exceed ads leads (UI clamp, Dec 16). */
+export function clampAdsMissed(leads: number, missed: number): number {
+  const cleanLeads = Number.isFinite(leads) && leads > 0 ? leads : 0;
+  const cleanMissed = Number.isFinite(missed) && missed > 0 ? missed : 0;
+  return Math.min(cleanMissed, cleanLeads);
+}
+
 /* ---- core math (live calc(), lines 408-453) ---- */
 
 /** Live v(): positive finite, capped at 10,000,000, else 0. */
@@ -238,8 +275,10 @@ export function calculate(
   const rJobs = rTgt > rNow ? v(i.revCalls) * pct(i.revClose) : 0;
   const rGain = rJobs * v(i.revValue);
 
-  // After-hours voice (line 419)
-  const aM = v(i.ahCalls) * DAYS_PER_MONTH;
+  // After-hours voice (line 419): after-hours/day is a subset of
+  // calls/day, clamped like missed/day above.
+  const ahPerDay = Math.min(v(i.ahCalls), callsPerDay);
+  const aM = ahPerDay * DAYS_PER_MONTH;
   const aJobs = aM * pct(i.ahClose);
   const aLeak = aJobs * v(i.ahValue);
   const aGain = aLeak * pct(i.ahRecover);
@@ -272,7 +311,7 @@ export function calculate(
     voice: {
       gross: aM * v(i.ahValue), leak: aLeak, recovered: aGain,
       extraJobs: aJobs * pct(i.ahRecover),
-      extra: { callsPerMonth: aM, jobsLost: aJobs },
+      extra: { callsPerMonth: aM, jobsLost: aJobs, ahPerDay },
     },
     reviews: {
       gross: rGain, leak: rGain, recovered: rGain, extraJobs: rJobs,

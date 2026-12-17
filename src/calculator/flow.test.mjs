@@ -82,13 +82,35 @@ check('calls/day is first missed question and restores from storage shape', () =
   assert.match(src, /for \(const id of INPUT_IDS\)/);
 });
 
-check('missed clamps to calls in math and in the page setter', () => {
+check('subset clamps: slider max, number max, aria, labels, restore', () => {
   const r = calculate({ ...inputs, calls: 1, missed: 9, value: 100, close: 10, recover: 10 }, ['missed']);
   assert.equal(r.detail.missed.extra.missedPerDay, 1);
   assert.equal(r.detail.missed.extra.callsPerMonth, 30);
   const src = read('src/pages/CalculatorPage.tsx');
-  assert.match(src, /if \(id === 'calls' && next\.missed > clean\) next\.missed = clean;/);
-  assert.match(src, /if \(id === 'missed' && clean > prev\.calls\) next\.missed = prev\.calls;/);
+  // Every edit/preset/segment/restore path runs clampInputs.
+  assert.match(src, /return clampInputs\(next\);/);
+  assert.match(src, /setInputs\(clampInputs\(\{ \.\.\.PRESETS\[next\]\.vals \}\)\);/);
+  assert.match(src, /inputs: clampInputs\(inputs\),/);
+  assert.match(src, /const inputs = clampInputs\(sameNiche/);
+  // Dynamic slider max = whole: missed/after-hours at calls entered,
+  // lift at 10-close, out-of-10 at 10; number input + aria follow.
+  assert.match(src, /if \(def\.id === 'missed'\) return \{ max: inputs\.calls, subset: true \};/);
+  assert.match(src, /if \(def\.id === 'ahCalls' && callsKnown\(\)\) return \{ max: inputs\.calls, subset: true \};/);
+  assert.match(src, /if \(def\.id === 'qLift'\) return \{ max: Math\.max\(0, 10 - inputs\.qClose\), subset: true \};/);
+  assert.match(src, /if \(def\.unit === '\/10'\) return \{ max: 10, subset: true \};/);
+  assert.match(src, /max=\{subset \? max : undefined\}/);
+  assert.match(src, /aria-valuemax=\{max\}/);
+  assert.match(src, /aria-valuenow=/);
+  // Dynamic max label under the slider, EN and ES.
+  assert.match(src, /maxLabel: 'Max',/);
+  assert.match(src, /maxLabel: 'Máx\.',/);
+  assert.match(src, /subset \? `\$\{t\.maxLabel\} ` : ''/);
+  // Ads missed subset of leads in UI, both ads renderers + restore.
+  assert.match(src, /next\.missed = String\(clampAdsMissed\(leads, missed\)\);/);
+  assert.match(src, /ads\.missed = String\(clampAdsMissed\(savedLeads, savedMissed\)\);/);
+  assert.equal((src.match(/max=\{(?:key === 'missed' \? )?parseAmount\(ads\.leads\) \?\? undefined/g) || []).length, 2);
+  assert.match(src, /adsMissedMax: \(n: string\) => `Missed leads cannot be more than your/);
+  assert.match(src, /adsMissedMax: \(n: string\) => `Los clientes perdidos no pueden ser más que sus/);
   assert.match(src, /inputs\.missed \* DAYS_PER_MONTH/);
   assert.doesNotMatch(src, /WEEKS_PER_MONTH/);
 });
@@ -215,7 +237,7 @@ check('nav rule: single-select auto-advances with no Continue, multi/slider/numb
   // Tap records the answer and advances in the same click (click fires
   // before change; re-tapping a prefilled radio fires no change).
   assert.match(src, /onClick=\{auto \? \(\) => \{ onChange\(val\); autoAdvance\(\); \} : undefined\}/);
-  assert.match(src, /if \(key !== niche\) applyNiche\(key\); autoAdvance\(\);/);
+  assert.match(src, /if \(type\.preset !== niche\) applyNiche\(type\.preset\);\s*autoAdvance\(\);/);
   // Demo all-on-one-page never advances.
   assert.match(src, /function autoAdvance\(\) \{\s*if \(demo\) return;/);
 });
