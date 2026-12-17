@@ -260,6 +260,55 @@ body.public .subq-note{display:none!important}
 @media(prefers-reduced-motion:reduce){.btn,.gate button,.stepnav button,.qnav button{transition:none}.btn::after,#gateBtn::after,.stepnav button.next::after,.qnav button.qnext::after{animation:none}.btn:active,.gate button:active,.stepnav button:active,.qnav button:active{transform:none}}
 @media(max-width:760px){.btn,#gateBtn{width:100%;max-width:100%;box-sizing:border-box}}
 </style>
+
+<style>
+/* Dec 16 late redesign: beautiful visual Revenue Leak Report only.
+   Leak, breakdown chart, recovery, pilot next step. Raw summary,
+   segment, break-even, off services and 80/20 text removed. */
+.total{background:linear-gradient(160deg,#0A2540 0%,#0e3358 70%,#11457a 100%);border-radius:20px;padding:28px;box-shadow:0 24px 54px rgba(10,37,64,.28)}
+.total .eyebrow{color:#8ec9ff;font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.total h2{font-size:26px}
+.total .big{font-size:clamp(44px,7vw,60px);letter-spacing:-.02em}
+.total .breakdown,#segmentBox,#breakEvenBox{display:none!important}
+#copyBox textarea,#copyBox #gateBookBtn,#copyBox #shareNote,#copyBox #copyLinkBtn,#copyBox #shareBtn{display:none!important}
+#copyBox{margin-top:16px;text-align:center}
+#copyBox .shareRow{display:inline-flex;gap:10px;flex-wrap:nowrap;justify-content:center;vertical-align:middle}
+#copyBox button{width:44px!important;height:44px;min-height:44px;border-radius:999px;border:1.5px solid #c9d6e4;background:#fff;color:#0A2540;font-size:0;padding:0;margin:0;flex:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+#copyBox button:hover{background:#0A2540;color:#fff}
+#copyBox button::after{font-size:19px;line-height:1}
+#copyBtn::after{content:"⧉"}
+#shareEmailBtn::after{content:"✉"}
+#shareTextBtn::after{content:"💬";font-size:16px}
+#pdfBtn::after{content:"⬇"}
+#copyBox button:focus-visible{outline:3px solid #0f6fd0;outline-offset:2px}
+.kpis{display:grid;grid-template-columns:1fr;gap:12px;margin:20px 0 4px}
+.kpi{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:16px 18px;display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.kpi .klabel{color:#bcd7f2;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+.kpi b{font-size:30px;line-height:1.1;white-space:nowrap}
+.kpi.losing b{color:#ffb4a8}.kpi.gaining b{color:#7ee2ae}
+.kpi.net{background:#fff;border-color:#fff}.kpi.net .klabel{color:#42566b}.kpi.net b{color:#0b7a43}
+.total .pareto{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:20px;margin-top:18px}
+.total .pareto h3{font-size:20px;margin:0 0 6px}
+.total .pbar{margin:16px 0}.total .plab{font-size:16px;color:#fff}
+.total .ptrack{height:22px;background:rgba(255,255,255,.2)}
+.total .pfill{background:linear-gradient(90deg,#188bf6,#5db2ff);border-radius:999px}
+.total .pbar.top .pfill{background:linear-gradient(90deg,#1a9e54,#2fbf71)}
+.startBadge{display:inline-block;background:#2fbf71;color:#06281a;font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px;margin-left:8px;vertical-align:middle}
+.total .btn{background:#fff;color:#0A2540;font-size:16px;padding:11px 20px;min-height:48px;border-radius:10px;display:flex;width:fit-content;margin:14px auto 0}
+.total .btn:hover{background:#0f6fd0;color:#fff}
+.total .pilotNext{color:#d6e7f7;font-size:15px;margin-top:14px;text-align:center}
+.bizName{display:none!important}
+body.unlocked main>h1,body.unlocked main>.lede,body.unlocked .progressWrap{display:none!important}
+body.unlocked .layout{display:flex;flex-direction:column}
+body.unlocked .total{order:-1;width:100%;position:static}
+body.unlocked #pilotBox,body.unlocked .note{display:none!important}
+.total .pareto{background:#fff;border-color:#fff;color:#1a2b3c}
+.total .pareto h3{color:#0A2540}
+.total .plab{color:#1a2b3c}
+.total .ptrack{background:#e3eaf2}
+body.unlocked #gate .grow,body.unlocked #gateIntro,body.unlocked #gateTeaser,body.unlocked #gate>h2{display:none!important}
+body.unlocked #gate{border:none;padding:8px 0;margin-bottom:8px;text-align:center}
+</style>
 </head>
 <body>
 <header><div class="wrap"><a href="/"><img class="logo" src="/assets/logo-white.svg" alt="Lobsang Solutions"></a></div></header>
@@ -389,22 +438,27 @@ body.public .subq-note{display:none!important}
 <div id="codeRow" style="display:none;margin-top:12px"><input id="gateCode" type="text" aria-label="6 digit code from your email" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 digit code from your email" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;font-size:18px;letter-spacing:4px;text-align:center">
 <button type="button" id="verifyBtn">Verify and unlock my breakdown</button></div>
 <p class="small" id="gateNote" role="alert">Nothing is captured until you send that email. We use your email only to follow up on your numbers. No spam.</p>
-<div id="copyBox"><textarea id="summaryText" aria-label="Your results summary" readonly></textarea><p style="margin-top:14px"><a class="btn" id="gateBookBtn" href="https://lobsangsolutions.com/discovery-call">Book your free setup</a></p><button type="button" id="copyBtn">Copy summary</button>
+<div id="copyBox"><textarea id="summaryText" aria-label="Your results summary" readonly></textarea><p style="margin-top:14px"><a class="btn" id="gateBookBtn" href="https://lobsangsolutions.com/discovery-call">Book your free setup</a></p><button type="button" id="copyBtn" aria-label="Copy summary" title="Copy summary">Copy summary</button>
 <div class="shareRow" aria-label="Share your results">
 <button type="button" id="shareBtn" style="display:none">Share</button>
-<button type="button" id="shareEmailBtn">Share by email</button>
-<button type="button" id="shareTextBtn">Share by text</button>
+<button type="button" id="shareEmailBtn" aria-label="Share by email" title="Share by email">Share by email</button>
+<button type="button" id="shareTextBtn" aria-label="Share by text" title="Share by text">Share by text</button>
 <button type="button" id="copyLinkBtn">Copy link</button>
-<button type="button" id="pdfBtn">Download PDF result</button>
+<button type="button" id="pdfBtn" aria-label="Download PDF result" title="Download PDF result">Download PDF result</button>
 </div>
 <p class="small" id="shareNote">Send your numbers to a partner, manager or yourself. Download PDF opens a clean one page result. Choose Save as PDF in the print window.</p></div>
 </div>
 <div class="pilot" id="pilotBox"><b>Free 30-day pilot. $0 setup. No cost to start.</b> Your assistant answers every call, texts customers back within a minute, asks happy customers for reviews, and follows up on quotes. After the pilot it is $495 a month. Judge it by booked jobs, not promises.</div>
 <p class="note">These are estimates based on the numbers you enter, not a promise of results. Defaults are set low on purpose. A month counts as 30 days. After hours and speed to lead start unticked so the total does not double count the same job twice. Prefer to talk first? Call us at <a href="tel:+17372710776">+1 (737) 271-0776</a>.</p>
 </div><aside class="card total" aria-label="Total"><span class="sr-only" id="totLive" aria-live="polite"></span>
-<h2>Your total leak</h2>
+<p class="eyebrow">Your free Revenue Leak Report</p><h2>Your total leak</h2>
 <input class="bizName" id="printBusiness" type="text" aria-label="Business name (for your PDF)" placeholder="Business name (for your PDF)" autocomplete="organization">
 <div class="big" id="totYear">$0</div><p class="biglabel">a year your assistant could help win back, from the sections ticked on</p>
+<div class="kpis">
+<div class="kpi losing"><span class="klabel">What you are losing</span><b id="kpiLose">$0 / mo</b></div>
+<div class="kpi gaining"><span class="klabel">Could win back</span><b id="kpiWin">$0 / mo</b></div>
+<div class="kpi net"><span class="klabel">Net gain</span><b id="kpiNet">$0 / mo</b></div>
+</div>
 <div class="breakdown"><div class="row"><span>Missed calls</span><b id="t-missed">$0 / mo</b></div>
 <div class="row"><span>Review automation</span><b id="t-reviews">$0 / mo</b></div>
 <div class="row"><span>After hours voice</span><b id="t-voice">$0 / mo</b></div>
@@ -415,7 +469,7 @@ body.public .subq-note{display:none!important}
 <div class="row"><span>Your assistant<span class="hint">Free 30 day pilot, then $495 a month</span></span><b>$495 / mo</b></div>
 <div class="row"><span><b>Net gain</b><span class="hint">Won back minus $495</span></span><b class="net" id="netMonth">$0 / mo</b></div>
 <div class="row"><span>Net gain, first year<span class="hint">Pilot month is free</span></span><b class="net" id="netYear">$0</b></div>
-</div><div class="segmentBox" id="segmentBox" aria-live="polite"></div><p class="breakEven" id="breakEvenBox"></p><div class="pareto" id="paretoBox"></div><a class="btn" href="https://lobsangsolutions.com/discovery-call">Book your free setup</a>
+</div><div class="segmentBox" id="segmentBox" aria-live="polite"></div><p class="breakEven" id="breakEvenBox"></p><div class="pareto" id="paretoBox"></div><p class="pilotNext">Free 30-day pilot. $0 setup. No card. Judge it by booked jobs.</p><a class="btn" href="https://lobsangsolutions.com/discovery-call">Book your free setup</a>
 </aside></div>
 <div class="stepnav" id="stepNav"><button type="button" id="stepBack" disabled aria-disabled="true">Back</button><button type="button" class="next" id="stepNext">Next</button></div>
 </main>
@@ -485,6 +539,11 @@ function calc(){
  if(el('breakEvenBox'))el('breakEvenBox').textContent=(window.__selectedTracks&&window.__selectedTracks.length===1&&window.__selectedTracks[0]==='missed')?beText:'';
  window.__breakEvenText=beText;
  window.__calcParts=parts;window.__calcTot=tot;updateGateTeaser(tot);window.__calcDetail={missed:{gross:mM*v('value'),leak:mLeak,recovered:mGain,jobsLost:mJobs,recoveredJobs:mJobs*pct('recover')},voice:{gross:aM*v('ahValue'),leak:aLeak,recovered:aGain,jobsLost:aJobs,recoveredJobs:aJobs*pct('ahRecover')},reviews:{recovered:rGain,extraJobs:rJobs},quotes:{recovered:qGain,extraJobs:qExtra},speed:{recovered:wGain,extraJobs:wExtra,factor:wFactor},crm:{recovered:cGain,bookings:cBook,oneTime:cOne,monthlyRepeat:cMon}};if(window.__renderPareto)window.__renderPareto();
+ var _lose=0;['missed','voice'].forEach(function(k){if(el('inc-'+k).checked&&window.__calcDetail[k])_lose+=window.__calcDetail[k].leak||0});
+ ['reviews','quotes','speed','crm'].forEach(function(k){if(el('inc-'+k).checked)_lose+=parts[k]||0});
+ if(el('kpiLose'))el('kpiLose').textContent=money(_lose)+' / mo';
+ if(el('kpiWin'))el('kpiWin').textContent=money(tot)+' / mo';
+ if(el('kpiNet'))el('kpiNet').textContent=money(tot-PRICE)+' / mo';
 }
 ids.forEach(function(id){
  var lab=el(id+'Range').closest?el(id+'Range').closest('.field'):null;
@@ -537,7 +596,7 @@ function applyLock(){
  document.body.classList.toggle('locked',!unlocked);document.body.classList.toggle('unlocked',unlocked);
  el('gateBtn').style.display=unlocked?'none':'';
  el('copyBox').style.display=unlocked?'block':'none';
- if(unlocked){el('summaryText').value=summary();el('gateNote').textContent=DEMO?'Demo mode. Breakdown unlocked.':'Unlocked. Copy your summary below, or book your free pilot call.';}
+ if(unlocked){el('summaryText').value=summary();el('gateNote').textContent=DEMO?'Demo mode. Breakdown unlocked.':'Unlocked. Your report is ready below.';}
 }
 var VERIFY_API='https://calc-verify.long-snow-aaab.workers.dev'; // Cloudflare Worker: emails 6 digit code, verifies, saves lead to HighLevel
 if(VERIFY_API){el('gateIntro').textContent='Your result is ready. Enter your name, business name and email, and we email you a 6 digit code. Enter the code to unlock the full breakdown by section. Phone is optional.';el('gateBtn').textContent='Email me a code to unlock';}
@@ -580,8 +639,8 @@ el('verifyBtn').addEventListener('click',function(){
  .catch(function(){el('verifyBtn').disabled=false;el('gateNote').textContent='Could not reach the verification service. Try again in a minute.';});
 });
 el('copyBtn').addEventListener('click',function(){
- el('summaryText').value=summary();el('summaryText').select();
- if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(el('summaryText').value).catch(function(){try{document.execCommand('copy')}catch(e){}});
+ var _clean=shareSummary();el('summaryText').value=_clean;
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(_clean).catch(function(){try{document.execCommand('copy')}catch(e){}});
  el('copyBtn').textContent='Copied';
 });
 function calcLink(){var q=(window.__selectedTracks&&window.__selectedTracks.length)?'&quiz='+(window.__selectedTracks.length===6?'everything':window.__selectedTracks.map(function(k){return {missed:'missed-calls',voice:'after-hours',reviews:'reviews',quotes:'quote-follow-up',crm:'database-reactivation',speed:'speed-to-lead'}[k]}).join(',')):'';return 'https://lobsangsolutions.com/missed-call-calculator?niche='+currentNiche+q+(window.__sizeParams||'');}
@@ -593,9 +652,6 @@ function shareSummary(){
  'Could win back: '+el('totMonth').textContent+' ('+el('totYear').textContent+' a year)',
  'Net after $495 a month: '+el('netMonth').textContent];
  [['Missed calls','t-missed'],['Review automation','t-reviews'],['After hours voice','t-voice'],['Quote follow up','t-quotes'],['Speed to lead','t-speed'],['Database Reactivation','t-crm']].forEach(function(r){if(el(r[1]).textContent!=='off')lines.push(r[0]+': '+el(r[1]).textContent)});
- if(window.__paretoLines)window.__paretoLines().forEach(function(l){lines.push(l)});
- if(window.__breakEvenText)lines.push(window.__breakEvenText);
- if(window.__segmentLine)lines.push(window.__segmentLine);
  lines.push('Free 30 day pilot, then $495 a month.');
  lines.push('See the calculator: '+calcLink());
  lines.push('Book a free pilot call: https://lobsangsolutions.com/discovery-call');
@@ -874,18 +930,13 @@ window.__paretoHtml=function(){
 window.__renderPareto=function(){
  var box=el('paretoBox');if(!box)return;
  var r=ranked();
- if(!r.rows.length){box.innerHTML='<h3>80/20: your biggest leak first</h3><p class="small">Tick a section on and the ranking shows here.</p>';return}
- var t=r.rows[0],max=t.amt;
- var h='<h3>80/20: your biggest leak first</h3><p class="small">A few leaks make most of the money. Fix the top one first, then work down.</p>';
- h+='<div class="recBox"><b>Start here (low-hanging fruit): '+esc(t.label)+'</b><br>'+money(t.amt)+' / mo, '+Math.round(t.pct)+'% of your total leak. '+esc(WHY[t.k])+'</div>';
+ if(!r.rows.length){box.innerHTML='<h3>Where the money is leaking</h3>';return}
+ var max=r.rows[0].amt;
+ var h='<h3>Where the money is leaking</h3>';
  r.rows.forEach(function(x,i){
-  h+='<div class="pbar'+(i===0?' top':'')+'"><div class="plab"><span>'+(i+1)+'. '+esc(x.label)+'</span><span>'+money(x.amt)+' / mo</span></div>'
-   +'<div class="ptrack"><div class="pfill" style="width:'+Math.max(3,x.amt/max*100)+'%"></div></div>'
-   +'<div class="pcum">'+Math.round(x.pct)+'% of ticked total, cumulative '+Math.round(x.cum)+'%</div></div>';
+  h+='<div class="pbar'+(i===0?' top':'')+'"><div class="plab"><span>'+(i+1)+'. '+esc(x.label)+(i===0?'<span class="startBadge">Start here</span>':'')+'</span><span>'+money(x.amt)+' / mo &middot; '+Math.round(x.pct)+'%</span></div>'
+   +'<div class="ptrack"><div class="pfill" style="width:'+Math.max(3,x.amt/max*100)+'%"></div></div></div>';
  });
- var n80=0;for(var i=0;i<r.rows.length;i++){n80++;if(r.rows[i].cum>=80)break}
- h+='<p class="small">'+(r.rows.length===1?'This is your only ticked leak, so it is 100% of the money.':'The top '+n80+' of '+r.rows.length+' leaks make about '+Math.round(r.rows[n80-1].cum)+'% of the money.')+'</p>';
- if(r.covered.length)h+='<p class="small">Already covered, lower priority: '+r.covered.map(function(k){return esc(SVC[k])}).join(', ')+'.</p>';
  box.innerHTML=h;
 };
 function applyQuiz(){
@@ -1136,7 +1187,7 @@ var D={
 "Free 30 day pilot. $0 setup.":"Prueba gratuita de 30 días. $0 de instalación.",
 "Your assistant answers every call, texts customers back within a minute, asks happy customers for reviews, and follows up on quotes. After the pilot it is $495 a month. Judge it by booked jobs, not promises.":"Su asistente contesta cada llamada, responde a los clientes por mensaje en menos de un minuto, pide reseñas a clientes contentos y da seguimiento a cotizaciones. Después de la prueba cuesta $495 al mes. Júzguelo por trabajos reservados, no por promesas.",
 "These are estimates based on the numbers you enter, not a promise of results. Defaults are set low on purpose. A month counts as 30 days. After hours and speed to lead start unticked so the total does not double count the same job twice. Prefer to talk first? Call us at":"Son estimados según los números que usted escriba, no una promesa de resultados. Los valores iniciales son bajos a propósito. Un mes cuenta como 52 semanas entre 12. Fuera de horario y respuesta rápida empiezan sin marcar para no contar el mismo trabajo dos veces. ¿Prefiere hablar primero? Llámenos al",
-"Your total leak":"Su pérdida total","Business name (for your PDF)":"Nombre de su negocio (para su PDF)",
+"Your total leak":"Su pérdida total","Your free Revenue Leak Report":"Su informe gratuito de ingresos perdidos","What you are losing":"Lo que pierde","Where the money is leaking":"Dónde se está perdiendo el dinero","Start here":"Empiece aquí","Free 30-day pilot. $0 setup. No card. Judge it by booked jobs.":"Prueba gratuita de 30 días. $0 de instalación. Sin tarjeta. Júzguelo por trabajos reservados.","Business name (for your PDF)":"Nombre de su negocio (para su PDF)",
 "a year your assistant could help win back, from the sections ticked on":"al año que su asistente podría ayudarle a recuperar, de las secciones marcadas",
 "Review automation":"Reseñas automáticas","After hours voice":"Voz fuera de horario",
 "Could win back":"Podría recuperar","Your assistant":"Su asistente","Free 30 day pilot, then $495 a month":"Prueba gratuita de 30 días, luego $495 al mes",
@@ -1150,7 +1201,7 @@ var D={
 "Could not reach the verification service. Try again in a minute.":"No se pudo contactar el servicio de verificación. Inténtelo en un minuto.",
 "That code did not match. Try again.":"Ese código no coincide. Inténtelo de nuevo.",
 "Demo mode. Breakdown unlocked.":"Modo de demostración. Detalle desbloqueado.",
-"Unlocked. Copy your summary below, or book your free pilot call.":"Desbloqueado. Copie su resumen abajo o reserve su llamada gratuita de prueba.",
+"Unlocked. Your report is ready below.":"Desbloqueado. Su informe está listo abajo.",
 "Code verification is being set up. For now this opens your email app with your numbers filled in. Press send there and your breakdown unlocks. Nothing is captured until you send that email.":"La verificación por código se está configurando. Por ahora esto abre su correo con sus números ya escritos. Pulse enviar ahí y su detalle se desbloquea. Nada se guarda hasta que envíe ese correo.",
 /* PDF / summary */
 "Revenue leak estimate":"Estimado de ingresos perdidos","a year your assistant could help win back":"al año que su asistente podría ayudarle a recuperar",

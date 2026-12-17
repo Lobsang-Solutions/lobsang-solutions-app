@@ -646,6 +646,42 @@ body[data-view="enterprise"] .local-phone-only,
 body[data-view="enterprise"] .local-audience-only{display:none!important}
 body:not([data-view="enterprise"]) .gov-only{display:none!important}
 </style>
+<style>
+/* Dec 16 late QA fix (Tenzin): Spanish header overflowed right and
+   the whole header shifted on EN<->ES switch. Spanish labels are
+   longer (nav + "Reservar llamada" vs "Book a call"), and at wide
+   widths brand+nav+phone+book+EN/ES toggle exceeded the 1180px
+   wrap, pushing the toggle off-screen (measured actions right edge
+   1541px at 1440px viewport). Fixes: header gets a wider wrap than
+   page content (same as React preview), brand/nav anchor left with
+   actions pinned right (no space-between redistribution), the Book
+   button reserves the Spanish width in both languages, and the
+   header phone only shows when everything truly fits. */
+header .wrap{width:min(1320px,calc(100% - 40px))}
+.header-inner{justify-content:flex-start}
+.brand{flex:0 0 auto}
+nav.main{flex:0 1 auto;min-width:0}
+.header-actions{margin-left:auto;flex:0 0 auto}
+@media (min-width:761px){
+  .header-actions .btn{min-width:176px;justify-content:center}
+}
+@media (max-width:760px){
+  header .wrap{width:calc(100% - 32px)}
+}
+@media (min-width:521px) and (max-width:760px){
+  .header-actions .btn{min-width:152px;justify-content:center}
+}
+/* Compact brand/nav at every desktop width (was only <=1400px):
+   145px brand + ~670px Spanish nav + 432px actions fits the
+   1320px header wrap with margin in both languages. */
+@media (min-width:1241px){
+  .brand img{height:46px}
+  nav.main a{padding:10px 8px;font-size:14px}
+}
+@media (max-width:1340px){
+  .header-phone{display:none}
+}
+</style>
 </head>
 <body>
 
@@ -1492,7 +1528,7 @@ body:not([data-view="enterprise"]) .gov-only{display:none!important}
      its own button; then it hides itself. If the chat widget script is
      blocked or slow, this is the chat button visitors use, and its
      panel offers real ways to reach us: call, text, email, or book. -->
-<button class="chat-fab" id="chatFab" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="chatPanel">
+<button class="chat-fab" id="chatFab" hidden type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="chatPanel">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
   Chat with us
 </button>
@@ -1521,15 +1557,24 @@ body:not([data-view="enterprise"]) .gov-only{display:none!important}
     /* The chat widget is live: its own button takes over, so the
        fallback steps aside. */
     function retireFallback(){
+      if(typeof grace !== 'undefined') clearTimeout(grace);
       fab.hidden = true;
       panel.hidden = true;
       fab.setAttribute('aria-expanded','false');
     }
     window.addEventListener('LC_chatWidgetLoaded', retireFallback);
+    /* No-flash grace period: the fallback starts hidden and only
+       appears if the real widget has not loaded within 3 seconds
+       (blocked/slow loader). Language switch reloads the page, so
+       without this the backup button flashed for 1-2 seconds on
+       every EN<->ES switch before the real widget replaced it. */
+    var grace = setTimeout(function(){
+      if(!lcReady()) fab.hidden = false;
+    }, 3000);
     var tries = 0;
     var poll = setInterval(function(){
       tries++;
-      if(lcReady()){ retireFallback(); clearInterval(poll); }
+      if(lcReady()){ retireFallback(); clearTimeout(grace); clearInterval(poll); }
       else if(tries > 40) clearInterval(poll);
     }, 500);
 
@@ -1730,7 +1775,7 @@ window.__lobsangLang=lang;
 var D={
 /* nav / homepage chooser */
 "Home":"Inicio","For Local Businesses":"Para negocios locales","For Government & Enterprise":"Para gobierno y empresas",
-"About":"Nosotros","Contact":"Contacto","Book a call":"Reservar una llamada","Call +1 (737) 271-0776":"Llamar al +1 (737) 271-0776",
+"About":"Nosotros","Contact":"Contacto","Book a call":"Reservar llamada","Call +1 (737) 271-0776":"Llamar al +1 (737) 271-0776",
 "Open menu":"Abrir menú","Close menu":"Cerrar menú","Main":"Principal","Lobsang Solutions home":"Inicio de Lobsang Solutions",
 "Never miss a call.":"Nunca pierda una llamada.","Never miss the right person for the job.":"Nunca pierda a la persona indicada para el trabajo.",
 "Our services":"Nuestros servicios","Two problems. Two clear paths.":"Dos problemas. Dos caminos claros.",
