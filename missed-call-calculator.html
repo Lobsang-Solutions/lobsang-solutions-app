@@ -560,7 +560,7 @@ el('gateBtn').addEventListener('click',function(){
   unlocked=true;try{sessionStorage.setItem('calcUnlocked','1')}catch(e){}applyLock();return;
  }
  el('gateBtn').disabled=true;el('gateNote').textContent='Sending your code...';
- fetch(VERIFY_API+'/send-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:g.name,business:g.business,email:g.email,phone:g.phone,niche:PRESETS[currentNiche].label,answers:summary(),monthlyLeak:monthlyLeak()})})
+ fetch(VERIFY_API+'/send-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:g.name,business:g.business,email:g.email,phone:g.phone,lang:(typeof lang!=='undefined'&&lang==='es')?'es':'en',niche:PRESETS[currentNiche].label,answers:summary(),monthlyLeak:monthlyLeak()})})
  .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d}})})
  .then(function(x){el('gateBtn').disabled=false;
    if(x.ok){el('codeRow').style.display='block';el('gateNote').textContent='Code sent to '+g.email+'. Enter it above. It expires in 10 minutes.';el('gateCode').focus();}
