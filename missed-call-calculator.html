@@ -40,7 +40,7 @@ main{max-width:1080px;margin:0 auto;padding:36px 20px 56px}h1{color:var(--navy);
 .inc input{width:18px;height:18px;accent-color:var(--blue);vertical-align:-3px}
 .field{margin-bottom:20px}.field label{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700;color:var(--navy);margin-bottom:6px}
 .num{display:flex;align-items:center;gap:4px;font-weight:700;color:var(--blue);font-size:18px;white-space:nowrap}
-.num input{width:92px;padding:7px 8px;border:1px solid var(--line);border-radius:6px;font-size:17px;font-weight:700;color:var(--navy);text-align:right}
+.num input{width:132px;max-width:42vw;padding:7px 8px;border:1px solid var(--line);border-radius:6px;font-size:17px;font-weight:700;color:var(--navy);text-align:right}
 input[type=range]{width:100%;accent-color:var(--blue);height:28px;cursor:pointer}
 .scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
 .sresult{background:var(--soft);border-radius:8px;padding:8px 16px;margin-top:6px}
@@ -375,7 +375,7 @@ body.unlocked.calc-result-step #gate{border:none;padding:8px 0;margin-bottom:8px
 </div></div></div><section class="card quiz" id="quizStep"><h2>Quick check: where is your biggest leak?</h2>
 <p class="small" id="quizIntro">Answer fast. If you already have a system and it works well, we mark it covered and push it down the list. The result ranks every leak by size, so you start with the low-hanging fruit.</p>
 <fieldset><legend>Do you already have missed-call text back?</legend><div class="qopts"><label><input type="radio" name="q-missed" value="no"> No</label><label><input type="radio" name="q-missed" value="weak"> Yes, but not working well</label><label><input type="radio" name="q-missed" value="covered"> Yes, and it works well</label></div></fieldset><fieldset><legend>Do you already have after-hours answering?</legend><div class="qopts"><label><input type="radio" name="q-voice" value="no"> No</label><label><input type="radio" name="q-voice" value="weak"> Yes, but not working well</label><label><input type="radio" name="q-voice" value="covered"> Yes, and it works well</label></div></fieldset><fieldset><legend>Do reviews get asked for automatically?</legend><div class="qopts"><label><input type="radio" name="q-reviews" value="no"> No</label><label><input type="radio" name="q-reviews" value="weak"> Yes, but not working well</label><label><input type="radio" name="q-reviews" value="covered"> Yes, and it works well</label></div></fieldset><fieldset><legend>Do quotes and old leads get steady follow up?</legend><div class="qopts"><label><input type="radio" name="q-quotes" value="no"> No</label><label><input type="radio" name="q-quotes" value="weak"> Yes, but not working well</label><label><input type="radio" name="q-quotes" value="covered"> Yes, and it works well</label></div></fieldset><fieldset><legend>Have you worked your old customers and leads list (database reactivation)?</legend><div class="qopts"><label><input type="radio" name="q-crm" value="no"> No</label><label><input type="radio" name="q-crm" value="weak"> Yes, but not working well</label><label><input type="radio" name="q-crm" value="covered"> Yes, and it works well</label></div></fieldset><fieldset><legend>Do new website and Google leads get a reply in under a minute?</legend><div class="qopts"><label><input type="radio" name="q-speed" value="no"> No</label><label><input type="radio" name="q-speed" value="weak"> Yes, but not working well</label><label><input type="radio" name="q-speed" value="covered"> Yes, and it works well</label></div></fieldset><fieldset><legend>Your ads and leads</legend><div class="qnum">
-<label data-subq="ads">How much do you spend on ads per month?<input id="adsSpend" type="number" min="0" step="50" placeholder="e.g. 1000" inputmode="numeric"></label>
+<label data-subq="ads">How much do you spend on ads per month?<input id="adsSpend" type="text" data-money="1" inputmode="decimal" autocomplete="off" placeholder="e.g. $1,000.00" aria-label="Ad spend per month in dollars"></label>
 <label data-subq="ads">How many leads per month do you get from ads and Google?<input id="adsLeads" type="number" min="0" step="1" placeholder="e.g. 40" inputmode="numeric"></label>
 <label data-subq="ads">How many of those leads do you think you miss each month?<input id="adsMissed" type="number" min="0" step="1" placeholder="e.g. 10" inputmode="numeric"></label>
 <div data-subq="ads" class="adsQ"><p>Are leads captured, followed up and booked, or falling through?</p><div class="qopts" role="radiogroup" aria-label="Are leads captured, followed up and booked, or falling through?"><label><input type="radio" name="adsCaptureRadio" value="well"> We capture and follow up well</label><label><input type="radio" name="adsCaptureRadio" value="some"> Some fall through</label><label><input type="radio" name="adsCaptureRadio" value="many"> Many fall through, no real follow up or booking system</label><label><input type="radio" name="adsCaptureRadio" value="none"> We do not run ads</label></div><select id="adsCapture" hidden aria-hidden="true" tabindex="-1"><option value="">Pick one</option><option value="well">We capture and follow up well</option><option value="some">Some fall through</option><option value="many">Many fall through, no real follow up or booking system</option><option value="none">We do not run ads</option></select></div>
@@ -384,34 +384,34 @@ body.unlocked.calc-result-step #gate{border:none;padding:8px 0;margin-bottom:8px
 <div class="layout"><div>
 <section class="card sec" id="missed">
 <div class="sechead"><h2>1. Missed calls<span class="coveredBadge">Covered, lower priority</span></h2><label class="inc"><input type="checkbox" id="inc-missed" checked> Include in total</label></div>
-<div class="field"><label for="totalCallsNum">How many calls do you get on an average day?<span class="num"><input id="totalCallsNum" type="number" min="0" step="1" value="10" inputmode="numeric"></span></label></div><div class="field"><label for="missedRange">Out of those, how many do you miss on an average day?<span class="num"><input id="missedNum" type="number" min="0" step="0.5" value="1" inputmode="numeric"></span></label>
+<div class="field"><label for="totalCallsNum">How many calls do you get on an average day?<span class="num"><input id="totalCallsNum" type="number" min="0" step="1" value="10" inputmode="numeric"></span></label></div><div class="field"><label for="missedRange">Out of those, how many do you miss on an average day?<span class="num"><input id="missedNum" type="number" min="0" step="0.5" value="1" inputmode="decimal"></span></label>
 <input id="missedRange" type="range" min="0" max="10" step="0.5" value="1"><div class="scale"><span>0</span><span>10</span></div></div><input id="missedMonthNum" type="hidden" value="30">
-<div class="field"><label for="valueRange">What is your average job worth?<span class="num">$<input id="valueNum" type="number" min="0" step="50" value="1500" inputmode="numeric"></span></label>
-<input id="valueRange" type="range" min="0" max="10000" step="10" value="1500"><div class="scale"><span>$0</span><span>$10,000</span></div></div><div class="field"><label for="closeRange">When you answer, how many out of 10 callers book?<span class="num"><input id="closeNum" type="number" min="0" step="0.5" max="10" value="3" inputmode="numeric"> / 10</span></label>
-<input id="closeRange" type="range" min="0" max="10" step="0.5" value="3"><div class="scale"><span>0</span><span>10</span></div></div><div class="field"><label for="recoverRange">Out of 10 missed calls, how many could your assistant save?<span class="num"><input id="recoverNum" type="number" min="0" step="0.5" max="10" value="5" inputmode="numeric"> / 10</span></label>
+<div class="field"><label for="valueRange">What is your average job worth?<span class="num"><input id="valueNum" type="text" value="1500" data-money="1" inputmode="decimal" autocomplete="off" placeholder="$0.00" aria-label="Amount in dollars"></span></label>
+<input id="valueRange" type="range" min="0" max="10000" step="10" value="1500"><div class="scale"><span>$0</span><span>$10,000</span></div></div><div class="field"><label for="closeRange">When you answer, how many out of 10 callers book?<span class="num"><input id="closeNum" type="number" min="0" step="0.5" max="10" value="3" inputmode="decimal"> / 10</span></label>
+<input id="closeRange" type="range" min="0" max="10" step="0.5" value="3"><div class="scale"><span>0</span><span>10</span></div></div><div class="field"><label for="recoverRange">Out of 10 missed calls, how many could your assistant save?<span class="num"><input id="recoverNum" type="number" min="0" step="0.5" max="10" value="5" inputmode="decimal"> / 10</span></label>
 <input id="recoverRange" type="range" min="0" max="10" step="0.5" value="5"><div class="scale"><span>0</span><span>10</span></div></div>
 <div class="sresult"><div class="srow"><span>Missed calls</span><b id="missedCount">-</b></div><div class="srow"><span>Gross job value at risk</span><b id="missedGross">-</b></div><div class="srow"><span>Jobs lost</span><b id="missedJobs">-</b></div><div class="srow"><span>Revenue leaking</span><b id="missedLeak">-</b></div><div class="srow"><span>Your assistant recovers</span><b id="missedGain">-</b></div></div><p class="breakEven" id="missedBreakEven"></p></section><section class="card sec" id="reviews">
 <div class="sechead"><h2>2. Review automation<span class="coveredBadge">Covered, lower priority</span></h2><label class="inc"><input type="checkbox" id="inc-reviews" checked> Include in total</label></div>
 <div class="field"><label for="revJobsRange">How many jobs do you finish in a month?<span class="num"><input id="revJobsNum" type="number" min="0" step="1" value="40" inputmode="numeric"></span></label>
-<input id="revJobsRange" type="range" min="0" max="600" step="1" value="40"><div class="scale"><span>0</span><span>600</span></div></div><div class="field"><label for="revNowRange">Out of 10 customers, how many leave you a review now?<span class="num"><input id="revNowNum" type="number" min="0" step="0.5" max="10" value="0.5" inputmode="numeric"> / 10</span></label>
-<input id="revNowRange" type="range" min="0" max="10" step="0.5" value="0.5"><div class="scale"><span>0</span><span>10</span></div></div><div class="field"><label for="revTargetRange">With review texts sent for you, how many out of 10 would review?<span class="num"><input id="revTargetNum" type="number" min="0" step="0.5" max="10" value="2" inputmode="numeric"> / 10</span></label>
-<input id="revTargetRange" type="range" min="0" max="10" step="0.5" value="2"><div class="scale"><span>0</span><span>10</span></div></div><div class="field"><label for="revValueRange">What is your average job worth?<span class="num">$<input id="revValueNum" type="number" min="0" step="50" value="1500" inputmode="numeric"></span></label>
+<input id="revJobsRange" type="range" min="0" max="600" step="1" value="40"><div class="scale"><span>0</span><span>600</span></div></div><div class="field"><label for="revNowRange">Out of 10 customers, how many leave you a review now?<span class="num"><input id="revNowNum" type="number" min="0" step="0.5" max="10" value="0.5" inputmode="decimal"> / 10</span></label>
+<input id="revNowRange" type="range" min="0" max="10" step="0.5" value="0.5"><div class="scale"><span>0</span><span>10</span></div></div><div class="field"><label for="revTargetRange">With review texts sent for you, how many out of 10 would review?<span class="num"><input id="revTargetNum" type="number" min="0" step="0.5" max="10" value="2" inputmode="decimal"> / 10</span></label>
+<input id="revTargetRange" type="range" min="0" max="10" step="0.5" value="2"><div class="scale"><span>0</span><span>10</span></div></div><div class="field"><label for="revValueRange">What is your average job worth?<span class="num"><input id="revValueNum" type="text" value="1500" data-money="1" inputmode="decimal" autocomplete="off" placeholder="$0.00" aria-label="Amount in dollars"></span></label>
 <input id="revValueRange" type="range" min="100" max="10000" step="50" value="1500"><div class="scale"><span>$100</span><span>$10,000</span></div></div><div class="field"><label for="revCallsRange">How many extra calls a month could stronger reviews bring?<span class="num"><input id="revCallsNum" type="number" min="0" step="1" value="3" inputmode="numeric"></span></label>
-<input id="revCallsRange" type="range" min="0" max="30" step="1" value="3"><div class="scale"><span>0</span><span>30</span></div></div><div class="field"><label for="revCloseRange">Out of 10 extra calls, how many would you book?<span class="num"><input id="revCloseNum" type="number" min="0" step="0.5" max="10" value="3" inputmode="numeric"> / 10</span></label>
+<input id="revCallsRange" type="range" min="0" max="30" step="1" value="3"><div class="scale"><span>0</span><span>30</span></div></div><div class="field"><label for="revCloseRange">Out of 10 extra calls, how many would you book?<span class="num"><input id="revCloseNum" type="number" min="0" step="0.5" max="10" value="3" inputmode="decimal"> / 10</span></label>
 <input id="revCloseRange" type="range" min="0" max="10" step="0.5" value="3"><div class="scale"><span>0</span><span>10</span></div></div>
 <div class="sresult"><div class="srow"><span>New reviews now</span><b id="revNowCount">-</b></div><div class="srow"><span>New reviews with automation</span><b id="revTargetCount">-</b></div><div class="srow"><span>Extra jobs (estimate)</span><b id="revExtraJobs">-</b></div><div class="srow"><span>Extra revenue (estimate)</span><b id="revGain">-</b></div></div><p class="small">Estimate only. More recent reviews help you get picked on Google, but the extra calls number is yours to set. Keep it low and judge the pilot by real calls.</p></section><section class="card sec" id="voice">
 <div class="sechead"><h2>3. After hours voice assistant<span class="coveredBadge">Covered, lower priority</span></h2><label class="inc"><input type="checkbox" id="inc-voice"> Include in total</label></div>
-<div class="field"><label for="ahCallsRange">How many calls do you get after hours on an average day?<span class="num"><input id="ahCallsNum" type="number" min="0" step="0.5" value="0.5" inputmode="numeric"></span></label>
-<input id="ahCallsRange" type="range" min="0" max="10" step="0.5" value="0.5"><div class="scale"><span>0</span><span>10</span></div></div><div class="field"><label for="ahValueRange">What is your average job worth?<span class="num">$<input id="ahValueNum" type="number" min="0" step="50" value="1500" inputmode="numeric"></span></label>
-<input id="ahValueRange" type="range" min="100" max="10000" step="50" value="1500"><div class="scale"><span>$100</span><span>$10,000</span></div></div><div class="field"><label for="ahCloseRange">When you answer, how many out of 10 callers book?<span class="num"><input id="ahCloseNum" type="number" min="0" step="0.5" max="10" value="3" inputmode="numeric"> / 10</span></label>
-<input id="ahCloseRange" type="range" min="0" max="10" step="0.5" value="3"><div class="scale"><span>0</span><span>10</span></div></div><div class="field"><label for="ahRecoverRange">Out of 10 after-hours calls, how many could your assistant save?<span class="num"><input id="ahRecoverNum" type="number" min="0" step="0.5" max="10" value="5" inputmode="numeric"> / 10</span></label>
+<div class="field"><label for="ahCallsRange">How many calls do you get after hours on an average day?<span class="num"><input id="ahCallsNum" type="number" min="0" step="0.5" value="0.5" inputmode="decimal"></span></label>
+<input id="ahCallsRange" type="range" min="0" max="10" step="0.5" value="0.5"><div class="scale"><span>0</span><span>10</span></div></div><div class="field"><label for="ahValueRange">What is your average job worth?<span class="num"><input id="ahValueNum" type="text" value="1500" data-money="1" inputmode="decimal" autocomplete="off" placeholder="$0.00" aria-label="Amount in dollars"></span></label>
+<input id="ahValueRange" type="range" min="100" max="10000" step="50" value="1500"><div class="scale"><span>$100</span><span>$10,000</span></div></div><div class="field"><label for="ahCloseRange">When you answer, how many out of 10 callers book?<span class="num"><input id="ahCloseNum" type="number" min="0" step="0.5" max="10" value="3" inputmode="decimal"> / 10</span></label>
+<input id="ahCloseRange" type="range" min="0" max="10" step="0.5" value="3"><div class="scale"><span>0</span><span>10</span></div></div><div class="field"><label for="ahRecoverRange">Out of 10 after-hours calls, how many could your assistant save?<span class="num"><input id="ahRecoverNum" type="number" min="0" step="0.5" max="10" value="5" inputmode="decimal"> / 10</span></label>
 <input id="ahRecoverRange" type="range" min="0" max="10" step="0.5" value="5"><div class="scale"><span>0</span><span>10</span></div></div>
 <div class="sresult"><div class="srow"><span>After hours calls</span><b id="ahCount">-</b></div><div class="srow"><span>Gross job value at risk</span><b id="ahGross">-</b></div><div class="srow"><span>Jobs at risk</span><b id="ahJobs">-</b></div><div class="srow"><span>Revenue leaking</span><b id="ahLeak">-</b></div><div class="srow"><span>Your assistant recovers</span><b id="ahGain">-</b></div></div><p class="small">Off in the total by default so it does not double count missed calls above. Turn it on if these are separate calls.</p></section><section class="card sec" id="quotes">
 <div class="sechead"><h2>4. Quote follow up and old leads<span class="coveredBadge">Covered, lower priority</span></h2><label class="inc"><input type="checkbox" id="inc-quotes" checked> Include in total</label></div>
 <div class="field"><label for="qCountRange">How many quotes do you send in a month?<span class="num"><input id="qCountNum" type="number" min="0" step="1" value="20" inputmode="numeric"></span></label>
-<input id="qCountRange" type="range" min="0" max="100" step="1" value="20"><div class="scale"><span>0</span><span>100</span></div></div><div class="field"><label for="qValueRange">What is your average quote worth?<span class="num">$<input id="qValueNum" type="number" min="0" step="100" value="3000" inputmode="numeric"></span></label>
-<input id="qValueRange" type="range" min="100" max="20000" step="100" value="3000"><div class="scale"><span>$100</span><span>$20,000</span></div></div><div class="field"><label for="qCloseRange">Out of 10 quotes, how many do you win now?<span class="num"><input id="qCloseNum" type="number" min="0" step="0.5" max="10" value="2.5" inputmode="numeric"> / 10</span></label>
-<input id="qCloseRange" type="range" min="0" max="10" step="0.5" value="2.5"><div class="scale"><span>0</span><span>10</span></div></div><div class="field"><label for="qLiftRange">With steady follow-up, how many extra quotes out of 10 would you win?<span class="num"><input id="qLiftNum" type="number" min="0" step="0.5" max="10" value="0.3" inputmode="numeric"> / 10</span></label>
+<input id="qCountRange" type="range" min="0" max="100" step="1" value="20"><div class="scale"><span>0</span><span>100</span></div></div><div class="field"><label for="qValueRange">What is your average quote worth?<span class="num"><input id="qValueNum" type="text" value="3000" data-money="1" inputmode="decimal" autocomplete="off" placeholder="$0.00" aria-label="Amount in dollars"></span></label>
+<input id="qValueRange" type="range" min="100" max="20000" step="100" value="3000"><div class="scale"><span>$100</span><span>$20,000</span></div></div><div class="field"><label for="qCloseRange">Out of 10 quotes, how many do you win now?<span class="num"><input id="qCloseNum" type="number" min="0" step="0.5" max="10" value="2.5" inputmode="decimal"> / 10</span></label>
+<input id="qCloseRange" type="range" min="0" max="10" step="0.5" value="2.5"><div class="scale"><span>0</span><span>10</span></div></div><div class="field"><label for="qLiftRange">With steady follow-up, how many extra quotes out of 10 would you win?<span class="num"><input id="qLiftNum" type="number" min="0" step="0.5" max="10" value="0.3" inputmode="decimal"> / 10</span></label>
 <input id="qLiftRange" type="range" min="0" max="10" step="0.5" value="0.3"><div class="scale"><span>0</span><span>10</span></div></div>
 <div class="sresult"><div class="srow"><span>Quotes won now</span><b id="qWonNow">-</b></div><div class="srow"><span>Extra jobs won (estimate)</span><b id="qExtraJobs">-</b></div><div class="srow"><span>Extra revenue (estimate)</span><b id="qGain">-</b></div></div><p class="small">Estimate only. Follow up texts and emails go out for you until the customer says yes or no. Old quotes and old leads can be worked the same way.</p></section><section class="card sec" id="speed">
 <div class="sechead"><h2>5. Speed to lead and website chat<span class="coveredBadge">Covered, lower priority</span></h2><label class="inc"><input type="checkbox" id="inc-speed"> Include in total</label></div><div class="branchGate" id="speedGate"><p data-en="Do you get website, Google or ad leads?" data-es="¿Recibe contactos de su sitio web, Google o anuncios?">Do you get website, Google or ad leads?</p><div class="segOpts">
@@ -419,9 +419,9 @@ body.unlocked.calc-result-step #gate{border:none;padding:8px 0;margin-bottom:8px
 <label><input type="radio" name="speedHasLeads" value="no"><span data-en="No, mostly phone calls" data-es="No, casi todo por teléfono">No, mostly phone calls</span></label></div></div>
 <div class="field"><label for="webLeadsRange">How many website or Google leads do you get in a month?<span class="num"><input id="webLeadsNum" type="number" min="0" step="1" value="20" inputmode="numeric"></span></label>
 <input id="webLeadsRange" type="range" min="0" max="200" step="1" value="20"><div class="scale"><span>0</span><span>200</span></div></div><div class="field"><label for="webHoursRange">How many hours do you usually take to reply?<span class="num"><input id="webHoursNum" type="number" min="0" step="1" value="4" inputmode="numeric"></span></label>
-<input id="webHoursRange" type="range" min="0" max="48" step="1" value="4"><div class="scale"><span>0</span><span>48</span></div></div><div class="field"><label for="webValueRange">What is your average job worth?<span class="num">$<input id="webValueNum" type="number" min="0" step="50" value="1500" inputmode="numeric"></span></label>
-<input id="webValueRange" type="range" min="100" max="10000" step="50" value="1500"><div class="scale"><span>$100</span><span>$10,000</span></div></div><div class="field"><label for="webCloseRange">Out of 10 leads, how many do you win now?<span class="num"><input id="webCloseNum" type="number" min="0" step="0.5" max="10" value="2" inputmode="numeric"> / 10</span></label>
-<input id="webCloseRange" type="range" min="0" max="10" step="0.5" value="2"><div class="scale"><span>0</span><span>10</span></div></div><div class="field"><label for="webLiftRange">Replying in under a minute, how many extra leads out of 10 would you win?<span class="num"><input id="webLiftNum" type="number" min="0" step="0.5" max="10" value="0.5" inputmode="numeric"> / 10</span></label>
+<input id="webHoursRange" type="range" min="0" max="48" step="1" value="4"><div class="scale"><span>0</span><span>48</span></div></div><div class="field"><label for="webValueRange">What is your average job worth?<span class="num"><input id="webValueNum" type="text" value="1500" data-money="1" inputmode="decimal" autocomplete="off" placeholder="$0.00" aria-label="Amount in dollars"></span></label>
+<input id="webValueRange" type="range" min="100" max="10000" step="50" value="1500"><div class="scale"><span>$100</span><span>$10,000</span></div></div><div class="field"><label for="webCloseRange">Out of 10 leads, how many do you win now?<span class="num"><input id="webCloseNum" type="number" min="0" step="0.5" max="10" value="2" inputmode="decimal"> / 10</span></label>
+<input id="webCloseRange" type="range" min="0" max="10" step="0.5" value="2"><div class="scale"><span>0</span><span>10</span></div></div><div class="field"><label for="webLiftRange">Replying in under a minute, how many extra leads out of 10 would you win?<span class="num"><input id="webLiftNum" type="number" min="0" step="0.5" max="10" value="0.5" inputmode="decimal"> / 10</span></label>
 <input id="webLiftRange" type="range" min="0" max="10" step="0.5" value="0.5"><div class="scale"><span>0</span><span>10</span></div></div>
 <div class="sresult"><div class="srow"><span>Jobs won now</span><b id="webWonNow">-</b></div><div class="srow"><span>Extra jobs won (estimate)</span><b id="webExtraJobs">-</b></div><div class="srow"><span>Extra revenue (estimate)</span><b id="webGain">-</b></div></div><p class="small">Estimate only. The first shop to reply usually gets the job. Your assistant replies right away, day or night, and books the call.</p></section><section class="card sec" id="crm">
 <div class="sechead"><h2>6. Database Reactivation<span class="coveredBadge">Covered, lower priority</span></h2><label class="inc"><input type="checkbox" id="inc-crm"> Include in total</label></div><div class="branchGate" id="crmGate"><p data-en="Do you have a list of old customers or leads?" data-es="¿Tiene una lista de clientes o contactos anteriores?">Do you have a list of old customers or leads?</p><div class="segOpts">
@@ -429,11 +429,11 @@ body.unlocked.calc-result-step #gate{border:none;padding:8px 0;margin-bottom:8px
 <label><input type="radio" name="crmHasList" value="no"><span data-en="No list yet" data-es="Todavía no">No list yet</span></label>
 <label><input type="radio" name="crmHasList" value="unsure"><span data-en="Not sure" data-es="No estoy seguro">Not sure</span></label></div></div>
 <div class="field"><label for="crmOldRange">How many old customers and leads are on your list?<span class="num"><input id="crmOldNum" type="number" min="0" step="50" value="500" inputmode="numeric"></span></label>
-<input id="crmOldRange" type="range" min="0" max="5000" step="50" value="500"><div class="scale"><span>0</span><span>5,000</span></div></div><div class="field"><label for="crmReachRange">Out of 10, how many can you still reach by text or email?<span class="num"><input id="crmReachNum" type="number" min="0" step="0.5" max="10" value="6" inputmode="numeric"> / 10</span></label>
-<input id="crmReachRange" type="range" min="0" max="10" step="0.5" value="6"><div class="scale"><span>0</span><span>10</span></div></div><div class="field"><label for="crmReplyRange">Out of 10 you reach, how many would reply to a friendly offer?<span class="num"><input id="crmReplyNum" type="number" min="0" step="0.5" max="10" value="1" inputmode="numeric"> / 10</span></label>
-<input id="crmReplyRange" type="range" min="0" max="10" step="0.5" value="1"><div class="scale"><span>0</span><span>10</span></div></div><div class="field"><label for="crmBookRange">Out of 10 replies, how many would book a job?<span class="num"><input id="crmBookNum" type="number" min="0" step="0.5" max="10" value="2" inputmode="numeric"> / 10</span></label>
-<input id="crmBookRange" type="range" min="0" max="10" step="0.5" value="2"><div class="scale"><span>0</span><span>10</span></div></div><div class="field"><label for="crmValueRange">What is your average job worth?<span class="num">$<input id="crmValueNum" type="number" min="0" step="50" value="1500" inputmode="numeric"></span></label>
-<input id="crmValueRange" type="range" min="50" max="10000" step="50" value="1500"><div class="scale"><span>$50</span><span>$10,000</span></div></div><div class="field"><label for="crmRepeatRange">Out of 10 booked customers, how many come back each month?<span class="num"><input id="crmRepeatNum" type="number" min="0" step="0.5" max="10" value="1" inputmode="numeric"> / 10</span></label>
+<input id="crmOldRange" type="range" min="0" max="5000" step="50" value="500"><div class="scale"><span>0</span><span>5,000</span></div></div><div class="field"><label for="crmReachRange">Out of 10, how many can you still reach by text or email?<span class="num"><input id="crmReachNum" type="number" min="0" step="0.5" max="10" value="6" inputmode="decimal"> / 10</span></label>
+<input id="crmReachRange" type="range" min="0" max="10" step="0.5" value="6"><div class="scale"><span>0</span><span>10</span></div></div><div class="field"><label for="crmReplyRange">Out of 10 you reach, how many would reply to a friendly offer?<span class="num"><input id="crmReplyNum" type="number" min="0" step="0.5" max="10" value="1" inputmode="decimal"> / 10</span></label>
+<input id="crmReplyRange" type="range" min="0" max="10" step="0.5" value="1"><div class="scale"><span>0</span><span>10</span></div></div><div class="field"><label for="crmBookRange">Out of 10 replies, how many would book a job?<span class="num"><input id="crmBookNum" type="number" min="0" step="0.5" max="10" value="2" inputmode="decimal"> / 10</span></label>
+<input id="crmBookRange" type="range" min="0" max="10" step="0.5" value="2"><div class="scale"><span>0</span><span>10</span></div></div><div class="field"><label for="crmValueRange">What is your average job worth?<span class="num"><input id="crmValueNum" type="text" value="1500" data-money="1" inputmode="decimal" autocomplete="off" placeholder="$0.00" aria-label="Amount in dollars"></span></label>
+<input id="crmValueRange" type="range" min="50" max="10000" step="50" value="1500"><div class="scale"><span>$50</span><span>$10,000</span></div></div><div class="field"><label for="crmRepeatRange">Out of 10 booked customers, how many come back each month?<span class="num"><input id="crmRepeatNum" type="number" min="0" step="0.5" max="10" value="1" inputmode="decimal"> / 10</span></label>
 <input id="crmRepeatRange" type="range" min="0" max="10" step="0.5" value="1"><div class="scale"><span>0</span><span>10</span></div></div>
 <div class="sresult"><div class="srow"><span>Jobs booked from your database (estimate)</span><b id="crmBookings">-</b></div><div class="srow"><span>One time revenue (estimate)</span><b id="crmOneTime">-</b></div><div class="srow"><span>Monthly revenue if they repeat (estimate)</span><b id="crmMonthly">-</b></div><div class="srow"><span>Counted in total, per month</span><b id="crmGain">-</b></div></div><p class="small">Estimate only. One friendly text or email offer to people who already know you. No ad spend. In the total, the one time revenue is spread over 12 months and repeat revenue is added monthly, so nothing is counted twice.</p></section>
 <div class="gate" id="gate">
@@ -444,7 +444,7 @@ body.unlocked.calc-result-step #gate{border:none;padding:8px 0;margin-bottom:8px
 <input id="gateName" type="text" aria-label="Your name" placeholder="Your name" autocomplete="name">
 <input id="gateBusiness" type="text" aria-label="Business name" placeholder="Business name" autocomplete="organization">
 <input id="gateEmail" type="email" aria-label="Your email" placeholder="Your email" autocomplete="email">
-<input id="gatePhone" type="tel" aria-label="Phone (optional)" placeholder="Phone (optional)" autocomplete="tel">
+<input id="gatePhone" type="tel" inputmode="tel" aria-label="Phone (optional)" placeholder="+1 (555) 555-5555 (optional)" autocomplete="tel">
 </div>
 <button type="button" id="gateBtn">Open my email app and unlock</button>
 <div id="codeRow" style="display:none;margin-top:12px"><input id="gateCode" type="text" aria-label="6 digit code from your email" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 digit code from your email" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;font-size:18px;letter-spacing:4px;text-align:center">
@@ -483,7 +483,7 @@ body.unlocked.calc-result-step #gate{border:none;padding:8px 0;margin-bottom:8px
 <div class="row"><span>Net gain, first year<span class="hint">Pilot month is free</span></span><b class="net" id="netYear">$0</b></div>
 </div><div class="segmentBox" id="segmentBox" aria-live="polite"></div><p class="breakEven" id="breakEvenBox"></p><div class="pareto" id="paretoBox"></div><p class="pilotNext">Begin saving right away. Free 30-day pilot, $0 setup, no card. Get started and we activate your pilot, or book a free setup call first.</p><div class="ctaRow"><a class="btn" id="getStartedBtn" href="/pilot-signup">Get started</a><a class="btn btnAlt" href="https://lobsangsolutions.com/discovery-call">Book free setup</a></div>
 </aside></div>
-<div class="stepnav" id="stepNav"><button type="button" id="stepBack" disabled aria-disabled="true">Back</button><button type="button" class="next" id="stepNext">Next</button></div>
+<div class="stepnav" id="stepNav"><button type="button" id="stepBack" disabled aria-disabled="true">Back</button><button type="button" class="next" id="stepNext">Continue</button></div>
 </main>
 <footer><div class="wrap">
 <p class="fname">Lobsang Solutions LLC</p>
@@ -498,7 +498,7 @@ var PRICE=495,WPM=52/12;
 function el(id){return document.getElementById(id)}
 function money(n){if(!isFinite(n))n=0;var r=Math.round(Math.abs(n));return (n<0&&r>0?'-':'')+'$'+r.toLocaleString('en-US')}
 function cnt(n){if(!isFinite(n))n=0;return (Math.round(n*10)/10).toLocaleString('en-US',{maximumFractionDigits:1})}
-function v(id){var n=parseFloat(el(id+'Num').value);return isFinite(n)&&n>0?Math.min(n,10000000):0}
+function v(id){var n=parseFloat(String(el(id+'Num').value).replace(/[$,\s]/g,''));return isFinite(n)&&n>0?Math.min(n,10000000):0}
 function pct(id){return Math.min(v(id),10)/10}
 var ids=['missed','value','close','recover','revJobs','revNow','revTarget','revValue','revCalls','revClose','ahCalls','ahValue','ahClose','ahRecover','qCount','qValue','qClose','qLift','webLeads','webHours','webValue','webClose','webLift','crmOld','crmReach','crmReply','crmBook','crmValue','crmRepeat'];
 function calcLangEs(){try{var q=new URLSearchParams(location.search);var s=q.get('lang')||localStorage.getItem('lobsang-lang')||((navigator.language||'en').toLowerCase().indexOf('es')===0?'es':'en');return String(s).toLowerCase()==='es'}catch(e){return false}}
@@ -563,7 +563,7 @@ ids.forEach(function(id){
  el(id+'Range').setAttribute('aria-label',name);
  el(id+'Num').setAttribute('aria-label',name+' (number)');
  el(id+'Range').addEventListener('input',function(){el(id+'Num').value=el(id+'Range').value;calc()});
- el(id+'Num').addEventListener('input',function(){var n=parseFloat(el(id+'Num').value);if(isFinite(n)){var r=el(id+'Range');r.value=Math.max(parseFloat(r.min),Math.min(parseFloat(r.max),n))}calc()});
+ el(id+'Num').addEventListener('input',function(){var n=parseFloat(String(el(id+'Num').value).replace(/[$,\s]/g,''));if(isFinite(n)){var r=el(id+'Range');r.value=Math.max(parseFloat(r.min),Math.min(parseFloat(r.max),n))}calc()});
 });
 ['missed','reviews','voice','quotes','speed','crm'].forEach(function(k){el('inc-'+k).addEventListener('change',calc)});
 var PRESETS={
@@ -605,7 +605,7 @@ function summary(){
  if(window.__segmentLine)lines.push(window.__segmentLine);
  lines.push('Tracks checked: '+((window.__selectedTracks||[]).join(', ')||'everything'));
  lines.push('Business type: '+PRESETS[currentNiche].label);
- var inp=[];ids.forEach(function(id){inp.push(id+'='+el(id+'Num').value)});lines.push('Calculator answers: '+inp.join(', '));
+ var inp=[];ids.forEach(function(id){inp.push(id+'='+String(el(id+'Num').value).replace(/[$,]/g,''))});lines.push('Calculator answers: '+inp.join(', '));
  ['missed','reviews','voice','quotes','speed','crm'].forEach(function(k){lines.push('Included '+k+': '+(el('inc-'+k).checked?'yes':'no'))});
  lines.push('Free 30 day pilot, then $495 a month. Book: https://lobsangsolutions.com/discovery-call');
  return lines.join('\n');
@@ -618,7 +618,7 @@ function applyLock(){
 }
 var VERIFY_API='https://calc-verify.long-snow-aaab.workers.dev'; // Cloudflare Worker: emails 6 digit code, verifies, saves lead to HighLevel
 if(VERIFY_API){el('gateIntro').textContent='Your result is ready. Enter your name, business name and email, and we email you a 6 digit code. Enter the code to unlock the full breakdown by section. Phone is optional.';el('gateBtn').textContent='Email me a code to unlock';}
-function gateVals(){return{name:el('gateName').value.trim(),business:el('gateBusiness').value.trim(),email:el('gateEmail').value.trim(),phone:el('gatePhone').value.trim()};}
+function gateVals(){var ph=el('gatePhone').value.trim();if(ph.replace(/\D/g,'').length<=1)ph='';return{name:el('gateName').value.trim(),business:el('gateBusiness').value.trim(),email:el('gateEmail').value.trim(),phone:ph};}
 function monthlyLeak(){var n=parseFloat(el('totMonth').textContent.replace(/[^0-9.]/g,''));return isFinite(n)?n:0;}
 function sendCode(){
  var g=gateVals();
@@ -626,7 +626,7 @@ function sendCode(){
   el('gateNote').textContent='Please add your name, business name and a valid email. Phone is optional.';
   [['gateName',g.name],['gateBusiness',g.business],['gateEmail',/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(g.email)?g.email:'']].forEach(function(p){
    if(p[1])el(p[0]).removeAttribute('aria-invalid');else el(p[0]).setAttribute('aria-invalid','true');});
-  var bad=document.querySelector('#gate [aria-invalid="true"]');if(bad)bad.focus();return;}
+  var bad=document.querySelector('#gate [aria-invalid="true"]');if(bad){try{bad.focus({preventScroll:true})}catch(e){bad.focus();}}return;}
  ['gateName','gateBusiness','gateEmail'].forEach(function(id){el(id).removeAttribute('aria-invalid')});
  calc();
  if(!VERIFY_API){
@@ -640,7 +640,7 @@ function sendCode(){
  fetch(VERIFY_API+'/send-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:g.name,business:g.business,email:g.email,phone:g.phone,lang:(typeof lang!=='undefined'&&lang==='es')?'es':'en',niche:PRESETS[currentNiche].label,answers:summary(),monthlyLeak:monthlyLeak()})})
  .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d}})})
  .then(function(x){el('gateBtn').disabled=false;el('resendBtn').disabled=false;
-   if(x.ok){window.__codeSent=true;el('gateBtn').style.display='none';el('codeRow').style.display='block';el('gateNote').textContent='Code sent to '+g.email+'. Enter it above. It expires in 10 minutes.';el('gateCode').focus();}
+   if(x.ok){window.__codeSent=true;el('gateBtn').style.display='none';el('codeRow').style.display='block';el('gateNote').textContent='Code sent to '+g.email+'. Enter it above. It expires in 10 minutes.';try{el('gateCode').focus({preventScroll:true})}catch(e){el('gateCode').focus();}}
    else el('gateNote').textContent=(x.d&&x.d.error)||'Could not send the code. Check the email and try again.';})
  .catch(function(){el('gateBtn').disabled=false;el('resendBtn').disabled=false;el('gateNote').textContent='Could not reach the verification service. Try again in a minute.';});
 }
@@ -648,7 +648,7 @@ el('gateBtn').addEventListener('click',sendCode);
 el('resendBtn').addEventListener('click',sendCode);
 el('verifyBtn').addEventListener('click',function(){
  var g=gateVals(),code=el('gateCode').value.trim();
- if(!/^\d{6}$/.test(code)){el('gateNote').textContent='Enter the 6 digit code from your email.';el('gateCode').setAttribute('aria-invalid','true');el('gateCode').focus();return;}el('gateCode').removeAttribute('aria-invalid');
+ if(!/^\d{6}$/.test(code)){el('gateNote').textContent='Enter the 6 digit code from your email.';el('gateCode').setAttribute('aria-invalid','true');try{el('gateCode').focus({preventScroll:true})}catch(e){el('gateCode').focus();}return;}el('gateCode').removeAttribute('aria-invalid');
  el('verifyBtn').disabled=true;el('gateNote').textContent='Checking your code...';
  fetch(VERIFY_API+'/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:g.email,code:code})})
  .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d}})})
@@ -674,10 +674,10 @@ function refreshGetStarted(){var b=el('getStartedBtn');if(!b)return;var es=calcL
  p.set('niche',PRESETS[currentNiche].label);
  var tracks=(window.__selectedTracks&&window.__selectedTracks.length)?window.__selectedTracks:['missed','reviews','voice','quotes','speed','crm'].filter(function(k){return el('inc-'+k)&&el('inc-'+k).checked});
  if(tracks.length)p.set('tracks',tracks.join(','));
- if(el('valueNum')&&el('valueNum').value)p.set('jobValue',el('valueNum').value);
+ if(el('valueNum')&&el('valueNum').value)p.set('jobValue',String(el('valueNum').value).replace(/[$,\s]/g,''));
  try{p.set('calculatorAnswers',summary());}catch(e){}
  b.href='/pilot-signup?'+p.toString();}
-document.addEventListener('input',refreshGetStarted);refreshGetStarted();
+document.addEventListener('input',refreshGetStarted);document.addEventListener('change',refreshGetStarted);refreshGetStarted();
 function shareSummary(){
  calc();
  var lines=['Revenue leak estimate'+(bizName()?' for '+bizName():'')+' ('+PRESETS[currentNiche].label+')' ,
@@ -743,7 +743,7 @@ var SLUGS={'missed-calls':'missed','missed':'missed','after-hours':'voice','voic
 var selectedTracks=[];
 
 /* One question at a time (Dec 16 QA): each major step is split into
-   single-question screens. stepNav Back/Next moves screen by screen;
+   single-question screens. stepNav Back/Continue moves screen by screen;
    major steps, math, storage keys and demo mode are unchanged. */
 var curSub=0,subMap={},pendingSub=null,savedSub=-1;
 function radioVal(name){var r=document.querySelector('input[name="'+name+'"]:checked');return r?r.value:''}
@@ -779,17 +779,21 @@ function stepBlocks(stepEl){
 }
 function focusActiveBlock(block){
  if(!block)return;
- var target=block.el.querySelector('input[type="number"],input[type="text"],input[type="email"],select:not([hidden])')
-  ||block.el.querySelector('h2,.progressText,legend,p');
- if(!target)target=block.el.querySelector('input,button');
- if(target){if(target.tagName!=='INPUT'&&target.tagName!=='SELECT'&&target.tagName!=='BUTTON')target.setAttribute('tabindex','-1');
+ /* Advance: scroll to the very top first (instant, so focus cannot fight a
+    smooth-scroll animation), then focus the question heading/label with
+    preventScroll. Focusing a text/number input here would open the mobile
+    keyboard and jump the page; the first control is right under the heading. */
+ var target=block.el.querySelector('h2,legend,.progressText,label,p')
+  ||block.el.querySelector('input,select,button');
+ window.scrollTo(0,0);
+ if(target){if(target.tagName!=='INPUT'&&target.tagName!=='SELECT'&&target.tagName!=='BUTTON'&&target.tagName!=='TEXTAREA')target.setAttribute('tabindex','-1');
   try{target.focus({preventScroll:true})}catch(e){}}
 }
 /* Single-select rule (Dec 16): a screen whose only answer control is
    one radio group, the niche preset buttons, or the ads-capture radios
-   auto-advances on tap and shows NO Next/Continue button. Multi-select
+   auto-advances on tap and shows NO Continue button. Multi-select
    (track picker checkboxes), number/slider fields, ads numbers and the
-   gate keep Next / their own submit button. */
+   gate keep Continue / their own submit button. */
 function isSingleSelectBlock(block){
  if(!block||!block.el)return false;
  var e=block.el;
@@ -821,7 +825,7 @@ function scheduleAutoAdvance(){
   /* Branching may already have moved us: speed/CRM gate "no" removes
      that section and lands on the next screen (do not skip it), and
      ads-capture "none"->other reveals the ads numbers before this
-     screen (answer those, with Next, first). Only advance when the
+     screen (answer those, with Continue, first). Only advance when the
      same single-select screen is still the active one. */
   var nowBlocks=stepBlocks(nowEl),nowActive=nowBlocks[curSub];
   if(!nowActive||nowActive.el!==fromEl)return;
@@ -883,7 +887,7 @@ function renderSub(focus){
  var singleSelect=isSingleSelectBlock(active);
  document.body.setAttribute('data-calc-single',singleSelect?'1':'0');
  el('stepNext').style.display=(stepEl.id==='gate'||singleSelect)?'none':'';
- el('stepNext').textContent=pos===total-1?'Get your free result':'Next';
+ el('stepNext').textContent=pos===total-1?(calcLangEs()?'Obtener mi resultado gratis':'Get your free result'):(calcLangEs()?'Continuar':'Continue');
  subMap[stepEl.id]=curSub;
  if(!window.__calcRestoring&&window.__saveCalcState)window.__saveCalcState();
  if(focus)focusActiveBlock(active);
@@ -937,12 +941,12 @@ function showStep(n,fromHistory){
  stepEls.forEach(function(s,i){s.classList.toggle('step-hidden',i!==curStep)});
  el('pilotBox')&&el('pilotBox').classList.toggle('step-hidden',curStep!==stepEls.length-1);var _note=document.querySelector('.note');if(_note)_note.classList.toggle('step-hidden',curStep!==stepEls.length-1);
  renderSub(false);
- window.scrollTo({top:0,behavior:'smooth'});
+ window.scrollTo(0,0);
  if(prev!==curStep||fromHistory){var _b=stepBlocks(stepEls[curStep]);
   focusActiveBlock(_b[Math.max(0,Math.min(_b.length-1,curSub))]);}
 }
 el('stepBack').addEventListener('click',function(e){e.preventDefault();
- if(curSub>0){curSub--;renderSub(true);window.scrollTo({top:0,behavior:'smooth'});return;}
+ if(curSub>0){curSub--;renderSub(true);return;}
  if(curStep<=0)return;
  pendingSub='last';
  if(stepPos>0)history.back();else showStep(curStep-1);});
@@ -950,7 +954,7 @@ el('stepNext').addEventListener('click',function(e){e.preventDefault();
  if(curStep===0&&curSub===0&&!selectedTracks.length){el('pickerError').textContent='Pick at least one to check.';var f=document.querySelector('.trackPick');if(f)f.focus();return;}
  el('pickerError').textContent='';
  var blocks=stepBlocks(stepEls[curStep]);
- if(curSub<blocks.length-1){curSub++;renderSub(true);window.scrollTo({top:0,behavior:'smooth'});return;}
+ if(curSub<blocks.length-1){curSub++;renderSub(true);return;}
  if(curStep<stepEls.length-1){pendingSub=0;showStep(curStep+1);}});
 document.querySelectorAll('input[type="radio"]').forEach(function(r){
  r.addEventListener('click',function(){
@@ -990,7 +994,7 @@ function ranked(){
  rows.forEach(function(r){r.pct=tot?r.amt/tot*100:0;cum+=r.pct;r.cum=cum});
  return{rows:rows,tot:tot,covered:cov.filter(function(k){return !el('inc-'+k).checked})};
 }
-function adsNums(){var a={spend:Math.max(0,parseFloat(el('adsSpend').value)||0),leads:Math.max(0,parseFloat(el('adsLeads').value)||0),missed:Math.max(0,parseFloat(el('adsMissed').value)||0),cap:el('adsCapture').value};a.missed=a.leads>0?Math.min(a.missed,a.leads):0;return a}
+function adsNums(){var a={spend:Math.max(0,parseFloat(String(el('adsSpend').value).replace(/[$,\s]/g,''))||0),leads:Math.max(0,parseFloat(el('adsLeads').value)||0),missed:Math.max(0,parseFloat(el('adsMissed').value)||0),cap:el('adsCapture').value};a.missed=a.leads>0?Math.min(a.missed,a.leads):0;return a}
 function adsLine(){
  var a=adsNums();if(!a.spend&&!a.leads&&!a.missed)return '';
  var cpl=a.leads?a.spend/a.leads:0,waste=cpl*a.missed;
@@ -1057,9 +1061,9 @@ document.querySelectorAll('#quizStep input,#quizStep select').forEach(function(n
 function saveState(){
  try{
   var st={niche:currentNiche,step:curStep,sub:curSub,subMap:subMap,vals:{},inc:{},quiz:{},
-   tracks:selectedTracks.slice(),ads:{spend:el('adsSpend').value,leads:el('adsLeads').value,missed:el('adsMissed').value,cap:el('adsCapture').value},
+   tracks:selectedTracks.slice(),ads:{spend:String(el('adsSpend').value).replace(/[$,]/g,''),leads:el('adsLeads').value,missed:el('adsMissed').value,cap:el('adsCapture').value},
    biz:el('gateBusiness').value||el('printBusiness').value};
-  ids.forEach(function(id){st.vals[id]=el(id+'Num').value});
+  ids.forEach(function(id){st.vals[id]=String(el(id+'Num').value).replace(/[$,]/g,'')});
   ['missed','reviews','voice','quotes','speed','crm'].forEach(function(k){st.inc[k]=el('inc-'+k).checked;st.quiz[k]=quizVal(k)});
   sessionStorage.setItem('calcState',JSON.stringify(st));
  }catch(e){}
@@ -1285,7 +1289,7 @@ var D={
 "Review automation":"Reseñas automáticas","After hours voice":"Voz fuera de horario",
 "Could win back":"Podría recuperar","Your assistant":"Su asistente","Free 30 day pilot, then $495 a month":"Prueba gratuita de 30 días, luego $495 al mes",
 "Net gain":"Ganancia neta","Won back minus $495":"Recuperado menos $495","Net gain, first year":"Ganancia neta, primer año","Pilot month is free":"El mes de prueba es gratis",
-"Book my free pilot call":"Reservar mi llamada gratuita de prueba","Back":"Atrás","Next":"Siguiente","See my result":"Ver mi resultado",
+"Book my free pilot call":"Reservar mi llamada gratuita de prueba","Back":"Atrás","Continue":"Continuar","See my result":"Ver mi resultado",
 "Home":"Inicio","off":"apagado","Copied":"Copiado","Link copied":"Enlace copiado",
 "Please add your name, business name and a valid email. Phone is optional.":"Agregue su nombre, nombre de su negocio y un correo válido. El teléfono es opcional.",
 "Sending your code...":"Enviando su código...","Checking your code...":"Revisando su código...",
@@ -1567,7 +1571,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 var lang=window.__lobsangLang||'en', ES=lang==='es';
 function el(id){return document.getElementById(id)}
 function money(n){return (n<0?'-':'')+'$'+Math.round(Math.abs(n)).toLocaleString('en-US')}
-function num(id){var e=el(id+'Num');var n=e?parseFloat(e.value):0;return isFinite(n)&&n>0?n:0}
+function num(id){var e=el(id+'Num');var n=e?parseFloat(String(e.value).replace(/[$,\s]/g,'')):0;return isFinite(n)&&n>0?n:0}
 var T={
  small:ES?'Negocio pequeño':'Small shop', growing:ES?'Negocio en crecimiento':'Growing shop', large:ES?'Negocio grande':'Large shop', unknown:ES?'Tamaño no indicado':'Size not set',
  segment:ES?'Su segmento':'Your segment',
@@ -1667,7 +1671,7 @@ function hideFields(secId,ids){
 }
 function switchToMissed(){
  document.querySelectorAll('.trackPick').forEach(function(c){c.checked=c.value==='missed';c.dispatchEvent(new Event('change',{bubbles:true}))});
- window.scrollTo({top:0,behavior:'smooth'});
+ window.scrollTo(0,0);
 }
 function branch(){
  var excl={};
@@ -1741,8 +1745,10 @@ function renderOneQ(){
 }
 function focusField(secId){
  var f=visibleFields(secId)[qIndex[secId]];if(!f)return;
- var inp=f.querySelector('input[type="number"]')||f.querySelector('input');
- if(inp)try{inp.focus({preventScroll:false})}catch(e){}
+ var target=f.querySelector('label')||f.querySelector('input');
+ window.scrollTo(0,0);
+ if(target){if(target.tagName!=='INPUT')target.setAttribute('tabindex','-1');
+  try{target.focus({preventScroll:true})}catch(e){}}
 }
 /* segment result */
 function drillVisibility(){
@@ -1792,7 +1798,7 @@ function renderSegment(){
      b.addEventListener('click',function(){
        var cur=(window.__selectedTracks||[]).slice();if(cur.indexOf(k)<0)cur.push(k);
        document.querySelectorAll('.trackPick').forEach(function(c){c.checked=cur.indexOf(c.value)>=0;c.dispatchEvent(new Event('change',{bubbles:true}))});
-       window.scrollTo({top:0,behavior:'smooth'});
+       window.scrollTo(0,0);
      });
      wrap.appendChild(b);
    });
@@ -1851,6 +1857,121 @@ document.addEventListener('keydown',function(e){
 /* expose for QA */
 window.__renderOneQ=renderOneQ;
 window.__adaptive={segment:segment,branch:branch,refresh:refresh,applySegmentDefaults:applySegmentDefaults};
+})();
+</script>
+<script>
+/* Shared phone/money input formatting: US +1 (xxx) xxx-xxxx by default,
+   international +country preserved as typed; money as $1,234.56. */
+(function(){
+"use strict";
+function digitsOf(v){return String(v||"").replace(/\D/g,"");}
+function formatPhone(v){
+ var raw=String(v==null?"":v);
+ if(!raw.trim())return "";
+ raw=raw.replace(/^\s+/,""); /* keep trailing space while typing +country groups */
+ var lastPlus=raw.lastIndexOf("+");
+ if(lastPlus>0)raw=raw.slice(lastPlus); /* typing/pasting +country over the +1 default */
+ var digits=digitsOf(raw);
+ if(raw.charAt(0)==="+"){
+  if(digits.charAt(0)!=="1")return raw.replace(/[^\d+() .-]/g,"").replace(/ {2,}/g," ");
+  digits=digits.slice(1);
+ }else{
+  if(digits.length===11&&digits.charAt(0)==="1")digits=digits.slice(1);
+  else if(digits.length>10)return raw; /* long non-US number: do not mangle */
+ }
+ digits=digits.slice(0,10);
+ if(!digits)return "+1 ";
+ var out="+1 ("+digits.slice(0,3);
+ if(digits.length>=3)out+=")";
+ if(digits.length>3)out+=" "+digits.slice(3,6);
+ if(digits.length>6)out+="-"+digits.slice(6,10);
+ return out;
+}
+function parseMoney(v){
+ var n=parseFloat(String(v==null?"":v).replace(/[$,\s]/g,""));
+ return isFinite(n)?n:0;
+}
+function formatMoney(v,final){
+ var raw=String(v==null?"":v);
+ if(!raw.trim())return "";
+ raw=raw.replace(/^\s+/,""); /* keep trailing space while typing +country groups */
+ if(final){
+  var n=parseMoney(raw);
+  return "$"+n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+ }
+ var clean=raw.replace(/[^0-9.]/g,"");
+ var dot=clean.indexOf(".");
+ var intPart=dot>-1?clean.slice(0,dot):clean;
+ var decPart=dot>-1?clean.slice(dot+1).replace(/\./g,"").slice(0,2):null;
+ intPart=intPart.replace(/^0+(?=\d)/,"");
+ if(!intPart&&decPart===null)return "$";
+ var grouped=(intPart||"0").replace(/\B(?=(\d{3})+(?!\d))/g,",");
+ return "$"+grouped+(decPart===null?"":"."+decPart);
+}
+function setWithCaret(el,next,significant){
+ var old=el.value,caret=el.selectionStart==null?old.length:el.selectionStart;
+ var before=old.slice(0,caret).replace(significant,"").length;
+ el.value=next;
+ var pos=next.length,seen=0;
+ if(caret>=old.length){el.value=next;try{el.setSelectionRange(pos,pos);}catch(e){}return;}
+ for(var i=0;i<next.length;i++){
+  if(!significant.test(next.charAt(i)))seen++;
+  significant.lastIndex=0;
+  if(seen>=before){pos=i+1;break;}
+ }
+ try{el.setSelectionRange(pos,pos);}catch(e){}
+}
+function attachPhone(el){
+ if(!el||el.dataset.lobsangPhone)return el;
+ el.dataset.lobsangPhone="1";
+ el.setAttribute("inputmode","tel");
+ if(!el.getAttribute("autocomplete")||el.getAttribute("autocomplete")==="on")el.setAttribute("autocomplete","tel");
+ if(el.value)el.value=formatPhone(el.value).trim();
+ el.addEventListener("focus",function(){
+  if(!el.value){el.value="+1 ";try{el.setSelectionRange(el.value.length,el.value.length);}catch(e){}}
+ });
+ el.addEventListener("input",function(){setWithCaret(el,formatPhone(el.value),/[^\d+]/g);});
+ el.addEventListener("blur",function(){
+  var before=el.value,d=digitsOf(el.value);
+  el.value=(d.length<=1&&el.value.trim().charAt(0)==="+")?"":formatPhone(el.value).trim();
+  if(el.value!==before)el.dispatchEvent(new Event("change",{bubbles:true}));
+ });
+ return el;
+}
+function attachMoney(el){
+ if(!el||el.dataset.lobsangMoney)return el;
+ el.dataset.lobsangMoney="1";
+ el.setAttribute("inputmode","decimal");
+ el.setAttribute("autocomplete","off");
+ if(el.value!=="")el.value=formatMoney(el.value,true);
+ el.addEventListener("focus",function(){
+  if(/\.00$/.test(el.value))el.value=el.value.slice(0,-3);
+ });
+ el.addEventListener("input",function(){setWithCaret(el,formatMoney(el.value,false),/[^\d.]/g);});
+ el.addEventListener("blur",function(){var before=el.value;if(el.value!=="")el.value=formatMoney(el.value,true);if(el.value!==before)el.dispatchEvent(new Event("change",{bubbles:true}));});
+ return el;
+}
+function attachAll(root){
+ root=root||document;
+ root.querySelectorAll('input[type="tel"]').forEach(attachPhone);
+ root.querySelectorAll('input[data-money="1"]').forEach(attachMoney);
+}
+function refreshAll(){
+ document.querySelectorAll('input[type="tel"]').forEach(function(el){
+  if(el!==document.activeElement&&el.value)el.value=formatPhone(el.value).trim();
+ });
+ document.querySelectorAll('input[data-money="1"]').forEach(function(el){
+  if(el!==document.activeElement&&el.value!=="")el.value=formatMoney(el.value,true);
+ });
+}
+window.LobsangInputFormat={formatPhone:formatPhone,parseMoney:parseMoney,formatMoney:formatMoney,
+ attachPhone:attachPhone,attachMoney:attachMoney,attachAll:attachAll,refreshAll:refreshAll};
+attachAll(document);
+/* Programmatic value changes (sliders, presets, segment defaults, restore)
+   land before these document handlers, so re-format after they settle. */
+["input","change","click"].forEach(function(type){
+ document.addEventListener(type,function(){setTimeout(refreshAll,0);});
+});
 })();
 </script>
 </body>
