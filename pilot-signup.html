@@ -36,10 +36,9 @@ button.choice[aria-pressed="true"]:hover{background:#eaf4fe;color:var(--navy)}
 .finishLater button{background:none;color:#4a6478;border:0;text-decoration:underline;font-size:14px;min-height:44px;padding:8px}
 .check{display:block;margin:14px 0;font-size:16px}.check input{width:auto;margin-right:8px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style></head><body>
+.lang{display:inline-flex;align-items:center;gap:2px;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:3px;background:rgba(255,255,255,.06);height:44px;box-sizing:border-box}.lang button{border:0;background:transparent;color:#fff;font-weight:800;font-size:13px;min-width:40px;height:100%;min-height:0;padding:0 10px;border-radius:999px;cursor:pointer;line-height:1;font-family:inherit;display:inline-flex;align-items:center;justify-content:center}.lang button.on{background:#0f6fd0;color:#fff}button:not(.choice):not(.chip)::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;pointer-events:none;background:linear-gradient(105deg,transparent 0%,rgba(255,255,255,.28) 38%,rgba(245,197,66,.55) 50%,rgba(255,255,255,.28) 62%,transparent 100%);transform:translateX(-160%) skewX(-18deg);animation:lobsangShine 9s ease-in-out infinite}button.secondary::after{background:linear-gradient(105deg,transparent 0%,rgba(255,255,255,.16) 38%,rgba(245,197,66,.30) 50%,rgba(255,255,255,.16) 62%,transparent 100%);animation-delay:-4.5s}.lang button::after{display:none}@keyframes lobsangShine{0%,78%{transform:translateX(-160%) skewX(-18deg)}94%,100%{transform:translateX(340%) skewX(-18deg)}}@media(prefers-reduced-motion:reduce){button::after{animation:none}}</style></head><body>
 <header><b>Lobsang Solutions</b>
-<nav class="lang" aria-label="Language"><button type="button" id="signUpBtn">Sign up</button><button type="button" id="langEn">English</button>
-<button type="button" id="langEs">Español</button></nav></header>
+<nav class="lang" aria-label="Language"><button type="button" id="langEn" aria-label="English">EN</button><button type="button" id="langEs" aria-label="Español">ES</button></nav></header>
 <main>
 <section class="card" id="stageResult">
 <p class="kicker" id="resultKicker"></p><h1 id="resultHead"></h1><p id="resultSub"></p>
@@ -617,7 +616,7 @@ function renderResult(){
  var s=PilotFlow.STRINGS[lang],u=Q[lang].ui; document.documentElement.lang=lang;
  resultKicker.textContent=s.resultKicker; resultHead.textContent=s.resultHead(PilotFlow.money(leak));
  resultSub.textContent=s.resultSub; ctaNote.textContent=s.ctaNote; ctaBtn.textContent=s.cta;
- talkFirst.textContent=s.talkFirst; noCardNote.textContent=lang==="es"?"Sin tarjeta. Nunca ingrese SSN, tarjeta ni contraseña aquí.":"No card. Never enter SSN, card, or password here."; resumeBtn.textContent=u.resume; signUpBtn.textContent=lang==="es"?"Registrarse":"Sign up";
+ talkFirst.textContent=s.talkFirst; noCardNote.textContent=lang==="es"?"Sin tarjeta. Nunca ingrese SSN, tarjeta ni contraseña aquí.":"No card. Never enter SSN, card, or password here."; resumeBtn.textContent=u.resume;
 }
 function renderStep(move){
  var step=curStep(),u=Q[lang].ui,qq=Q[lang][step.key]||[step.key,""];
@@ -803,14 +802,15 @@ function submit(){
  });
 }
 function start(resume){ if(!resume){idx=0;} stageResult.classList.add("hidden");stageForm.classList.remove("hidden");renderStep(true); }
-ctaBtn.onclick=function(){start(false);}; signUpBtn.onclick=function(){start(false);};
+ctaBtn.onclick=function(){start(false);};
 resumeBtn.onclick=function(){start(true);};
 backBtn.onclick=function(){collectStep();idx=Math.max(0,idx-1);renderStep(true);};
 skipBtn.onclick=function(){if(curStep().key==="calendarWhere"){if(data.calendarWhere==="other")data.calendarWhere="";data.calendarOther="";save();}
  if(curStep().key==="trade"){data.trade=PilotFlow.listOf(data.trade).filter(function(x){return x!=="Other";}).join(", ");data.tradeOther="";save();}idx=Math.min(idx+1,steps().length-1);renderStep(true);};
 finishBtn.onclick=function(){idx=steps().length-1;renderStep(true);};
 nextBtn.onclick=advance;
-langEn.onclick=function(){lang="en";renderResult();if(!stageForm.classList.contains("hidden"))renderStep();};
-langEs.onclick=function(){lang="es";renderResult();if(!stageForm.classList.contains("hidden"))renderStep();};
+function paintLang(){langEn.classList.toggle("on",lang==="en");langEs.classList.toggle("on",lang==="es");langEn.setAttribute("aria-pressed",lang==="en");langEs.setAttribute("aria-pressed",lang==="es");}
+langEn.onclick=function(){lang="en";paintLang();renderResult();if(!stageForm.classList.contains("hidden"))renderStep();};
+langEs.onclick=function(){lang="es";paintLang();renderResult();if(!stageForm.classList.contains("hidden"))renderStep();};paintLang();
 renderResult();
 </script></body></html>
