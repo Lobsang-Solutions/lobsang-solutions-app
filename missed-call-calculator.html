@@ -276,8 +276,8 @@ body.public .subq-note{display:none!important}
 .total .breakdown,#segmentBox,#breakEvenBox{display:none!important}
 #copyBox textarea,#copyBox #gateBookBtn,#copyBox #shareNote,#copyBox #copyLinkBtn,#copyBox #shareBtn{display:none!important}
 #copyBox{margin-top:16px;text-align:center}
-#copyBox .shareRow{display:inline-flex;gap:10px;flex-wrap:nowrap;justify-content:center;vertical-align:middle}
-#copyBox button{width:44px!important;height:44px;min-height:44px;border-radius:999px;border:1.5px solid #c9d6e4;background:#fff;color:#0A2540;font-size:0;padding:0;margin:0;flex:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+#copyBox .shareRow{display:flex;flex-direction:row;gap:10px;flex-wrap:nowrap;justify-content:center;align-items:center;margin:0 auto;width:fit-content;max-width:100%}
+#copyBox button{width:44px!important;height:44px;min-height:44px;border-radius:999px;border:1.5px solid #c9d6e4;background:#fff;color:#0A2540;font-size:0;padding:0;margin:0;flex:0 0 44px;min-width:0;max-width:44px;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle}
 #copyBox button:hover{background:#0A2540;color:#fff}
 #copyBox button::after{font-size:19px;line-height:1}
 #copyBtn::after{content:"⧉"}
@@ -398,8 +398,8 @@ body.unlocked.calc-result-step #gate{border:none;padding:8px 0;margin-bottom:8px
 <div class="layout"><div>
 <section class="card sec" id="missed">
 <div class="sechead"><h2>1. Missed calls<span class="coveredBadge">Covered, lower priority</span></h2><label class="inc"><input type="checkbox" id="inc-missed" checked> Include in total</label></div>
-<div class="field"><label for="totalCallsNum">How many calls do you get on an average day?<span class="num"><input id="totalCallsNum" type="number" min="0" step="1" value="10" inputmode="numeric"></span></label></div><div class="field"><label for="missedRange">Out of those, how many do you miss on an average day?<span class="num"><input id="missedNum" type="number" min="0" step="0.5" max="10" value="1" inputmode="decimal"></span></label>
-<input id="missedRange" type="range" min="0" max="10" step="0.5" value="1" aria-valuemax="10"><div class="scale"><span>0</span><span id="missedScaleMax">Max 10</span></div></div><input id="missedMonthNum" type="hidden" value="30">
+<div class="field"><label for="totalCallsNum">How many calls do you get on an average day?<span class="num"><input id="totalCallsNum" type="number" min="0" step="1" value="10" inputmode="numeric"></span></label></div><div class="field"><label for="missedRange">Out of those, how many do you miss on an average day?<span class="num"><input id="missedNum" type="number" min="0" step="1" max="10" value="1" inputmode="numeric"></span></label>
+<input id="missedRange" type="range" min="0" max="10" step="1" value="1" aria-valuemax="10"><div class="scale"><span>0</span><span id="missedScaleMax">Max 10</span></div></div><input id="missedMonthNum" type="hidden" value="30">
 <div class="field"><label for="valueRange">What is your average job worth?<span class="num"><input id="valueNum" type="text" value="1500" data-money="1" inputmode="decimal" autocomplete="off" placeholder="$0.00" aria-label="Amount in dollars"></span></label>
 <input id="valueRange" type="range" min="0" max="10000" step="10" value="1500"><div class="scale"><span>$0</span><span>$10,000</span></div></div><div class="field"><label for="closeRange">When you answer, how many out of 10 callers book?<span class="num"><input id="closeNum" type="number" min="0" step="0.5" max="10" value="3" inputmode="decimal"> / 10</span></label>
 <input id="closeRange" type="range" min="0" max="10" step="0.5" value="3"><div class="scale"><span>0</span><span>10</span></div></div><div class="field"><label for="recoverRange">Out of 10 missed calls, how many could your assistant save?<span class="num"><input id="recoverNum" type="number" min="0" step="0.5" max="10" value="5" inputmode="decimal"> / 10</span></label>
@@ -415,8 +415,8 @@ body.unlocked.calc-result-step #gate{border:none;padding:8px 0;margin-bottom:8px
 <input id="revCloseRange" type="range" min="0" max="10" step="0.5" value="3"><div class="scale"><span>0</span><span>10</span></div></div>
 <div class="sresult"><div class="srow"><span>New reviews now</span><b id="revNowCount">-</b></div><div class="srow"><span>New reviews with automation</span><b id="revTargetCount">-</b></div><div class="srow"><span>Extra jobs (estimate)</span><b id="revExtraJobs">-</b></div><div class="srow"><span>Extra revenue (estimate)</span><b id="revGain">-</b></div></div><p class="small">Estimate only. More recent reviews help you get picked on Google, but the extra calls number is yours to set. Keep it low and judge the pilot by real calls.</p></section><section class="card sec" id="voice">
 <div class="sechead"><h2>3. After hours voice assistant<span class="coveredBadge">Covered, lower priority</span></h2><label class="inc"><input type="checkbox" id="inc-voice"> Include in total</label></div>
-<div class="field"><label for="ahCallsRange">How many calls do you get after hours on an average day?<span class="num"><input id="ahCallsNum" type="number" min="0" step="0.5" max="10" value="0.5" inputmode="decimal"></span></label>
-<input id="ahCallsRange" type="range" min="0" max="10" step="0.5" value="0.5" aria-valuemax="10"><div class="scale"><span>0</span><span id="ahCallsScaleMax">Max 10</span></div></div><div class="field"><label for="ahValueRange">What is your average job worth?<span class="num"><input id="ahValueNum" type="text" value="1500" data-money="1" inputmode="decimal" autocomplete="off" placeholder="$0.00" aria-label="Amount in dollars"></span></label>
+<div class="field"><label for="ahCallsRange">How many calls do you get after hours on an average day?<span class="num"><input id="ahCallsNum" type="number" min="0" step="1" max="10" value="1" inputmode="numeric"></span></label>
+<input id="ahCallsRange" type="range" min="0" max="10" step="1" value="1" aria-valuemax="10"><div class="scale"><span>0</span><span id="ahCallsScaleMax">Max 10</span></div></div><div class="field"><label for="ahValueRange">What is your average job worth?<span class="num"><input id="ahValueNum" type="text" value="1500" data-money="1" inputmode="decimal" autocomplete="off" placeholder="$0.00" aria-label="Amount in dollars"></span></label>
 <input id="ahValueRange" type="range" min="100" max="10000" step="50" value="1500"><div class="scale"><span>$100</span><span>$10,000</span></div></div><div class="field"><label for="ahCloseRange">When you answer, how many out of 10 callers book?<span class="num"><input id="ahCloseNum" type="number" min="0" step="0.5" max="10" value="3" inputmode="decimal"> / 10</span></label>
 <input id="ahCloseRange" type="range" min="0" max="10" step="0.5" value="3"><div class="scale"><span>0</span><span>10</span></div></div><div class="field"><label for="ahRecoverRange">Out of 10 after-hours calls, how many could your assistant save?<span class="num"><input id="ahRecoverNum" type="number" min="0" step="0.5" max="10" value="5" inputmode="decimal"> / 10</span></label>
 <input id="ahRecoverRange" type="range" min="0" max="10" step="0.5" value="5"><div class="scale"><span>0</span><span>10</span></div></div>
@@ -464,8 +464,8 @@ body.unlocked.calc-result-step #gate{border:none;padding:8px 0;margin-bottom:8px
 <div id="codeRow" style="display:none;margin-top:12px"><input id="gateCode" type="text" aria-label="6 digit code from your email" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 digit code from your email" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;font-size:18px;letter-spacing:4px;text-align:center">
 <button type="button" id="verifyBtn">Verify and unlock my breakdown</button><p class="resendWrap"><button type="button" id="resendBtn">Didn't get it? Send a new code</button></p></div>
 <p class="small" id="gateNote" role="alert">Nothing is captured until you send that email. We use your email only to follow up on your numbers. No spam.</p>
-<div id="copyBox"><textarea id="summaryText" aria-label="Your results summary" readonly></textarea><p style="margin-top:14px"><a class="btn" id="gateBookBtn" href="https://lobsangsolutions.com/discovery-call">Book your free setup</a></p><button type="button" id="copyBtn" aria-label="Copy summary" title="Copy summary">Copy summary</button>
-<div class="shareRow" aria-label="Share your results">
+<div id="copyBox"><textarea id="summaryText" aria-label="Your results summary" readonly></textarea><p style="margin-top:14px"><a class="btn" id="gateBookBtn" href="https://lobsangsolutions.com/discovery-call">Book your free setup</a></p><div class="shareRow" role="group" aria-label="Share your results">
+<button type="button" id="copyBtn" aria-label="Copy summary" title="Copy summary">Copy summary</button>
 <button type="button" id="shareBtn" style="display:none">Share</button>
 <button type="button" id="shareEmailBtn" aria-label="Share by email" title="Share by email">Share by email</button>
 <button type="button" id="shareTextBtn" aria-label="Share by text" title="Share by text">Share by text</button>
@@ -477,7 +477,7 @@ body.unlocked.calc-result-step #gate{border:none;padding:8px 0;margin-bottom:8px
 <div class="pilot" id="pilotBox"><b>Free 30-day pilot. $0 setup. No cost to start.</b> Your assistant answers every call, texts customers back within a minute, asks happy customers for reviews, and follows up on quotes. After the pilot it is $495 a month. Judge it by booked jobs, not promises.</div>
 <p class="note">These are estimates based on the numbers you enter, not a promise of results. Defaults are set low on purpose. A month counts as 30 days. After hours and speed to lead start unticked so the total does not double count the same job twice. Prefer to talk first? Call us at <a href="tel:+17372710776">+1 (737) 271-0776</a>.</p>
 </div><aside class="card total" aria-label="Total"><span class="sr-only" id="totLive" aria-live="polite"></span>
-<p class="eyebrow">Your free Revenue Leak Report</p><h2>Your total leak</h2>
+<p class="eyebrow">Your free Revenue Leak Report</p><h2 id="resultHeading" tabindex="-1">Your total leak</h2>
 <input class="bizName" id="printBusiness" type="text" aria-label="Business name (for your PDF)" placeholder="Business name (for your PDF)" autocomplete="organization">
 <div class="big" id="totYear">$0</div><p class="biglabel">a year your assistant could help win back, from the sections ticked on</p>
 <div class="kpis">
@@ -829,14 +829,14 @@ function selectBizType(type,opts){
 window.__bizTypes=BIZ_TYPES;
 window.__bizTypeLabel=bizTypeLabel;
 var PRESETS={
- home:{label:'Roofing, HVAC and plumbing',vals:{missed:0.71,value:1500,close:3,recover:5,revJobs:40,revNow:0.5,revTarget:2,revValue:1500,revCalls:3,revClose:3,ahCalls:0.29,ahValue:1500,ahClose:3,ahRecover:5,qCount:20,qValue:3000,qClose:2.5,qLift:0.3,webLeads:20,webHours:4,webValue:1500,webClose:2,webLift:0.5,crmOld:500,crmReach:6,crmReply:1,crmBook:2,crmValue:1500,crmRepeat:1},
- inc:{missed:0.14,reviews:1,voice:0,quotes:1,speed:0,crm:0},},
- dental:{label:'Dental and clinics',vals:{missed:0.86,value:800,close:5,recover:5,revJobs:200,revNow:0.5,revTarget:2,revValue:800,revCalls:6,revClose:5,ahCalls:0.43,ahValue:800,ahClose:5,ahRecover:5,qCount:30,qValue:2000,qClose:4,qLift:0.5,webLeads:40,webHours:4,webValue:800,webClose:3,webLift:0.5,crmOld:2000,crmReach:6,crmReply:0.8,crmBook:2.5,crmValue:400,crmRepeat:2},
- inc:{missed:0.14,reviews:1,voice:0,quotes:1,speed:0,crm:1},},
- salon:{label:'Salon and med spa',vals:{missed:0.86,value:250,close:6,recover:6,revJobs:200,revNow:0.5,revTarget:2.5,revValue:250,revCalls:10,revClose:6,ahCalls:0.43,ahValue:250,ahClose:6,ahRecover:6,qCount:15,qValue:600,qClose:3,qLift:0.5,webLeads:50,webHours:3,webValue:250,webClose:4,webLift:0.8,crmOld:800,crmReach:7,crmReply:1.2,crmBook:3,crmValue:250,crmRepeat:3},
- inc:{missed:0.14,reviews:1,voice:1,quotes:0,speed:0,crm:1},},
- restaurant:{label:'Restaurant',vals:{missed:0.57,value:400,close:5,recover:5,revJobs:600,revNow:0.2,revTarget:1,revValue:120,revCalls:20,revClose:5,ahCalls:0.71,ahValue:400,ahClose:5,ahRecover:5,qCount:10,qValue:1500,qClose:3,qLift:0.5,webLeads:30,webHours:4,webValue:400,webClose:3,webLift:0.5,crmOld:1000,crmReach:6,crmReply:1,crmBook:3,crmValue:80,crmRepeat:3},
- inc:{missed:0.14,reviews:1,voice:1,quotes:1,speed:0,crm:1},}
+ home:{label:'Roofing, HVAC and plumbing',vals:{missed:1,value:1500,close:3,recover:5,revJobs:40,revNow:0.5,revTarget:2,revValue:1500,revCalls:3,revClose:3,ahCalls:1,ahValue:1500,ahClose:3,ahRecover:5,qCount:20,qValue:3000,qClose:2.5,qLift:0.3,webLeads:20,webHours:4,webValue:1500,webClose:2,webLift:0.5,crmOld:500,crmReach:6,crmReply:1,crmBook:2,crmValue:1500,crmRepeat:1},
+ inc:{missed:1,reviews:1,voice:0,quotes:1,speed:0,crm:0},},
+ dental:{label:'Dental and clinics',vals:{missed:1,value:800,close:5,recover:5,revJobs:200,revNow:0.5,revTarget:2,revValue:800,revCalls:6,revClose:5,ahCalls:1,ahValue:800,ahClose:5,ahRecover:5,qCount:30,qValue:2000,qClose:4,qLift:0.5,webLeads:40,webHours:4,webValue:800,webClose:3,webLift:0.5,crmOld:2000,crmReach:6,crmReply:0.8,crmBook:2.5,crmValue:400,crmRepeat:2},
+ inc:{missed:1,reviews:1,voice:0,quotes:1,speed:0,crm:1},},
+ salon:{label:'Salon and med spa',vals:{missed:1,value:250,close:6,recover:6,revJobs:200,revNow:0.5,revTarget:2.5,revValue:250,revCalls:10,revClose:6,ahCalls:1,ahValue:250,ahClose:6,ahRecover:6,qCount:15,qValue:600,qClose:3,qLift:0.5,webLeads:50,webHours:3,webValue:250,webClose:4,webLift:0.8,crmOld:800,crmReach:7,crmReply:1.2,crmBook:3,crmValue:250,crmRepeat:3},
+ inc:{missed:1,reviews:1,voice:1,quotes:0,speed:0,crm:1},},
+ restaurant:{label:'Restaurant',vals:{missed:1,value:400,close:5,recover:5,revJobs:600,revNow:0.2,revTarget:1,revValue:120,revCalls:20,revClose:5,ahCalls:1,ahValue:400,ahClose:5,ahRecover:5,qCount:10,qValue:1500,qClose:3,qLift:0.5,webLeads:30,webHours:4,webValue:400,webClose:3,webLift:0.5,crmOld:1000,crmReach:6,crmReply:1,crmBook:3,crmValue:80,crmRepeat:3},
+ inc:{missed:1,reviews:1,voice:1,quotes:1,speed:0,crm:1},}
 };
 var currentNiche='home';
 function applyPreset(key){
@@ -907,6 +907,19 @@ function applyLock(){
  el('copyBox').style.display=unlocked?'block':'none';
  if(unlocked){el('summaryText').value=summary();el('gateNote').textContent=DEMO?'Demo mode. Breakdown unlocked.':'Unlocked. Your report is ready below.';}
 }
+/* Verify-unlock (Dec 17): land at the very top of the result report
+   with focus on its heading, never mid-page at the gate. Instant
+   scroll first so focus cannot fight a smooth-scroll animation;
+   double rAF so the unlocked layout (result ordered first) has painted. */
+function focusResultTop(){
+ requestAnimationFrame(function(){requestAnimationFrame(function(){
+  window.scrollTo(0,0);
+  var h=el('resultHeading');
+  if(h){try{h.focus({preventScroll:true})}catch(e){h.focus();}}
+  window.scrollTo(0,0);
+ });});
+}
+window.__focusResultTop=focusResultTop;
 var VERIFY_API='https://calc-verify.long-snow-aaab.workers.dev'; // Cloudflare Worker: emails 6 digit code, verifies, saves lead to HighLevel
 if(VERIFY_API){el('gateIntro').textContent='Your result is ready. Enter your name, business name and email, and we email you a 6 digit code. Enter the code to unlock the full breakdown by section. Phone is optional.';el('gateBtn').textContent='Email me a code to unlock';}
 function gateVals(){var ph=el('gatePhone').value.trim();if(ph.replace(/\D/g,'').length<=1)ph='';return{name:el('gateName').value.trim(),business:el('gateBusiness').value.trim(),email:el('gateEmail').value.trim(),phone:ph};}
@@ -925,7 +938,7 @@ function sendCode(){
   if(window.fbq)fbq('track','Lead',{content_name:'Revenue Leak Calculator',content_category:currentNiche});
   el('gateNote').textContent='Code verification is being set up. For now this opens your email app with your numbers filled in. Press send there and your breakdown unlocks. Nothing is captured until you send that email.';
   location.href='mailto:contact@lobsangsolutions.com?subject='+encodeURIComponent('My revenue leak breakdown')+'&body='+encodeURIComponent(body);
-  unlocked=true;try{sessionStorage.setItem('calcUnlocked','1')}catch(e){}applyLock();return;
+  unlocked=true;try{sessionStorage.setItem('calcUnlocked','1')}catch(e){}applyLock();focusResultTop();return;
  }
  el('gateBtn').disabled=true;el('resendBtn').disabled=true;el('gateNote').textContent='Sending your code...';
  fetch(VERIFY_API+'/send-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:g.name,business:g.business,email:g.email,phone:g.phone,lang:(typeof lang!=='undefined'&&lang==='es')?'es':'en',niche:bizTypeLabel(),answers:summary(),monthlyLeak:monthlyLeak()})})
@@ -945,7 +958,7 @@ el('verifyBtn').addEventListener('click',function(){
  .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d}})})
  .then(function(x){el('verifyBtn').disabled=false;
    if(x.ok&&x.d.verified){if(window.fbq)fbq('track','Lead',{content_name:'Revenue Leak Calculator',content_category:currentNiche});
-     unlocked=true;try{sessionStorage.setItem('calcUnlocked','1')}catch(e){}el('codeRow').style.display='none';applyLock();refreshGetStarted();}
+     unlocked=true;try{sessionStorage.setItem('calcUnlocked','1')}catch(e){}el('codeRow').style.display='none';applyLock();refreshGetStarted();focusResultTop();}
    else el('gateNote').textContent=(x.d&&x.d.error)||'That code did not match. Try again.';})
  .catch(function(){el('verifyBtn').disabled=false;el('gateNote').textContent='Could not reach the verification service. Try again in a minute.';});
 });
@@ -1422,7 +1435,7 @@ document.querySelectorAll('.trackPick').forEach(function(c){c.addEventListener('
 el('pickEverything')&&el('pickEverything').addEventListener('click',function(){setTracks(TRACKS.slice());if(!DEMO)showStep(1);});
 /* missed per month sync */
 function syncMissedMonth(fromMonth){
- if(fromMonth){var m=parseFloat(el('missedMonthNum').value);if(isFinite(m)){el('missedNum').value=Math.round(m/30*100)/100;clampSubsets();}}
+ if(fromMonth){var m=parseFloat(el('missedMonthNum').value);if(isFinite(m)){el('missedNum').value=Math.round(m/30);clampSubsets();}}
  else{el('missedMonthNum').value=Math.round(capByTotal('missed')*30);}
  calc();
 }
