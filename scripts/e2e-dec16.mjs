@@ -78,13 +78,13 @@ const TEXT = {
     next: 'Next', seeResult: 'Get your free result', picker: 'What do you want to check?',
     crew: 'How many people are on your crew', calls: 'How many calls do you get on an average day?',
     missed: 'how many do you miss', gate: 'Email me a code to unlock',
-    book: 'Book your free setup', startPilot: 'Start my free pilot', pilot: '$495',
+    book: 'Book free setup', startPilot: 'Start my free pilot', pilot: '$495',
   },
   es: {
     next: 'Siguiente', seeResult: 'Ver mi resultado gratis', picker: '¿Qué quiere revisar?',
     crew: '¿Cuántas personas hay en su equipo', calls: '¿Cuántas llamadas recibe en un día promedio?',
     missed: '¿cuántas pierde', gate: 'Enviarme un código para desbloquear',
-    book: 'Reserve su configuración gratuita', startPilot: 'Empezar mi piloto gratis', pilot: '$495',
+    book: 'Reservar configuración gratuita', startPilot: 'Empezar mi piloto gratis', pilot: '$495',
   },
 };
 
@@ -181,8 +181,8 @@ try {
       await page.fill('#calc-gate-code', '123456');
       await page.click('.calc-primary');
       await page.waitForSelector('.calc-book', { timeout: 5000 }).catch(() => {});
-      const book = page.locator('.calc-book');
-      check(`${tag} result unlocked`, (await book.count()) === 1);
+      const book = page.locator('.calc-book-alt');
+      check(`${tag} result unlocked`, (await book.count()) === 1 && (await page.locator('.calc-book').count()) === 2);
       if ((await book.count()) === 1) {
         // Pilot signup draft not approved for live (PILOT_SIGNUP_LIVE=false):
         // primary result CTA is Book your free setup, no pilot-signup link.

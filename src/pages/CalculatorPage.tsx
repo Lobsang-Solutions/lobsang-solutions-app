@@ -201,7 +201,7 @@ const STR = {
     gateBtn: 'Email me a code to unlock',
     gateError: 'Please add your name, business name and a valid email. Phone is optional.',
     gateHonest: 'We use your email only to follow up on your numbers. No spam.',
-    gateCode: '6 digit code', gateVerifyBtn: 'Unlock my breakdown', gateResend: 'Send a new code',
+    gateCode: '6 digit code', gateVerifyBtn: 'Unlock my breakdown', gateResend: "Didn't get it? Send a new code",
     gateSending: 'Sending your code...', gateChecking: 'Checking your code...',
     gateCodeSent: 'Code sent. Enter it below. It expires in 10 minutes.',
     gateCodeError: 'Enter the 6 digit code from your email.',
@@ -338,7 +338,7 @@ const STR = {
     gateBtn: 'Enviarme un código para desbloquear',
     gateError: 'Agregue su nombre, nombre de su negocio y un correo válido. El teléfono es opcional.',
     gateHonest: 'Usamos su correo solo para dar seguimiento a sus números. Sin spam.',
-    gateCode: 'Código de 6 dígitos', gateVerifyBtn: 'Desbloquear mi detalle', gateResend: 'Enviar un código nuevo',
+    gateCode: 'Código de 6 dígitos', gateVerifyBtn: 'Desbloquear mi detalle', gateResend: '¿No lo recibió? Enviar un código nuevo',
     gateSending: 'Enviando su código...', gateChecking: 'Revisando su código...',
     gateCodeSent: 'Código enviado. Escríbalo abajo. Vence en 10 minutos.',
     gateCodeError: 'Escriba el código de 6 dígitos de su correo.',
@@ -1677,7 +1677,7 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
               />
             </label>
             <button type="button" className="calc-primary" onClick={verifyGate} disabled={gateBusy}>{t.gateVerifyBtn}</button>
-            <button type="button" className="calc-secondary" onClick={submitGate} disabled={gateBusy}>{t.gateResend}</button>
+            <p className="calc-resend-wrap"><button type="button" className="calc-resend-link" onClick={submitGate} disabled={gateBusy}>{t.gateResend}</button></p>
           </>
         )}
         <p className="calc-small">{t.gateHonest}</p>
@@ -1720,11 +1720,9 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
               {ranking.rows.map((row, idx) => (
                 <div className={`calc-bar${idx === 0 ? ' calc-bar-top' : ''}`} key={row.track}>
                   <div className="calc-bar-label">
-                    <span>
-                      {idx + 1}. {TRACK_INFO[row.track].label[lang]}
-                      {idx === 0 && <span className="calc-start-badge">{t.startHere}</span>}
-                    </span>
-                    <span>{money(row.amount)} {t.perMo} · {Math.round(row.pct)}%</span>
+                    <span className="calc-bar-name">{idx + 1}. {TRACK_INFO[row.track].label[lang]}</span>
+                    {idx === 0 && <span className="calc-start-badge">{t.startHere}</span>}
+                    <span className="calc-bar-amt">{money(row.amount)} {t.perMo} · {Math.round(row.pct)}%</span>
                   </div>
                   <div className="calc-bar-track" role="img" aria-label={`${TRACK_INFO[row.track].label[lang]}: ${money(row.amount)} ${t.perMo}, ${Math.round(row.pct)}% ${t.ofTotal}`}>
                     <div className="calc-bar-fill" style={{ width: `${Math.max(3, maxBar ? (row.amount / maxBar) * 100 : 0)}%` }} />

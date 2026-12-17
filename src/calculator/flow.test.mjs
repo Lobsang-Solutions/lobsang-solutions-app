@@ -115,6 +115,11 @@ check('gate wording honest about email code in EN and ES, teaser has no numbers'
   assert.match(src, /We use your email only to follow up on your numbers\. No spam\./);
   assert.match(src, /Usamos su correo solo para dar seguimiento a sus números\. Sin spam\./);
   assert.doesNotMatch(src, /Which email should we send it to\? Just fill this form/);
+  // After code sent: email-code button gone (form stage only), resend is a small link.
+  assert.match(src, /gateStage === 'form' \? \(\s*<button[^>]*>\{t\.gateBtn\}<\/button>/);
+  assert.match(src, /className="calc-resend-link"[^>]*>\{t\.gateResend\}/);
+  assert.match(src, /Didn't get it\? Send a new code/);
+  assert.match(src, /¿No lo recibió\? Enviar un código nuevo/);
   // No leak numbers pre-gate: rows/ads/break-even/print all guarded.
   assert.match(src, /showResult \? \(\s*<div className="calc-rows"/);
   assert.match(src, /showResult && adsLine\(\)/);
@@ -123,9 +128,9 @@ check('gate wording honest about email code in EN and ES, teaser has no numbers'
 
 check('result CTA exact EN, full ES equivalent, ES free result', () => {
   const src = read('src/pages/CalculatorPage.tsx');
-  assert.match(src, /book: 'Book your free setup',/);
+  assert.match(src, /book: 'Book free setup',/);
   assert.match(src, /bookFree: 'Book your free setup',/);
-  assert.match(src, /book: 'Reserve su configuración gratuita',/);
+  assert.match(src, /book: 'Reservar configuración gratuita',/);
   assert.match(src, /seeResult: 'Ver mi resultado gratis',/);
   assert.doesNotMatch(src, /Reservar mi llamada gratuita de prueba/);
   assert.match(src, /Un mes cuenta como 30 días\./);
