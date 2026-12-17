@@ -398,8 +398,8 @@ body.unlocked.calc-result-step #gate{border:none;padding:8px 0;margin-bottom:8px
 <div class="layout"><div>
 <section class="card sec" id="missed">
 <div class="sechead"><h2>1. Missed calls<span class="coveredBadge">Covered, lower priority</span></h2><label class="inc"><input type="checkbox" id="inc-missed" checked> Include in total</label></div>
-<div class="field"><label for="totalCallsNum">How many calls do you get on an average day?<span class="num"><input id="totalCallsNum" type="number" min="0" step="1" value="10" inputmode="numeric"></span></label></div><div class="field"><label for="missedRange">Out of those, how many do you miss on an average day?<span class="num"><input id="missedNum" type="number" min="0" step="0.5" value="1" inputmode="decimal"></span></label>
-<input id="missedRange" type="range" min="0" max="10" step="0.5" value="1"><div class="scale"><span>0</span><span>10</span></div></div><input id="missedMonthNum" type="hidden" value="30">
+<div class="field"><label for="totalCallsNum">How many calls do you get on an average day?<span class="num"><input id="totalCallsNum" type="number" min="0" step="1" value="10" inputmode="numeric"></span></label></div><div class="field"><label for="missedRange">Out of those, how many do you miss on an average day?<span class="num"><input id="missedNum" type="number" min="0" step="0.5" max="10" value="1" inputmode="decimal"></span></label>
+<input id="missedRange" type="range" min="0" max="10" step="0.5" value="1" aria-valuemax="10"><div class="scale"><span>0</span><span id="missedScaleMax">Max 10</span></div></div><input id="missedMonthNum" type="hidden" value="30">
 <div class="field"><label for="valueRange">What is your average job worth?<span class="num"><input id="valueNum" type="text" value="1500" data-money="1" inputmode="decimal" autocomplete="off" placeholder="$0.00" aria-label="Amount in dollars"></span></label>
 <input id="valueRange" type="range" min="0" max="10000" step="10" value="1500"><div class="scale"><span>$0</span><span>$10,000</span></div></div><div class="field"><label for="closeRange">When you answer, how many out of 10 callers book?<span class="num"><input id="closeNum" type="number" min="0" step="0.5" max="10" value="3" inputmode="decimal"> / 10</span></label>
 <input id="closeRange" type="range" min="0" max="10" step="0.5" value="3"><div class="scale"><span>0</span><span>10</span></div></div><div class="field"><label for="recoverRange">Out of 10 missed calls, how many could your assistant save?<span class="num"><input id="recoverNum" type="number" min="0" step="0.5" max="10" value="5" inputmode="decimal"> / 10</span></label>
@@ -415,8 +415,8 @@ body.unlocked.calc-result-step #gate{border:none;padding:8px 0;margin-bottom:8px
 <input id="revCloseRange" type="range" min="0" max="10" step="0.5" value="3"><div class="scale"><span>0</span><span>10</span></div></div>
 <div class="sresult"><div class="srow"><span>New reviews now</span><b id="revNowCount">-</b></div><div class="srow"><span>New reviews with automation</span><b id="revTargetCount">-</b></div><div class="srow"><span>Extra jobs (estimate)</span><b id="revExtraJobs">-</b></div><div class="srow"><span>Extra revenue (estimate)</span><b id="revGain">-</b></div></div><p class="small">Estimate only. More recent reviews help you get picked on Google, but the extra calls number is yours to set. Keep it low and judge the pilot by real calls.</p></section><section class="card sec" id="voice">
 <div class="sechead"><h2>3. After hours voice assistant<span class="coveredBadge">Covered, lower priority</span></h2><label class="inc"><input type="checkbox" id="inc-voice"> Include in total</label></div>
-<div class="field"><label for="ahCallsRange">How many calls do you get after hours on an average day?<span class="num"><input id="ahCallsNum" type="number" min="0" step="0.5" value="0.5" inputmode="decimal"></span></label>
-<input id="ahCallsRange" type="range" min="0" max="10" step="0.5" value="0.5"><div class="scale"><span>0</span><span>10</span></div></div><div class="field"><label for="ahValueRange">What is your average job worth?<span class="num"><input id="ahValueNum" type="text" value="1500" data-money="1" inputmode="decimal" autocomplete="off" placeholder="$0.00" aria-label="Amount in dollars"></span></label>
+<div class="field"><label for="ahCallsRange">How many calls do you get after hours on an average day?<span class="num"><input id="ahCallsNum" type="number" min="0" step="0.5" max="10" value="0.5" inputmode="decimal"></span></label>
+<input id="ahCallsRange" type="range" min="0" max="10" step="0.5" value="0.5" aria-valuemax="10"><div class="scale"><span>0</span><span id="ahCallsScaleMax">Max 10</span></div></div><div class="field"><label for="ahValueRange">What is your average job worth?<span class="num"><input id="ahValueNum" type="text" value="1500" data-money="1" inputmode="decimal" autocomplete="off" placeholder="$0.00" aria-label="Amount in dollars"></span></label>
 <input id="ahValueRange" type="range" min="100" max="10000" step="50" value="1500"><div class="scale"><span>$100</span><span>$10,000</span></div></div><div class="field"><label for="ahCloseRange">When you answer, how many out of 10 callers book?<span class="num"><input id="ahCloseNum" type="number" min="0" step="0.5" max="10" value="3" inputmode="decimal"> / 10</span></label>
 <input id="ahCloseRange" type="range" min="0" max="10" step="0.5" value="3"><div class="scale"><span>0</span><span>10</span></div></div><div class="field"><label for="ahRecoverRange">Out of 10 after-hours calls, how many could your assistant save?<span class="num"><input id="ahRecoverNum" type="number" min="0" step="0.5" max="10" value="5" inputmode="decimal"> / 10</span></label>
 <input id="ahRecoverRange" type="range" min="0" max="10" step="0.5" value="5"><div class="scale"><span>0</span><span>10</span></div></div>
@@ -426,7 +426,7 @@ body.unlocked.calc-result-step #gate{border:none;padding:8px 0;margin-bottom:8px
 <input id="qCountRange" type="range" min="0" max="100" step="1" value="20"><div class="scale"><span>0</span><span>100</span></div></div><div class="field"><label for="qValueRange">What is your average quote worth?<span class="num"><input id="qValueNum" type="text" value="3000" data-money="1" inputmode="decimal" autocomplete="off" placeholder="$0.00" aria-label="Amount in dollars"></span></label>
 <input id="qValueRange" type="range" min="100" max="20000" step="100" value="3000"><div class="scale"><span>$100</span><span>$20,000</span></div></div><div class="field"><label for="qCloseRange">Out of 10 quotes, how many do you win now?<span class="num"><input id="qCloseNum" type="number" min="0" step="0.5" max="10" value="2.5" inputmode="decimal"> / 10</span></label>
 <input id="qCloseRange" type="range" min="0" max="10" step="0.5" value="2.5"><div class="scale"><span>0</span><span>10</span></div></div><div class="field"><label for="qLiftRange">With steady follow-up, how many extra quotes out of 10 would you win?<span class="num"><input id="qLiftNum" type="number" min="0" step="0.5" max="10" value="0.3" inputmode="decimal"> / 10</span></label>
-<input id="qLiftRange" type="range" min="0" max="10" step="0.5" value="0.3"><div class="scale"><span>0</span><span>10</span></div></div>
+<input id="qLiftRange" type="range" min="0" max="10" step="0.5" value="0.3" aria-valuemax="10"><div class="scale"><span>0</span><span id="qLiftScaleMax">Max 7.5</span></div></div>
 <div class="sresult"><div class="srow"><span>Quotes won now</span><b id="qWonNow">-</b></div><div class="srow"><span>Extra jobs won (estimate)</span><b id="qExtraJobs">-</b></div><div class="srow"><span>Extra revenue (estimate)</span><b id="qGain">-</b></div></div><p class="small">Estimate only. Follow up texts and emails go out for you until the customer says yes or no. Old quotes and old leads can be worked the same way.</p></section><section class="card sec" id="speed">
 <div class="sechead"><h2>5. Speed to lead and website chat<span class="coveredBadge">Covered, lower priority</span></h2><label class="inc"><input type="checkbox" id="inc-speed"> Include in total</label></div><div class="branchGate" id="speedGate"><p data-en="Do you get website, Google or ad leads?" data-es="¿Recibe contactos de su sitio web, Google o anuncios?">Do you get website, Google or ad leads?</p><div class="segOpts">
 <label><input type="radio" name="speedHasLeads" value="yes"><span data-en="Yes" data-es="Sí">Yes</span></label>
@@ -436,7 +436,7 @@ body.unlocked.calc-result-step #gate{border:none;padding:8px 0;margin-bottom:8px
 <input id="webHoursRange" type="range" min="0" max="48" step="1" value="4"><div class="scale"><span>0</span><span>48</span></div></div><div class="field"><label for="webValueRange">What is your average job worth?<span class="num"><input id="webValueNum" type="text" value="1500" data-money="1" inputmode="decimal" autocomplete="off" placeholder="$0.00" aria-label="Amount in dollars"></span></label>
 <input id="webValueRange" type="range" min="100" max="10000" step="50" value="1500"><div class="scale"><span>$100</span><span>$10,000</span></div></div><div class="field"><label for="webCloseRange">Out of 10 leads, how many do you win now?<span class="num"><input id="webCloseNum" type="number" min="0" step="0.5" max="10" value="2" inputmode="decimal"> / 10</span></label>
 <input id="webCloseRange" type="range" min="0" max="10" step="0.5" value="2"><div class="scale"><span>0</span><span>10</span></div></div><div class="field"><label for="webLiftRange">Replying in under a minute, how many extra leads out of 10 would you win?<span class="num"><input id="webLiftNum" type="number" min="0" step="0.5" max="10" value="0.5" inputmode="decimal"> / 10</span></label>
-<input id="webLiftRange" type="range" min="0" max="10" step="0.5" value="0.5"><div class="scale"><span>0</span><span>10</span></div></div>
+<input id="webLiftRange" type="range" min="0" max="10" step="0.5" value="0.5" aria-valuemax="10"><div class="scale"><span>0</span><span id="webLiftScaleMax">Max 8</span></div></div>
 <div class="sresult"><div class="srow"><span>Jobs won now</span><b id="webWonNow">-</b></div><div class="srow"><span>Extra jobs won (estimate)</span><b id="webExtraJobs">-</b></div><div class="srow"><span>Extra revenue (estimate)</span><b id="webGain">-</b></div></div><p class="small">Estimate only. The first shop to reply usually gets the job. Your assistant replies right away, day or night, and books the call.</p></section><section class="card sec" id="crm">
 <div class="sechead"><h2>6. Database Reactivation<span class="coveredBadge">Covered, lower priority</span></h2><label class="inc"><input type="checkbox" id="inc-crm"> Include in total</label></div><div class="branchGate" id="crmGate"><p data-en="Do you have a list of old customers or leads?" data-es="¿Tiene una lista de clientes o contactos anteriores?">Do you have a list of old customers or leads?</p><div class="segOpts">
 <label><input type="radio" name="crmHasList" value="yes"><span data-en="Yes" data-es="Sí">Yes</span></label>
@@ -514,14 +514,93 @@ function money(n){if(!isFinite(n))n=0;var r=Math.round(Math.abs(n));return (n<0&
 function cnt(n){if(!isFinite(n))n=0;return (Math.round(n*10)/10).toLocaleString('en-US',{maximumFractionDigits:1})}
 function v(id){var n=parseFloat(String(el(id+'Num').value).replace(/[$,\s]/g,''));return isFinite(n)&&n>0?Math.min(n,10000000):0}
 function pct(id){return Math.min(v(id),10)/10}
+/* Subset clamps (Dec 16): a part can never exceed its whole.
+   missed/day and after-hours/day <= total calls/day; ads missed <=
+   ads leads; extra lift out of 10 <= 10 minus current close rate;
+   every out-of-10 answer <= 10. Slider max, number max,
+   aria-valuemax and the scale max label all follow the parent. */
+var OUT10=['close','recover','revNow','revTarget','revClose','ahClose','ahRecover','qClose','webClose','crmReach','crmReply','crmBook','crmRepeat'];
+var totalTouched=false,pendingRestore={};
+function parseNumInput(e){if(!e||String(e.value).trim()==='')return null;var n=parseFloat(String(e.value).replace(/[$,\s]/g,''));return isFinite(n)?n:null}
+function fmtMax(n){return (Math.round(n*100)/100).toLocaleString('en-US',{maximumFractionDigits:2})}
+function setRangeMax(id,max){var r=el(id+'Range'),numEl=el(id+'Num');max=Math.max(0,max);
+ if(r){r.max=max;r.setAttribute('aria-valuemax',max)}
+ if(numEl)numEl.max=max;
+ var lab=el(id+'ScaleMax');if(lab)lab.textContent=(calcLangEs()?'M\u00e1x. ':'Max ')+fmtMax(max);}
+function clampChild(id,max,commit){var numEl=el(id+'Num'),r=el(id+'Range');if(!numEl)return null;
+ setRangeMax(id,max);var n=parseNumInput(numEl);
+ if(n===null){if(commit){numEl.value='0';if(r)r.value=0;return 0}if(r)r.value=0;return null}
+ var c=Math.max(0,Math.min(max,n));
+ if(c!==n)numEl.value=fmtMax(c);
+ if(r)r.value=c;
+ return c;}
+/* Parent-driven clamp with typing protection: lowering a parent
+   (e.g. total 4 -> typing 25 passes through 2) clamps the child
+   right away, but raising the parent again before blur/change
+   restores the child up to its pre-clamp value. Commit clears it. */
+function clampFromParent(id,max,fromParent,commit){
+ var before=parseNumInput(el(id+'Num'));
+ var c=clampChild(id,max,commit);
+ if(fromParent){
+  if(before!==null&&c!==null&&c<before&&pendingRestore[id]===undefined)pendingRestore[id]=before;
+  else if(pendingRestore[id]!==undefined&&c!==null){
+   var restore=Math.min(pendingRestore[id],Math.max(0,max));
+   if(restore>c){el(id+'Num').value=fmtMax(restore);var r=el(id+'Range');if(r)r.value=restore;c=restore;}
+   if(restore>=pendingRestore[id])delete pendingRestore[id];
+  }
+ }
+ if(commit)delete pendingRestore[id];
+ return c;}
+function clampSubsets(fromParent,commit){
+ OUT10.forEach(function(id){clampChild(id,10,commit)});
+ [['qLift','qClose'],['webLift','webClose']].forEach(function(pair){
+  var close=parseNumInput(el(pair[1]+'Num'));
+  var max=10-Math.max(0,Math.min(10,close===null?0:close));
+  clampFromParent(pair[0],max,fromParent===pair[1],commit);});
+ var totalEl=el('totalCallsNum'),total=parseNumInput(totalEl);
+ if(total===null&&commit&&totalEl){totalEl.value='0';total=0}
+ if(total!==null){
+  if(total<0){if(commit){totalEl.value='0'}total=0}
+  /* After-hours without the missed track: the total-calls question
+     was never asked, so a typed after-hours number above the
+     segment default raises the (unanswered) total floor instead of
+     being crushed by a cap the user never saw. Invariant holds. */
+  var ah=parseNumInput(el('ahCallsNum'));
+  var missedPicked=window.__selectedTracks&&window.__selectedTracks.indexOf('missed')>=0;
+  if(!totalTouched&&!missedPicked&&ah!==null&&ah>total){total=ah;totalEl.value=fmtMax(total);}
+  ['missed','ahCalls'].forEach(function(id){
+   clampFromParent(id,total,fromParent==='totalCalls',commit);});
+  if(el('missedMonthNum'))el('missedMonthNum').value=Math.round((parseNumInput(el('missedNum'))||0)*30);
+ }
+ var leadsEl=el('adsLeads'),missedEl=el('adsMissed'),leads=parseNumInput(leadsEl);
+ if(leads!==null&&leads<0){if(commit)leadsEl.value='0';leads=0}
+ if(leads!==null||(commit&&parseNumInput(missedEl)!==null)){
+  var adsMax=leads===null?0:leads;
+  if(missedEl){missedEl.max=adsMax;missedEl.setAttribute('aria-valuemax',adsMax);
+   var before=parseNumInput(missedEl);
+   if(before!==null){
+    var c=Math.max(0,Math.min(adsMax,before));
+    if(fromParent==='adsLeads'&&pendingRestore.adsMissed!==undefined){
+     var restore=Math.min(pendingRestore.adsMissed,adsMax);
+     if(restore>c)c=restore;
+     if(restore>=pendingRestore.adsMissed)delete pendingRestore.adsMissed;}
+    if(c!==before||c!==parseNumInput(missedEl))missedEl.value=fmtMax(c);
+    if(fromParent==='adsLeads'&&before>c&&pendingRestore.adsMissed===undefined)pendingRestore.adsMissed=before;
+   }}
+  if(commit)delete pendingRestore.adsMissed;
+ }
+}
+window.__clampSubsets=clampSubsets;
+function capByTotal(id){var t=parseNumInput(el('totalCallsNum'));var n=v(id);
+ return t===null?n:Math.min(n,Math.max(0,t))}
 var ids=['missed','value','close','recover','revJobs','revNow','revTarget','revValue','revCalls','revClose','ahCalls','ahValue','ahClose','ahRecover','qCount','qValue','qClose','qLift','webLeads','webHours','webValue','webClose','webLift','crmOld','crmReach','crmReply','crmBook','crmValue','crmRepeat'];
 function calcLangEs(){try{var q=new URLSearchParams(location.search);var s=q.get('lang')||localStorage.getItem('lobsang-lang')||((navigator.language||'en').toLowerCase().indexOf('es')===0?'es':'en');return String(s).toLowerCase()==='es'}catch(e){return false}}
 function updateGateTeaser(tot){var g=el('gateTeaser');if(!g)return;var es=calcLangEs();
  g.textContent=tot>0?(es?'Su pérdida mensual está lista. Contamos un mes de 30 días con los números que escribió. Desbloquee abajo el detalle completo por sección.':'Your monthly leak is ready. We counted a 30-day month from the numbers you entered. Unlock the full breakdown by section below.')
  :(es?'No encontramos una pérdida mensual en lo que revisó, contando un mes de 30 días. Igual puede desbloquear abajo el detalle completo.':'We did not find a monthly leak in what you checked, based on a 30-day month. You can still unlock the full breakdown below.');}
 function calc(){
- var mM=v('missed')*30,mJobs=mM*pct('close'),mLeak=mJobs*v('value'),mGain=mLeak*pct('recover');
- el('missedCount').textContent=cnt(mM)+' / month, '+cnt(v('missed')*365)+' / year';if(el('missedGross'))el('missedGross').textContent=money(mM*v('value'))+' / month';
+ var mM=capByTotal('missed')*30,mJobs=mM*pct('close'),mLeak=mJobs*v('value'),mGain=mLeak*pct('recover');
+ el('missedCount').textContent=cnt(mM)+' / month, '+cnt(capByTotal('missed')*365)+' / year';if(el('missedGross'))el('missedGross').textContent=money(mM*v('value'))+' / month';
  el('missedJobs').textContent=cnt(mJobs)+' / month';
  el('missedLeak').textContent=money(mLeak)+' / month, '+money(mLeak*12)+' / year';
  el('missedGain').textContent=money(mGain)+' / month';
@@ -530,7 +609,7 @@ function calc(){
  el('revTargetCount').textContent=cnt(rTgt)+' / month (+'+cnt(Math.max(rTgt-rNow,0))+')';
  el('revExtraJobs').textContent=cnt(rJobs)+' / month';
  el('revGain').textContent=money(rGain)+' / month, '+money(rGain*12)+' / year';
- var aM=v('ahCalls')*30,aJobs=aM*pct('ahClose'),aLeak=aJobs*v('ahValue'),aGain=aLeak*pct('ahRecover');
+ var aM=capByTotal('ahCalls')*30,aJobs=aM*pct('ahClose'),aLeak=aJobs*v('ahValue'),aGain=aLeak*pct('ahRecover');
  el('ahCount').textContent=cnt(aM)+' / month';if(el('ahGross'))el('ahGross').textContent=money(aM*v('ahValue'))+' / month';
  el('ahJobs').textContent=cnt(aJobs)+' / month';
  el('ahLeak').textContent=money(aLeak)+' / month, '+money(aLeak*12)+' / year';
@@ -580,6 +659,23 @@ ids.forEach(function(id){
  el(id+'Num').addEventListener('input',function(){var n=parseFloat(String(el(id+'Num').value).replace(/[$,\s]/g,''));if(isFinite(n)){var r=el(id+'Range');r.value=Math.max(parseFloat(r.min),Math.min(parseFloat(r.max),n))}calc()});
 });
 ['missed','reviews','voice','quotes','speed','crm'].forEach(function(k){el('inc-'+k).addEventListener('change',calc)});
+/* Subset clamp wiring: parents clamp children on input (with
+   typing restore), children clamp to their parent on input, and
+   change/blur commits (blank parent = 0, negatives = 0). */
+(function(){
+ function on(id,parent){
+  var e=el(id);if(!e)return;
+  e.addEventListener('input',function(){clampSubsets(parent,false);calc()});
+  e.addEventListener('change',function(){clampSubsets(parent,true);calc()});
+  e.addEventListener('blur',function(){clampSubsets(parent,true);calc()});
+ }
+ var t=el('totalCallsNum');
+ if(t)t.addEventListener('input',function(){totalTouched=true});
+ on('totalCallsNum','totalCalls');
+ on('adsLeads','adsLeads');on('adsMissed',null);
+ ['missedNum','missedRange','ahCallsNum','ahCallsRange','qLiftNum','qLiftRange','webLiftNum','webLiftRange'].forEach(function(id){on(id,null)});
+ OUT10.forEach(function(id){on(id+'Num',id);on(id+'Range',id)});
+})();
 /* Searchable business types (Dec 16): every major home service plus
    health, beauty and other local businesses. Each type maps to one of
    the four calculator presets for defaults/terms; the chosen type
@@ -744,9 +840,10 @@ var PRESETS={
 };
 var currentNiche='home';
 function applyPreset(key){
- var pr=PRESETS[key];if(!pr)return;if(key===currentNiche&&window.__presetApplied){calc();return;}currentNiche=key;window.__presetApplied=true;
+ var pr=PRESETS[key];if(!pr)return;if(key===currentNiche&&window.__presetApplied){clampSubsets();calc();return;}currentNiche=key;window.__presetApplied=true;
  for(var id in pr.vals){el(id+'Num').value=pr.vals[id];var r=el(id+'Range');r.value=Math.max(parseFloat(r.min),Math.min(parseFloat(r.max),pr.vals[id]));}
  for(var k in pr.inc)el('inc-'+k).checked=!!pr.inc[k];
+ clampSubsets();
  calc();
  renderBizTypes();
 }
@@ -793,7 +890,13 @@ function summary(){
  if(window.__segmentLine)lines.push(window.__segmentLine);
  lines.push('Tracks checked: '+((window.__selectedTracks||[]).join(', ')||'everything'));
  lines.push('Business type: '+bizTypeLabel());
- var inp=[];ids.forEach(function(id){inp.push(id+'='+String(el(id+'Num').value).replace(/[$,]/g,''))});lines.push('Calculator answers: '+inp.join(', '));
+ var inp=['totalCalls='+fmtMax(Math.max(0,parseNumInput(el('totalCallsNum'))||0))];
+ ids.forEach(function(id){var n=parseNumInput(el(id+'Num'));n=n===null?0:Math.max(0,n);
+  if(id==='missed'||id==='ahCalls')n=capByTotal(id);
+  else if(OUT10.indexOf(id)>=0)n=Math.min(10,n);
+  else if(id==='qLift')n=Math.min(n,Math.max(0,10-Math.min(10,v('qClose'))));
+  else if(id==='webLift')n=Math.min(n,Math.max(0,10-Math.min(10,v('webClose'))));
+  inp.push(id+'='+fmtMax(n))});lines.push('Calculator answers: '+inp.join(', '));
  ['missed','reviews','voice','quotes','speed','crm'].forEach(function(k){lines.push('Included '+k+': '+(el('inc-'+k).checked?'yes':'no'))});
  lines.push('Free 30 day pilot, then $495 a month. Book: https://lobsangsolutions.com/discovery-call');
  return lines.join('\n');
@@ -1139,7 +1242,7 @@ el('stepBack').addEventListener('click',function(e){e.preventDefault();
  if(curStep<=0)return;
  pendingSub='last';
  if(stepPos>0)history.back();else showStep(curStep-1);});
-el('stepNext').addEventListener('click',function(e){e.preventDefault();
+el('stepNext').addEventListener('click',function(e){e.preventDefault();clampSubsets(null,true);calc();
  if(curStep===0&&curSub===0&&!selectedTracks.length){el('pickerError').textContent='Pick at least one to check.';var f=document.querySelector('.trackPick');if(f)f.focus();return;}
  el('pickerError').textContent='';
  var blocks=stepBlocks(stepEls[curStep]);
@@ -1250,9 +1353,16 @@ document.querySelectorAll('#quizStep input,#quizStep select').forEach(function(n
 function saveState(){
  try{
   var st={niche:currentNiche,bizType:currentBizType,step:curStep,sub:curSub,subMap:subMap,vals:{},inc:{},quiz:{},
-   tracks:selectedTracks.slice(),ads:{spend:String(el('adsSpend').value).replace(/[$,]/g,''),leads:el('adsLeads').value,missed:el('adsMissed').value,cap:el('adsCapture').value},
+   tracks:selectedTracks.slice(),totalCalls:el('totalCallsNum').value,ads:{spend:String(el('adsSpend').value).replace(/[$,]/g,''),leads:el('adsLeads').value,missed:(function(){var a=adsNums();return el('adsMissed').value===''? '':String(a.missed)})(),cap:el('adsCapture').value},
    biz:el('gateBusiness').value||el('printBusiness').value};
-  ids.forEach(function(id){st.vals[id]=String(el(id+'Num').value).replace(/[$,]/g,'')});
+  ids.forEach(function(id){var n=parseNumInput(el(id+'Num'));
+   if(n!==null){n=Math.max(0,n);
+    if(id==='missed'||id==='ahCalls')n=capByTotal(id);
+    else if(OUT10.indexOf(id)>=0)n=Math.min(10,n);
+    else if(id==='qLift')n=Math.min(n,Math.max(0,10-Math.min(10,v('qClose'))));
+    else if(id==='webLift')n=Math.min(n,Math.max(0,10-Math.min(10,v('webClose'))));
+    st.vals[id]=fmtMax(n);}
+   else st.vals[id]=String(el(id+'Num').value).replace(/[$,]/g,'');});
   ['missed','reviews','voice','quotes','speed','crm'].forEach(function(k){st.inc[k]=el('inc-'+k).checked;st.quiz[k]=quizVal(k)});
   sessionStorage.setItem('calcState',JSON.stringify(st));
  }catch(e){}
@@ -1285,6 +1395,12 @@ function restoreState(){
   document.querySelectorAll('input[name="q-'+k+'"]').forEach(function(r){r.checked=r.value===st.quiz[k]});});
  if(st.ads){el('adsSpend').value=st.ads.spend||'';el('adsLeads').value=st.ads.leads||'';
   el('adsMissed').value=st.ads.missed||'';el('adsCapture').value=st.ads.cap||'';}
+ if(st.totalCalls!==undefined&&st.totalCalls!==null&&st.totalCalls!==''){
+  el('totalCallsNum').value=st.totalCalls;totalTouched=true;}
+ else{/* old saved state had no total: floor it at the saved parts
+   so restored answers are preserved, then clamp as usual */
+  el('totalCallsNum').value=fmtMax(Math.max(10,parseNumInput(el('missedNum'))||0,parseNumInput(el('ahCallsNum'))||0));}
+ clampSubsets(null,true);
  if(st.tracks&&st.tracks.length&&!_quiz)setTracks(st.tracks);
  applyQuiz();
  if(st.inc)['missed','reviews','voice','quotes','speed','crm'].forEach(function(k){if(k in st.inc)el('inc-'+k).checked=!!st.inc[k]});
@@ -1306,8 +1422,8 @@ document.querySelectorAll('.trackPick').forEach(function(c){c.addEventListener('
 el('pickEverything')&&el('pickEverything').addEventListener('click',function(){setTracks(TRACKS.slice());if(!DEMO)showStep(1);});
 /* missed per month sync */
 function syncMissedMonth(fromMonth){
- if(fromMonth){var m=parseFloat(el('missedMonthNum').value);if(isFinite(m)){el('missedNum').value=Math.round(m/30*100)/100;el('missedRange').value=Math.min(10,m/30);}}
- else{el('missedMonthNum').value=Math.round(v('missed')*30);}
+ if(fromMonth){var m=parseFloat(el('missedMonthNum').value);if(isFinite(m)){el('missedNum').value=Math.round(m/30*100)/100;clampSubsets();}}
+ else{el('missedMonthNum').value=Math.round(capByTotal('missed')*30);}
  calc();
 }
 el('missedMonthNum').addEventListener('input',function(){syncMissedMonth(true);saveState();});
@@ -1323,7 +1439,7 @@ if(!RESUME&&!DEMO){document.querySelectorAll('.trackPick').forEach(function(c){c
 var _savedStep=DEMO?-1:restoreState();
 if(_quiz){var _q=decodeURIComponent(_quiz).toLowerCase();setTracks(_q==='everything'||_q==='all'?TRACKS.slice():_q.split(',').map(function(x){return SLUGS[x.trim()]}).filter(Boolean));}
 if(!selectedTracks.length&&DEMO)setTracks(['missed']);
-syncMissedMonth(false);
+clampSubsets();syncMissedMonth(false);
 var _step0=RESUME?parseInt((location.hash.match(/^#step=(\d+)$/)||[])[1],10)-1:-1;
 if(_savedStep>=0&&selectedTracks.length&&_step0<0&&savedSub>=0)pendingSub=savedSub;
 showStep(DEMO?0:(_step0>=0?_step0:(_savedStep>=0&&selectedTracks.length?_savedStep:0)));
@@ -1805,6 +1921,7 @@ var touched={};
 var IDS=['missed','value','close','recover','revJobs','revNow','revTarget','revValue','revCalls','revClose','ahCalls','ahValue','ahClose','ahRecover','qCount','qValue','qClose','qLift','webLeads','webHours','webValue','webClose','webLift','crmOld','crmReach','crmReply','crmBook','crmValue','crmRepeat'];
 IDS.forEach(function(id){var n=el(id+'Num');if(n)n.addEventListener('input',function(){touched[id]=true;if(id==='webLeads')window.__webLeadsTouched=true},{capture:true})});
 el('missedMonthNum')&&el('missedMonthNum').addEventListener('input',function(){touched.missed=true},{capture:true});
+el('totalCallsNum')&&el('totalCallsNum').addEventListener('input',function(){touched.totalCalls=true},{capture:true});
 
 function radio(name){var r=document.querySelector('input[name="'+name+'"]:checked');return r?r.value:''}
 function setRadio(name,val){document.querySelectorAll('input[name="'+name+'"]').forEach(function(r){r.checked=r.value===val})}
@@ -1825,9 +1942,18 @@ var RANGES={
  growing:{missed:60,value:10000,revJobs:400,revValue:10000,revCalls:30,ahCalls:60,ahValue:10000,qCount:150,qValue:20000,webLeads:300,webValue:10000,crmOld:10000,crmValue:10000},
  large:{missed:150,value:25000,revJobs:1500,revValue:25000,revCalls:60,ahCalls:150,ahValue:25000,qCount:400,qValue:50000,webLeads:1000,webValue:25000,crmOld:50000,crmValue:25000}
 };
+var TOTAL_DEFAULTS={small:10,growing:20,large:50};
 function applySegmentDefaults(force){
- var seg=segment();if(seg==='unknown')return;
+ var seg=segment();if(seg==='unknown'){if(window.__clampSubsets)window.__clampSubsets();return}
  var d=DEFAULTS[seg],r=RANGES[seg];
+ /* Total calls/day default by segment, so segment missed/after-hours
+    defaults (large: 25/15) are not crushed by a fixed total of 10.
+    An answered total always wins; untouched total also floors at any
+    already-touched missed/after-hours answer. */
+ if((force||!touched.totalCalls)&&el('totalCallsNum')){
+   var floor=Math.max(TOTAL_DEFAULTS[seg],touched.missed?num('missed'):0,touched.ahCalls?num('ahCalls'):0);
+   el('totalCallsNum').value=floor;
+ }
  Object.keys(r).forEach(function(id){
    var range=el(id+'Range');if(!range)return;
    range.max=r[id];
@@ -1840,6 +1966,9 @@ function applySegmentDefaults(force){
    }
  });
  if(el('missedMonthNum')&&!touched.missed)el('missedMonthNum').value=Math.round(num('missed')*30);
+ /* Segment ranges above would reset missed/after-hours slider max;
+    subset clamp re-imposes max = total calls and the max label. */
+ if(window.__clampSubsets)window.__clampSubsets();
 }
 function sizeParams(){
  var q='',crew=radio('sizeCrew'),rev=radio('sizeRevenue'),seg=segment();
@@ -2033,7 +2162,7 @@ if(el('oneqToggle')){
   el('oneqToggle').checked=true;
 }
 /* Returning via EN/ES toggle (explicit resume): restored answers win over segment defaults */
-if(window.__restoredCalcState)IDS.forEach(function(id){touched[id]=true});
+if(window.__restoredCalcState){IDS.forEach(function(id){touched[id]=true});touched.totalCalls=true;}
 applySegmentDefaults(false);
 refresh(true);
 
