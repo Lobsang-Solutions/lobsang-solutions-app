@@ -539,7 +539,7 @@ function applyLock(){
  el('copyBox').style.display=unlocked?'block':'none';
  if(unlocked){el('summaryText').value=summary();el('gateNote').textContent=DEMO?'Demo mode. Breakdown unlocked.':'Unlocked. Copy your summary below, or book your free pilot call.';}
 }
-var VERIFY_API=''; // set to deployed worker URL, e.g. https://calc-verify.<account>.workers.dev
+var VERIFY_API='https://calc-verify.long-snow-aaab.workers.dev'; // Cloudflare Worker: emails 6 digit code, verifies, saves lead to HighLevel
 if(VERIFY_API){el('gateIntro').textContent='Your result is ready. Enter your name, business name and email, and we email you a 6 digit code. Enter the code to unlock the full breakdown by section. Phone is optional.';el('gateBtn').textContent='Email me a code to unlock';}
 function gateVals(){return{name:el('gateName').value.trim(),business:el('gateBusiness').value.trim(),email:el('gateEmail').value.trim(),phone:el('gatePhone').value.trim()};}
 function monthlyLeak(){var n=parseFloat(el('totMonth').textContent.replace(/[^0-9.]/g,''));return isFinite(n)?n:0;}
