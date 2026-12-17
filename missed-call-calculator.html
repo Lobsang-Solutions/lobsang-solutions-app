@@ -320,6 +320,20 @@ body.unlocked.calc-result-step #pilotBox,body.unlocked.calc-result-step .note{di
 .total .ptrack{background:#e3eaf2}
 body.unlocked.calc-result-step #gate .grow,body.unlocked.calc-result-step #gateIntro,body.unlocked.calc-result-step #gateTeaser,body.unlocked.calc-result-step #gate>h2{display:none!important}
 body.unlocked.calc-result-step #gate{border:none;padding:8px 0;margin-bottom:8px;text-align:center}
+<style>
+/* Searchable business-type picker (Dec 16): search + grouped scrollable
+   list, tap = select + auto-advance, no Continue on this screen. */
+.bizTypePicker{width:100%;max-width:100%}
+.bizTypePicker input[type=search]{width:100%;max-width:100%;box-sizing:border-box;padding:12px 14px;min-height:48px;border:2px solid var(--line);border-radius:10px;font-size:16px;color:var(--ink);background:#fff;-webkit-appearance:none;appearance:none}
+.bizTypePicker input[type=search]:focus{border-color:#0f6fd0;outline:3px solid rgba(24,139,246,.35);outline-offset:1px}
+.bizTypeList{margin-top:10px;max-height:320px;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;background:#fff;width:100%;max-width:100%;box-sizing:border-box}
+.bizGroupHead{position:sticky;top:0;z-index:1;background:var(--soft);color:var(--muted);font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:10px 14px 6px}
+.bizOpt{display:flex;align-items:center;gap:8px;width:100%;max-width:100%;box-sizing:border-box;text-align:left;padding:12px 14px;min-height:48px;border:0;border-top:1px solid var(--line);background:#fff;color:var(--ink);font-size:16px;font-family:inherit;cursor:pointer}
+.bizOpt:first-of-type{border-top:0}
+.bizOpt:hover{background:#f2f7fc}
+.bizOpt.on{background:#eaf4fe;color:var(--navy);font-weight:800;box-shadow:inset 4px 0 0 #0f6fd0}
+.bizOpt.on::after{content:"\2713";margin-left:auto;color:#0f6fd0;font-weight:800}
+.bizOpt:focus-visible{outline:3px solid #0f6fd0;outline-offset:-3px}
 </style>
 </head>
 <body>
@@ -367,11 +381,11 @@ body.unlocked.calc-result-step #gate{border:none;padding:8px 0;margin-bottom:8px
 <label><input type="radio" name="locations" value="4+">4+</label></div></div></div>
 <p class="small subq-note" data-en="Short quiz: one question at a time. No long form." data-es="Cuestionario corto: una pregunta a la vez. Sin formularios largos.">Short quiz: one question at a time. No long form.</p><input type="checkbox" id="oneqToggle" checked hidden>
 </fieldset>
-<div class="subq" data-subq="niche"><p class="progressText">What type of business do you run?</p><div class="presets" role="group" aria-label="What type of business do you run?">
-<button type="button" data-preset="home" class="on" aria-pressed="true">Roofing / HVAC / Plumbing</button>
-<button type="button" data-preset="dental" aria-pressed="false">Dental / Clinics</button>
-<button type="button" data-preset="salon" aria-pressed="false">Salon / Med Spa</button>
-<button type="button" data-preset="restaurant" aria-pressed="false">Restaurant</button>
+<div class="subq bizTypeBlock" data-subq="niche"><p class="progressText">What type of business do you run?</p>
+<div class="bizTypePicker">
+<label class="sr-only" for="bizTypeSearch">Search your business type</label>
+<input id="bizTypeSearch" type="search" placeholder="Search your business type…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search your business type" aria-controls="bizTypeList">
+<div id="bizTypeList" class="bizTypeList" role="listbox" aria-label="What type of business do you run?"></div>
 </div></div></div><section class="card quiz" id="quizStep"><h2>Quick check: where is your biggest leak?</h2>
 <p class="small" id="quizIntro">Answer fast. If you already have a system and it works well, we mark it covered and push it down the list. The result ranks every leak by size, so you start with the low-hanging fruit.</p>
 <fieldset><legend>Do you already have missed-call text back?</legend><div class="qopts"><label><input type="radio" name="q-missed" value="no"> No</label><label><input type="radio" name="q-missed" value="weak"> Yes, but not working well</label><label><input type="radio" name="q-missed" value="covered"> Yes, and it works well</label></div></fieldset><fieldset><legend>Do you already have after-hours answering?</legend><div class="qopts"><label><input type="radio" name="q-voice" value="no"> No</label><label><input type="radio" name="q-voice" value="weak"> Yes, but not working well</label><label><input type="radio" name="q-voice" value="covered"> Yes, and it works well</label></div></fieldset><fieldset><legend>Do reviews get asked for automatically?</legend><div class="qopts"><label><input type="radio" name="q-reviews" value="no"> No</label><label><input type="radio" name="q-reviews" value="weak"> Yes, but not working well</label><label><input type="radio" name="q-reviews" value="covered"> Yes, and it works well</label></div></fieldset><fieldset><legend>Do quotes and old leads get steady follow up?</legend><div class="qopts"><label><input type="radio" name="q-quotes" value="no"> No</label><label><input type="radio" name="q-quotes" value="weak"> Yes, but not working well</label><label><input type="radio" name="q-quotes" value="covered"> Yes, and it works well</label></div></fieldset><fieldset><legend>Have you worked your old customers and leads list (database reactivation)?</legend><div class="qopts"><label><input type="radio" name="q-crm" value="no"> No</label><label><input type="radio" name="q-crm" value="weak"> Yes, but not working well</label><label><input type="radio" name="q-crm" value="covered"> Yes, and it works well</label></div></fieldset><fieldset><legend>Do new website and Google leads get a reply in under a minute?</legend><div class="qopts"><label><input type="radio" name="q-speed" value="no"> No</label><label><input type="radio" name="q-speed" value="weak"> Yes, but not working well</label><label><input type="radio" name="q-speed" value="covered"> Yes, and it works well</label></div></fieldset><fieldset><legend>Your ads and leads</legend><div class="qnum">
@@ -566,6 +580,158 @@ ids.forEach(function(id){
  el(id+'Num').addEventListener('input',function(){var n=parseFloat(String(el(id+'Num').value).replace(/[$,\s]/g,''));if(isFinite(n)){var r=el(id+'Range');r.value=Math.max(parseFloat(r.min),Math.min(parseFloat(r.max),n))}calc()});
 });
 ['missed','reviews','voice','quotes','speed','crm'].forEach(function(k){el('inc-'+k).addEventListener('change',calc)});
+/* Searchable business types (Dec 16): every major home service plus
+   health, beauty and other local businesses. Each type maps to one of
+   the four calculator presets for defaults/terms; the chosen type
+   label is what shows in the summary, lead and pilot signup. */
+var BIZ_GROUPS=[
+ {key:'home',en:'Home services',es:'Servicios para el hogar'},
+ {key:'health',en:'Health & wellness',es:'Salud y bienestar'},
+ {key:'beauty',en:'Beauty & personal care',es:'Belleza y cuidado personal'},
+ {key:'other',en:'Food & other',es:'Comida y otros'}
+];
+var BIZ_TYPES=[
+ {slug:'hvac',en:'HVAC',es:'Aire acondicionado y calefacción (HVAC)',preset:'home',group:'home',keywords:'heating cooling air conditioning furnace ac heat pump calefaccion aire acondicionado climatizacion horno'},
+ {slug:'plumbing',en:'Plumbing',es:'Plomería',preset:'home',group:'home',keywords:'plumber pipes drain water heater leak fontaneria plomero tuberias drenaje fugas'},
+ {slug:'roofing',en:'Roofing',es:'Techos',preset:'home',group:'home',keywords:'roofer roof shingles techos techado tejado'},
+ {slug:'electrical',en:'Electrical',es:'Electricidad',preset:'home',group:'home',keywords:'electrician wiring panel lighting electricista electricidad cableado'},
+ {slug:'general-contractor',en:'General contractor / remodeling',es:'Contratista general / remodelación',preset:'home',group:'home',keywords:'contractor remodel renovation construction builder contratista remodelacion construccion renovacion'},
+ {slug:'handyman',en:'Handyman',es:'Reparaciones generales del hogar',preset:'home',group:'home',keywords:'handyman repairs odd jobs reparaciones mantenimiento'},
+ {slug:'landscaping',en:'Landscaping / lawn care',es:'Jardinería y cuidado del césped',preset:'home',group:'home',keywords:'landscaper lawn mowing yard garden jardineria cesped jardin pasto'},
+ {slug:'tree-service',en:'Tree service',es:'Servicio de árboles',preset:'home',group:'home',keywords:'tree trimming removal arborist arboles poda tala'},
+ {slug:'pest-control',en:'Pest control',es:'Control de plagas',preset:'home',group:'home',keywords:'exterminator bugs termites fumigacion plagas exterminador'},
+ {slug:'house-cleaning',en:'House cleaning',es:'Limpieza de casas',preset:'home',group:'home',keywords:'cleaning maid housekeeping limpieza casas empleada domestica'},
+ {slug:'carpet-cleaning',en:'Carpet cleaning',es:'Limpieza de alfombras',preset:'home',group:'home',keywords:'carpet rug upholstery alfombras tapiceria'},
+ {slug:'pressure-washing',en:'Pressure washing',es:'Lavado a presión',preset:'home',group:'home',keywords:'power washing pressure wash lavado presion'},
+ {slug:'painting',en:'Painting',es:'Pintura',preset:'home',group:'home',keywords:'painter paint interior exterior pintor pintura'},
+ {slug:'flooring',en:'Flooring',es:'Pisos',preset:'home',group:'home',keywords:'floor hardwood tile laminate vinyl pisos madera azulejo'},
+ {slug:'concrete',en:'Concrete',es:'Concreto',preset:'home',group:'home',keywords:'concrete driveway patio slab concreto cemento'},
+ {slug:'fencing',en:'Fencing',es:'Cercas',preset:'home',group:'home',keywords:'fence fencing cercas vallas'},
+ {slug:'garage-door',en:'Garage door',es:'Puertas de garaje',preset:'home',group:'home',keywords:'garage door opener puertas garaje'},
+ {slug:'appliance-repair',en:'Appliance repair',es:'Reparación de electrodomésticos',preset:'home',group:'home',keywords:'appliance refrigerator washer dryer oven electrodomesticos refrigerador lavadora'},
+ {slug:'locksmith',en:'Locksmith',es:'Cerrajería',preset:'home',group:'home',keywords:'locksmith locks keys cerrajero cerrajeria llaves cerraduras'},
+ {slug:'moving',en:'Moving',es:'Mudanzas',preset:'home',group:'home',keywords:'movers moving company mudanzas mudanza'},
+ {slug:'junk-removal',en:'Junk removal',es:'Retiro de basura y escombros',preset:'home',group:'home',keywords:'junk hauling debris trash removal basura escombros retiro'},
+ {slug:'pool-service',en:'Pool service',es:'Servicio de piscinas',preset:'home',group:'home',keywords:'pool cleaning maintenance piscinas albercas'},
+ {slug:'septic',en:'Septic',es:'Séptico / fosas sépticas',preset:'home',group:'home',keywords:'septic tank pumping septico fosa septica'},
+ {slug:'well-drilling',en:'Well drilling / pump',es:'Perforación de pozos y bombas',preset:'home',group:'home',keywords:'well drilling pump water pozos bombas perforacion'},
+ {slug:'solar',en:'Solar',es:'Energía solar',preset:'home',group:'home',keywords:'solar panels energia solar paneles'},
+ {slug:'windows-doors',en:'Windows & doors',es:'Ventanas y puertas',preset:'home',group:'home',keywords:'windows doors replacement ventanas puertas'},
+ {slug:'gutters',en:'Gutters',es:'Canaletas',preset:'home',group:'home',keywords:'gutters gutter cleaning canaletas desagues'},
+ {slug:'drywall',en:'Drywall',es:'Paneles de yeso (drywall)',preset:'home',group:'home',keywords:'drywall sheetrock yeso tablaroca'},
+ {slug:'carpentry',en:'Carpentry',es:'Carpintería',preset:'home',group:'home',keywords:'carpenter carpentry woodwork carpinteria carpintero madera'},
+ {slug:'masonry',en:'Masonry / brick',es:'Albañilería y ladrillo',preset:'home',group:'home',keywords:'masonry brick stone albanileria ladrillo piedra'},
+ {slug:'excavation',en:'Excavation',es:'Excavación',preset:'home',group:'home',keywords:'excavation digging grading excavacion'},
+ {slug:'demolition',en:'Demolition',es:'Demolición',preset:'home',group:'home',keywords:'demolition demo demolicion'},
+ {slug:'home-inspection',en:'Home inspection',es:'Inspección de viviendas',preset:'home',group:'home',keywords:'home inspector inspection inspeccion viviendas casas'},
+ {slug:'chimney-sweep',en:'Chimney sweep',es:'Limpieza de chimeneas',preset:'home',group:'home',keywords:'chimney sweep fireplace chimeneas limpieza'},
+ {slug:'restoration',en:'Restoration (water / fire damage)',es:'Restauración (daños por agua o fuego)',preset:'home',group:'home',keywords:'restoration water damage fire damage mold restauracion danos agua fuego moho'},
+ {slug:'security-systems',en:'Security systems / alarms',es:'Sistemas de seguridad y alarmas',preset:'home',group:'home',keywords:'security alarm cameras seguridad alarmas camaras'},
+ {slug:'chiropractor',en:'Chiropractor',es:'Quiropráctico',preset:'dental',group:'health',keywords:'chiropractor chiro chiropractic quiropractico quiropraxia'},
+ {slug:'physiotherapist',en:'Physiotherapist / physical therapy',es:'Fisioterapeuta / fisioterapia',preset:'dental',group:'health',keywords:'physiotherapist physical therapy physio pt fisioterapeuta fisioterapia terapia fisica'},
+ {slug:'dental',en:'Dental',es:'Dental / dentista',preset:'dental',group:'health',keywords:'dentist dental teeth orthodontist dentista dental dientes ortodoncia'},
+ {slug:'medical-clinic',en:'Medical clinic',es:'Clínica médica',preset:'dental',group:'health',keywords:'doctor medical clinic physician clinica medica doctor medico'},
+ {slug:'optometry',en:'Optometry / eye care',es:'Optometría / cuidado de los ojos',preset:'dental',group:'health',keywords:'optometrist eye care glasses vision optometria ojos lentes'},
+ {slug:'veterinary',en:'Veterinary',es:'Veterinaria',preset:'dental',group:'health',keywords:'vet veterinary animal pet veterinaria veterinario mascotas animales'},
+ {slug:'massage-therapy',en:'Massage therapy',es:'Masajes terapéuticos',preset:'dental',group:'health',keywords:'massage therapist masajes masajista terapia'},
+ {slug:'acupuncture',en:'Acupuncture',es:'Acupuntura',preset:'dental',group:'health',keywords:'acupuncture acupuntura'},
+ {slug:'mental-health',en:'Mental health / counseling',es:'Salud mental y consejería',preset:'dental',group:'health',keywords:'therapist counseling psychology mental health terapia consejeria psicologia salud mental'},
+ {slug:'podiatry',en:'Podiatry',es:'Podología',preset:'dental',group:'health',keywords:'podiatrist foot podologia pies podologo'},
+ {slug:'dermatology',en:'Dermatology',es:'Dermatología',preset:'dental',group:'health',keywords:'dermatologist skin dermatologia piel dermatologo'},
+ {slug:'urgent-care',en:'Urgent care',es:'Atención urgente',preset:'dental',group:'health',keywords:'urgent care walk in atencion urgente'},
+ {slug:'hair-salon',en:'Hair salon',es:'Salón de belleza / peluquería',preset:'salon',group:'beauty',keywords:'hair salon haircut stylist salon belleza peluqueria cabello corte'},
+ {slug:'barbershop',en:'Barbershop',es:'Barbería',preset:'salon',group:'beauty',keywords:'barber barbershop haircut barberia barbero corte'},
+ {slug:'med-spa',en:'Med spa',es:'Med spa / spa médico',preset:'salon',group:'beauty',keywords:'med spa medical spa botox aesthetics spa medico estetica'},
+ {slug:'nail-salon',en:'Nail salon',es:'Salón de uñas',preset:'salon',group:'beauty',keywords:'nails manicure pedicure unas manicura pedicura'},
+ {slug:'spa',en:'Spa',es:'Spa',preset:'salon',group:'beauty',keywords:'spa wellness facial spa bienestar facial'},
+ {slug:'restaurant',en:'Restaurant',es:'Restaurante',preset:'restaurant',group:'other',keywords:'restaurant food dining restaurante comida'},
+ {slug:'catering',en:'Catering',es:'Banquetes y catering',preset:'restaurant',group:'other',keywords:'catering banquet events banquetes catering eventos'},
+ {slug:'auto-repair',en:'Auto repair',es:'Reparación de autos',preset:'home',group:'other',keywords:'auto repair mechanic car shop mecanico autos carros taller'},
+ {slug:'towing',en:'Towing',es:'Grúas / remolque',preset:'home',group:'other',keywords:'towing tow truck gruas remolque'},
+ {slug:'real-estate',en:'Real estate',es:'Bienes raíces',preset:'home',group:'other',keywords:'real estate realtor property bienes raices inmobiliaria'},
+ {slug:'law-firm',en:'Law firm',es:'Bufete de abogados',preset:'home',group:'other',keywords:'lawyer attorney law firm abogado bufete legal'},
+ {slug:'accounting',en:'Accounting',es:'Contabilidad',preset:'home',group:'other',keywords:'accountant accounting tax bookkeeping contador contabilidad impuestos'},
+ {slug:'insurance',en:'Insurance',es:'Seguros',preset:'home',group:'other',keywords:'insurance agent seguros aseguradora'},
+ {slug:'other',en:'Other business',es:'Otro negocio',preset:'home',group:'other',keywords:'other otro negocio'},
+];
+var currentBizType=null;
+function bizNorm(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()}
+function bizTypeLabel(){return currentBizType?currentBizType.en:PRESETS[currentNiche].label}
+function bizTypeDisplayLabel(){if(!currentBizType)return '';return calcLangEs()?(currentBizType.es||currentBizType.en):currentBizType.en}
+function bizTypeBySlug(slug){for(var i=0;i<BIZ_TYPES.length;i++)if(BIZ_TYPES[i].slug===slug)return BIZ_TYPES[i];return null}
+function bizTypeForSlug(slug){
+ if(!slug)return null;
+ var alias={electrician:'electrical',plumber:'plumbing',roofer:'roofing',landscaper:'landscaping',
+  chiropractic:'chiropractor',chiro:'chiropractor',physio:'physiotherapist','physical-therapy':'physiotherapist',
+  vet:'veterinary',medspa:'med-spa','hair':'hair-salon',barber:'barbershop',auto:'auto-repair',
+  mechanic:'auto-repair',lawyer:'law-firm',attorney:'law-firm',accountant:'accounting',
+  exterminator:'pest-control',cleaning:'house-cleaning',painter:'painting',locksmiths:'locksmith'};
+ return bizTypeBySlug(alias[slug]||slug);
+}
+function bizMatches(type,q){
+ if(!q)return true;
+ var hay=bizNorm(type.en+' '+type.es+' '+type.slug.replace(/-/g,' ')+' '+type.keywords);
+ return q.split(/\s+/).every(function(tok){return hay.indexOf(tok)>=0});
+}
+function renderBizTypes(query){
+ var list=el('bizTypeList'),search=el('bizTypeSearch');if(!list||!search)return;
+ var es=calcLangEs();
+ search.placeholder=es?'Busque su tipo de negocio\u2026':'Search your business type\u2026';
+ search.setAttribute('aria-label',es?'Busque su tipo de negocio':'Search your business type');
+ list.setAttribute('aria-label',es?'\u00bfQu\u00e9 tipo de negocio tiene?':'What type of business do you run?');
+ var q=(query===undefined||query===null)?'':bizNorm(query);
+ list.innerHTML='';
+ var shown=0;
+ BIZ_GROUPS.forEach(function(g){
+  var inGroup=BIZ_TYPES.filter(function(t){return t.group===g.key&&bizMatches(t,q)});
+  if(!inGroup.length)return;
+  var wrap=document.createElement('div');wrap.setAttribute('role','group');
+  wrap.setAttribute('aria-label',es?g.es:g.en);
+  var head=document.createElement('div');head.className='bizGroupHead';head.textContent=es?g.es:g.en;
+  wrap.appendChild(head);
+  inGroup.forEach(function(t){
+   shown++;
+   var b=document.createElement('button');b.type='button';b.className='bizOpt';
+   b.setAttribute('role','option');b.setAttribute('data-biz-slug',t.slug);
+   var on=!!(currentBizType&&currentBizType.slug===t.slug);
+   if(on)b.classList.add('on');
+   b.setAttribute('aria-selected',on?'true':'false');
+   b.textContent=es?t.es:t.en;
+   b.addEventListener('click',function(){selectBizType(t);scheduleAutoAdvance();});
+   wrap.appendChild(b);
+  });
+  list.appendChild(wrap);
+ });
+ if(!shown&&q){
+  var typed=String(search.value||'').trim();
+  var cb=document.createElement('button');cb.type='button';cb.className='bizOpt';
+  cb.setAttribute('role','option');cb.setAttribute('data-biz-slug','custom');
+  var con=!!(currentBizType&&currentBizType.slug==='custom'&&currentBizType.en===typed);
+  if(con)cb.classList.add('on');
+  cb.setAttribute('aria-selected',con?'true':'false');
+  cb.textContent=es?('Usar \u201c'+typed+'\u201d'):('Use \u201c'+typed+'\u201d');
+  cb.addEventListener('click',function(){
+   selectBizType({slug:'custom',en:typed,es:typed,preset:'home',group:'other',keywords:''});
+   scheduleAutoAdvance();});
+  list.appendChild(cb);
+ }
+}
+function selectBizType(type,opts){
+ opts=opts||{};
+ currentBizType={slug:type.slug,en:type.en,es:type.es||type.en};
+ applyPreset(type.preset);
+ if(window.__selectedTracks&&window.__selectedTracks.length){
+  ['missed','reviews','voice','quotes','speed','crm'].forEach(function(k){
+   el('inc-'+k).checked=window.__selectedTracks.indexOf(k)>=0});calc();}
+ if(el('missedMonthNum'))el('missedMonthNum').value=Math.round(v('missed')*30);
+ var search=el('bizTypeSearch');
+ if(search)search.value=bizTypeDisplayLabel();
+ renderBizTypes();
+ try{refreshGetStarted()}catch(e){}
+ if(!opts.silent){try{saveState()}catch(e){}}
+}
+window.__bizTypes=BIZ_TYPES;
+window.__bizTypeLabel=bizTypeLabel;
 var PRESETS={
  home:{label:'Roofing, HVAC and plumbing',vals:{missed:0.71,value:1500,close:3,recover:5,revJobs:40,revNow:0.5,revTarget:2,revValue:1500,revCalls:3,revClose:3,ahCalls:0.29,ahValue:1500,ahClose:3,ahRecover:5,qCount:20,qValue:3000,qClose:2.5,qLift:0.3,webLeads:20,webHours:4,webValue:1500,webClose:2,webLift:0.5,crmOld:500,crmReach:6,crmReply:1,crmBook:2,crmValue:1500,crmRepeat:1},
  inc:{missed:0.14,reviews:1,voice:0,quotes:1,speed:0,crm:0},},
@@ -581,11 +747,33 @@ function applyPreset(key){
  var pr=PRESETS[key];if(!pr)return;if(key===currentNiche&&window.__presetApplied){calc();return;}currentNiche=key;window.__presetApplied=true;
  for(var id in pr.vals){el(id+'Num').value=pr.vals[id];var r=el(id+'Range');r.value=Math.max(parseFloat(r.min),Math.min(parseFloat(r.max),pr.vals[id]));}
  for(var k in pr.inc)el('inc-'+k).checked=!!pr.inc[k];
- var btns=document.querySelectorAll('.presets button');
- btns.forEach(function(b){var on=b.getAttribute('data-preset')===key;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')});
  calc();
+ renderBizTypes();
 }
-document.querySelectorAll('.presets button').forEach(function(b){b.addEventListener('click',function(){applyPreset(b.getAttribute('data-preset'));if(window.__selectedTracks&&window.__selectedTracks.length){['missed','reviews','voice','quotes','speed','crm'].forEach(function(k){el('inc-'+k).checked=window.__selectedTracks.indexOf(k)>=0});calc();}if(el('missedMonthNum'))el('missedMonthNum').value=Math.round(v('missed')*30);})});
+(function(){
+ var search=el('bizTypeSearch');if(!search)return;
+ renderBizTypes();
+ search.addEventListener('input',function(){renderBizTypes(search.value)});
+ search.addEventListener('focus',function(){try{search.select()}catch(e){}});
+ search.addEventListener('keydown',function(e){
+  if(e.key==='Enter'){
+   e.preventDefault();e.stopPropagation();
+   var first=el('bizTypeList').querySelector('.bizOpt');
+   if(first)first.click();
+  }else if(e.key==='ArrowDown'){
+   e.preventDefault();e.stopPropagation();
+   var f2=el('bizTypeList').querySelector('.bizOpt');if(f2)f2.focus();
+  }
+ });
+ el('bizTypeList').addEventListener('keydown',function(e){
+  if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;
+  var opts=Array.prototype.slice.call(el('bizTypeList').querySelectorAll('.bizOpt'));
+  var i=opts.indexOf(document.activeElement);if(i<0)return;
+  e.preventDefault();e.stopPropagation();
+  var next=e.key==='ArrowDown'?opts[i+1]:opts[i-1];
+  if(next)next.focus();else if(e.key==='ArrowUp')search.focus();
+ });
+})();
 
 var DEMO=/[?&]demo=1/.test(location.search);
 /* Refresh / new visit starts fresh at step 1 with no result (Dec 16).
@@ -604,7 +792,7 @@ function summary(){
  if(window.__breakEvenText)lines.push(window.__breakEvenText);
  if(window.__segmentLine)lines.push(window.__segmentLine);
  lines.push('Tracks checked: '+((window.__selectedTracks||[]).join(', ')||'everything'));
- lines.push('Business type: '+PRESETS[currentNiche].label);
+ lines.push('Business type: '+bizTypeLabel());
  var inp=[];ids.forEach(function(id){inp.push(id+'='+String(el(id+'Num').value).replace(/[$,]/g,''))});lines.push('Calculator answers: '+inp.join(', '));
  ['missed','reviews','voice','quotes','speed','crm'].forEach(function(k){lines.push('Included '+k+': '+(el('inc-'+k).checked?'yes':'no'))});
  lines.push('Free 30 day pilot, then $495 a month. Book: https://lobsangsolutions.com/discovery-call');
@@ -637,7 +825,7 @@ function sendCode(){
   unlocked=true;try{sessionStorage.setItem('calcUnlocked','1')}catch(e){}applyLock();return;
  }
  el('gateBtn').disabled=true;el('resendBtn').disabled=true;el('gateNote').textContent='Sending your code...';
- fetch(VERIFY_API+'/send-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:g.name,business:g.business,email:g.email,phone:g.phone,lang:(typeof lang!=='undefined'&&lang==='es')?'es':'en',niche:PRESETS[currentNiche].label,answers:summary(),monthlyLeak:monthlyLeak()})})
+ fetch(VERIFY_API+'/send-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:g.name,business:g.business,email:g.email,phone:g.phone,lang:(typeof lang!=='undefined'&&lang==='es')?'es':'en',niche:bizTypeLabel(),answers:summary(),monthlyLeak:monthlyLeak()})})
  .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d}})})
  .then(function(x){el('gateBtn').disabled=false;el('resendBtn').disabled=false;
    if(x.ok){window.__codeSent=true;el('gateBtn').style.display='none';el('codeRow').style.display='block';el('gateNote').textContent='Code sent to '+g.email+'. Enter it above. It expires in 10 minutes.';try{el('gateCode').focus({preventScroll:true})}catch(e){el('gateCode').focus();}}
@@ -671,7 +859,7 @@ function refreshGetStarted(){var b=el('getStartedBtn');if(!b)return;var es=calcL
  if(g.name)p.set('name',g.name); if(g.business)p.set('business',g.business);
  if(g.email)p.set('email',g.email); if(g.phone)p.set('phone',g.phone);
  var leakNum=parseFloat(String(el('totMonth').textContent).replace(/[^0-9.]/g,'')); if(leakNum)p.set('monthlyLeak',String(Math.round(leakNum)));
- p.set('niche',PRESETS[currentNiche].label);
+ p.set('niche',bizTypeLabel());
  var tracks=(window.__selectedTracks&&window.__selectedTracks.length)?window.__selectedTracks:['missed','reviews','voice','quotes','speed','crm'].filter(function(k){return el('inc-'+k)&&el('inc-'+k).checked});
  if(tracks.length)p.set('tracks',tracks.join(','));
  if(el('valueNum')&&el('valueNum').value)p.set('jobValue',String(el('valueNum').value).replace(/[$,\s]/g,''));
@@ -680,7 +868,7 @@ function refreshGetStarted(){var b=el('getStartedBtn');if(!b)return;var es=calcL
 document.addEventListener('input',refreshGetStarted);document.addEventListener('change',refreshGetStarted);refreshGetStarted();
 function shareSummary(){
  calc();
- var lines=['Revenue leak estimate'+(bizName()?' for '+bizName():'')+' ('+PRESETS[currentNiche].label+')' ,
+ var lines=['Revenue leak estimate'+(bizName()?' for '+bizName():'')+' ('+bizTypeLabel()+')' ,
  'Could win back: '+el('totMonth').textContent+' ('+el('totYear').textContent+' a year)',
  'Net after $495 a month: '+el('netMonth').textContent];
  [['Missed calls','t-missed'],['Review automation','t-reviews'],['After hours voice','t-voice'],['Quote follow up','t-quotes'],['Speed to lead','t-speed'],['Database Reactivation','t-crm']].forEach(function(r){if(el(r[1]).textContent!=='off')lines.push(r[0]+': '+el(r[1]).textContent)});
@@ -717,7 +905,7 @@ function buildPrint(){
   if(el(r[1]).textContent!=='off')rows+='<tr><td>'+r[0]+'</td><td>'+esc(el(r[1]).textContent)+'</td></tr>';});
  var biz=bizName(),today=new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
  el('printSheet').innerHTML=
- '<div class="phead"><img src="/assets/logo-white.svg" alt="Lobsang Solutions"><h1>Revenue leak estimate'+(biz?' for '+esc(biz):'')+'</h1><p class="psub">'+esc(PRESETS[currentNiche].label)+' &middot; '+today+'</p></div>'
+ '<div class="phead"><img src="/assets/logo-white.svg" alt="Lobsang Solutions"><h1>Revenue leak estimate'+(biz?' for '+esc(biz):'')+'</h1><p class="psub">'+esc(bizTypeLabel())+' &middot; '+today+'</p></div>'
  +'<div class="pbig">'+esc(el('totYear').textContent)+'</div><p class="plabel">a year your assistant could help win back</p>'
  +'<table>'+rows
  +'<tr><td><b>Could win back</b></td><td>'+esc(el('totMonth').textContent)+'</td></tr>'
@@ -797,6 +985,7 @@ function focusActiveBlock(block){
 function isSingleSelectBlock(block){
  if(!block||!block.el)return false;
  var e=block.el;
+ if(e.querySelector('.bizTypePicker'))return true;
  if(e.querySelector('.presets button'))return true;
  var radios=e.querySelectorAll('input[type="radio"]');
  if(!radios.length)return false;
@@ -962,8 +1151,8 @@ document.querySelectorAll('input[type="radio"]').forEach(function(r){
    if(sel&&sel.value!==r.value){sel.value=r.value;sel.dispatchEvent(new Event('change',{bubbles:true}));}}
   scheduleAutoAdvance();
  });});
-document.querySelectorAll('.presets button').forEach(function(b){
- b.addEventListener('click',function(){scheduleAutoAdvance();});});
+/* Business-type options schedule auto-advance in their own click
+   handler (renderBizTypes); this screen shows no Continue button. */
 function stepFromHistory(e){
  if(DEMO)return;
  var t=(e&&e.state&&typeof e.state.calcStep==='number')?e.state.calcStep
@@ -1060,7 +1249,7 @@ document.querySelectorAll('#quizStep input,#quizStep select').forEach(function(n
    Personal gate fields (name/email/phone) are not stored. */
 function saveState(){
  try{
-  var st={niche:currentNiche,step:curStep,sub:curSub,subMap:subMap,vals:{},inc:{},quiz:{},
+  var st={niche:currentNiche,bizType:currentBizType,step:curStep,sub:curSub,subMap:subMap,vals:{},inc:{},quiz:{},
    tracks:selectedTracks.slice(),ads:{spend:String(el('adsSpend').value).replace(/[$,]/g,''),leads:el('adsLeads').value,missed:el('adsMissed').value,cap:el('adsCapture').value},
    biz:el('gateBusiness').value||el('printBusiness').value};
   ids.forEach(function(id){st.vals[id]=String(el(id+'Num').value).replace(/[$,]/g,'')});
@@ -1080,9 +1269,16 @@ function restoreState(){
  if(st.subMap)subMap=st.subMap;
  if(typeof st.sub==='number')savedSub=st.sub;
  window.__restoredCalcState=true;
- var want={roofing:'home',hvac:'home',plumbing:'home',home:'home',dental:'dental',clinic:'dental',salon:'salon',medspa:'salon',restaurant:'restaurant'}[_niche];
+ var _explicitType=bizTypeForSlug(_niche);
+ var want=_explicitType?_explicitType.preset:{roofing:'home',hvac:'home',plumbing:'home',home:'home',dental:'dental',clinic:'dental',salon:'salon',medspa:'salon',restaurant:'restaurant'}[_niche];
  if(want&&st.niche&&want!==st.niche)return -1; /* explicit niche link wins over saved state */
+ if(_explicitType&&st.bizType&&st.bizType.slug&&st.bizType.slug!==_explicitType.slug)return -1;
  if(st.niche&&PRESETS[st.niche])applyPreset(st.niche);
+ if(st.bizType&&st.bizType.slug){
+  var _bt=bizTypeBySlug(st.bizType.slug);
+  if(_bt)selectBizType(_bt,{silent:true});
+  else if(st.bizType.en)selectBizType({slug:st.bizType.slug,en:st.bizType.en,es:st.bizType.es||st.bizType.en,preset:st.niche||'home',group:'other',keywords:''},{silent:true});
+ }
  if(st.vals)ids.forEach(function(id){if(st.vals[id]!==undefined&&st.vals[id]!==''){el(id+'Num').value=st.vals[id];
   var r=el(id+'Range');r.value=Math.max(parseFloat(r.min),Math.min(parseFloat(r.max),parseFloat(st.vals[id])||0));}});
  if(st.quiz)Object.keys(st.quiz).forEach(function(k){if(!st.quiz[k])return;
@@ -1118,8 +1314,10 @@ el('missedMonthNum').addEventListener('input',function(){syncMissedMonth(true);s
 el('missedNum').addEventListener('input',function(){syncMissedMonth(false)});
 el('missedRange').addEventListener('input',function(){syncMissedMonth(false)});
 var _quiz=(location.search.match(/[?&]quiz=([^&]+)/)||[])[1];
-var _niche=(location.search.match(/[?&]niche=([a-z]+)/)||[])[1];
-applyPreset({roofing:'home',hvac:'home',plumbing:'home',home:'home',dental:'dental',clinic:'dental',salon:'salon',medspa:'salon',restaurant:'restaurant'}[_niche]||'home');
+var _niche=(location.search.match(/[?&]niche=([a-z][a-z-]*)/)||[])[1];
+var _nicheType=bizTypeForSlug(_niche);
+applyPreset(_nicheType?_nicheType.preset:({roofing:'home',hvac:'home',plumbing:'home',home:'home',dental:'dental',clinic:'dental',salon:'salon',medspa:'salon',restaurant:'restaurant'}[_niche]||'home'));
+if(_nicheType&&['home','clinic','salon','medspa'].indexOf(_niche)<0)selectBizType(_nicheType,{silent:true});
 if(!RESUME&&!DEMO){document.querySelectorAll('.trackPick').forEach(function(c){c.checked=false});
  ['gateName','gateBusiness','gateEmail','gatePhone','gateCode','printBusiness'].forEach(function(id){var n=el(id);if(n)n.value=''});}
 var _savedStep=DEMO?-1:restoreState();
@@ -1347,6 +1545,9 @@ var D={
 "Share your results":"Comparta sus resultados","Total":"Total",
 "Book your free setup":"Reserve su configuración gratuita","Book free setup":"Reservar configuración gratuita","Get started":"Empezar ahora","Begin saving right away. Free 30-day pilot, $0 setup, no card. Get started and we activate your pilot, or book a free setup call first.":"Empiece a ahorrar de inmediato. Prueba gratuita de 30 días, $0 de instalación, sin tarjeta. Toque Empezar ahora y activamos su piloto, o reserve primero una llamada gratuita de configuración.","Get your free result":"Obtenga su resultado gratis",
 "What type of business do you run?":"¿Qué tipo de negocio tiene?",
+"Search your business type":"Busque su tipo de negocio","Search your business type…":"Busque su tipo de negocio…",
+"Home services":"Servicios para el hogar","Health & wellness":"Salud y bienestar",
+"Beauty & personal care":"Belleza y cuidado personal","Food & other":"Comida y otros",
 "How much do you spend on ads per month?":"¿Cuánto gasta en anuncios por mes?",
 "How many leads per month do you get from ads and Google?":"¿Cuántos clientes potenciales por mes recibe de anuncios y Google?",
 "When you answer, how many out of 10 callers book?":"Cuando contesta, ¿cuántos de cada 10 clientes reservan?",
