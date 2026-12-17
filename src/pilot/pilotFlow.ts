@@ -58,6 +58,7 @@ export const STEPS: Step[] = [
   {key:'language',phase:'optional',type:'choice',options:['en','es','both']},
   {key:'voiceStyle',phase:'optional',type:'choice',options:['warm-female','warm-male','no-preference']},
   {key:'assistantSay',phase:'optional',type:'textarea'},
+  {key:'calculatorAnswers',phase:'conditional',type:'textarea'},
   {key:'agree',phase:'agree',type:'agree'},
 ];
 export type Data = Record<string, string | boolean>;
@@ -81,6 +82,7 @@ export function stepApplies(step: Step, data: Data): boolean {
     case 'databaseDetails': return wants(data, 'database-reactivation');
     case 'quoteDetails': return wants(data, 'quote-follow-up');
     case 'speedLeadDetails': return wants(data, 'speed-to-lead');
+    case 'calculatorAnswers': return !!String(data.calculatorAnswers || '').trim();
     case 'transferNumber': return data.emergencyTransfer === 'transfer';
     case 'phoneSystemDetails': return isPhoneSystem(data);
     case 'ringSeconds': return data.forwardOk === 'yes';
@@ -151,7 +153,8 @@ export function validateStep(step: Step, data: Data): string[] {
       }
       case 'ringSeconds':
         return data.ringSeconds ? [] : ['ringSeconds'];
-      case 'calendarDetails': {
+      case 'calculatorAnswers': return [];
+    case 'calendarDetails': {
         const e: string[] = [];
         if (!String(data.bookingLink || '').trim() && !emailOk(data.calendarAccountEmail) && data.calendarUseSignupEmail !== true) e.push('bookingLink');
         if (data.calendarAccountEmail && !emailOk(data.calendarAccountEmail)) e.push('calendarAccountEmail');
@@ -235,9 +238,23 @@ export function applyDefaults(data: Data, lang: string): Data {
 export function prefill(params: Record<string, string>): Data {
   const map: Record<string, string> = { name:'ownerName', owner:'ownerName',
     business:'businessName', company:'businessName', phone:'phone', email:'email',
-    trade:'trade', area:'area', city:'area', zip:'area', lang:'language' };
+    trade:'trade', area:'area', city:'area', zip:'area', lang:'language',
+    monthlyLeak:'monthlyLeak', calculatorAnswers:'calculatorAnswers' };
   const out: Data = {};
-  for (const k in map) if (params[k]) out[map[k]] = params[k];
+  for (const k in map) if (params[k] && params[k].trim()) out[map[k]] = params[k].trim();
+  // All calculator/quiz values prefill editable fields; unknown stays blank.
+  const trackMap: Record<string, string> = { missed: 'missed-calls', voice: 'after-hours', reviews: 'reviews', quotes: 'quote-follow-up', crm: 'database-reactivation', speed: 'speed-to-lead' };
+  const tracks = (params.tracks || params.biggestLeak || '').split(',').map((x) => trackMap[x.trim()] || x.trim()).filter(Boolean);
+  if (tracks.length) out.servicesInterested = tracks.join(', ');
+  const niche = (params.niche || '').trim();
+  if (niche) {
+    const known = TRADES.filter((t) => t !== 'Other' && niche.toLowerCase().includes(t.split(' ')[0].toLowerCase()));
+    if (known.length) out.trade = known.join(', ');
+    else { out.trade = 'Other'; out.tradeOther = niche; }
+    out.servicesDo = niche;
+  }
+  if (params.jobValue && Number(params.jobValue) > 0)
+    out.prices = 'Average job: $' + Number(params.jobValue).toLocaleString('en-US');
   return out;
 }
 export function progress(idx: number, total: number = STEPS.length) {

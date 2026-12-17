@@ -330,7 +330,11 @@
    "signatureHelp": "Typed signature is enough. Date and IP address are recorded with your signature for audit.",
    "drawOptional": "Optional: draw your signature",
    "clearDraw": "Clear drawing"
-  }
+  },
+  "calculatorAnswers": [
+   "Your calculator numbers",
+   "From your Revenue Leak Audit. Edit any typo or wrong number."
+  ]
  },
  "es": {
   "ownerName": [
@@ -663,6 +667,10 @@
    "signatureHelp": "La firma escrita es suficiente. La fecha y dirección IP se guardan con su firma para auditoría.",
    "drawOptional": "Opcional: dibuje su firma",
    "clearDraw": "Borrar dibujo"
-  }
+  },
+  "calculatorAnswers": [
+   "Sus números de la calculadora",
+   "De su auditoría de ingresos perdidos. Corrija cualquier error."
+  ]
  }
 }

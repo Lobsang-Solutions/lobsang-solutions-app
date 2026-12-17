@@ -1746,6 +1746,20 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
                     ...(gate.phone.trim() ? { phone: gate.phone.trim() } : {}),
                     monthlyLeak: String(Math.round(result.gaining)),
                     ...(ranking.rows[0] ? { biggestLeak: ranking.rows[0].track } : {}),
+                    ...(selected.length ? { tracks: selected.join(',') } : {}),
+                    niche: PRESETS[niche].label,
+                    ...(inputs.value ? { jobValue: String(inputs.value) } : {}),
+                    calculatorAnswers: [
+                      `Business type: ${PRESETS[niche].label}`,
+                      ...(selected.length ? [`Checked: ${selected.join(', ')}`] : []),
+                      ...(crew ? [`Crew size: ${crew}`] : []),
+                      ...(revenue ? [`Revenue: ${revenue}`] : []),
+                      ...(who ? [`Who answers: ${who}`] : []),
+                      ...(locations ? [`Locations: ${locations}`] : []),
+                      ...Object.entries(inputs).map(([k, v]) => `${k}: ${v}`),
+                      ...Object.entries(quiz).map(([k, v]) => `Quiz ${k}: ${JSON.stringify(v)}`),
+                      `Could win back: $${Math.round(result.gaining)}/mo`,
+                    ].join('\n'),
                   }).toString()}`}>{t.startPilot}</a>
               <a className="calc-book calc-book-alt" href={BOOKING_URL}>{t.book}</a>
             </div>

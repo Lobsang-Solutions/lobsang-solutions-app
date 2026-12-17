@@ -37,9 +37,9 @@ export default function PilotSignupPage({ lang = 'en' as Lang }) {
     new URLSearchParams(window.location.search).forEach((v, k) => { params[k] = v; });
     let saved: Data = {};
     try { saved = JSON.parse(window.localStorage.getItem(KEY) || '{}').data || {}; } catch { /* ignore */ }
-    const leak = params.monthlyLeak ? { monthlyLeak: params.monthlyLeak } : {};
-    const svc = params.biggestLeak ? { servicesInterested: params.biggestLeak } : {};
-    return { openTime: '08:00', closeTime: '17:00', ...prefill(params), ...svc, ...leak, ...saved };
+    // Calculator/quiz prefill wins over an old draft so fresh numbers
+    // show; every prefilled field stays editable for typo correction.
+    return { openTime: '08:00', closeTime: '17:00', ...saved, ...prefill(params) };
   });
   useEffect(() => {
     try { window.localStorage.setItem(KEY, JSON.stringify({ data, idx, lang })); } catch { /* ignore */ }
