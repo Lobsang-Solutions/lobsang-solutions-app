@@ -50,22 +50,30 @@ check('Ronald exact: 65/mo, $110, leak 2145, recovered 1073, break-even 5', () =
   assert.equal(r.breakEven.caution, false);
 });
 
+check('call defaults are whole numbers (no 0.86 missed)', () => {
+  for (const pr of Object.values(PRESETS)) {
+    assert.ok(Number.isInteger(pr.vals.missed), `missed ${pr.vals.missed}`);
+    assert.ok(Number.isInteger(pr.vals.ahCalls), `ahCalls ${pr.vals.ahCalls}`);
+    assert.ok(Number.isInteger(pr.vals.calls), `calls ${pr.vals.calls}`);
+  }
+});
+
 check('home preset per-track recovered matches live formulas', () => {
   const r = calculate(PRESETS.home.vals, TRACKS);
-  assert.ok(near(r.detail.missed.recovered, 4792.5)); // 5/wk,30%,$1500,50%
+  assert.ok(near(r.detail.missed.recovered, 6750)); // 1/day whole,30%,$1500,50%
   assert.ok(near(r.detail.reviews.recovered, 1350)); // 3 calls,30%,$1500
-  assert.ok(near(r.detail.voice.recovered, 1957.5)); // 2/wk,30%,$1500,50%
+  assert.ok(near(r.detail.voice.recovered, 6750)); // 1/day whole,30%,$1500,50%
   assert.ok(near(r.detail.quotes.recovered, 1800)); // 20 quotes,+3pts,$3000
   assert.ok(near(r.detail.speed.recovered, 1500)); // 20 leads,+5pts,4h,$1500
   assert.ok(near(r.detail.crm.recovered, 1575)); // (9000+11*900)/12
-  assert.ok(near(r.gaining, 4792.5 + 1350 + 1957.5 + 1800 + 1500 + 1575));
+  assert.ok(near(r.gaining, 6750 + 1350 + 6750 + 1800 + 1500 + 1575));
   assert.ok(near(r.netYear, r.gaining * 12 - PRICE * 11));
 });
 
 check('losing uses leak for missed/voice, recovered for the rest', () => {
   const r = calculate(PRESETS.home.vals, ['missed'], ['missed', 'voice', 'quotes']);
-  assert.ok(near(r.losing, 9585 + 3915 + 1800));
-  assert.ok(near(r.gaining, 4792.5));
+  assert.ok(near(r.losing, 13500 + 13500 + 1800));
+  assert.ok(near(r.gaining, 6750));
 });
 
 check('reviews: target not above current counts zero', () => {

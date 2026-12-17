@@ -23,8 +23,8 @@ const F = (
 /** Live field labels and slider ranges (home preset HTML). */
 export const FIELDS: Record<Track, FieldDef[]> = {
   missed: [
-    F('calls', 'How many calls do you get on an average day?', '¿Cuántas llamadas recibe en un día promedio?', 20, '', 0.5),
-    F('missed', 'Out of those, how many do you miss on an average day?', 'De esas, ¿cuántas pierde en un día promedio?', 10, '', 0.5),
+    F('calls', 'How many calls do you get on an average day?', '¿Cuántas llamadas recibe en un día promedio?', 20, '', 1),
+    F('missed', 'Out of those, how many do you miss on an average day?', 'De esas, ¿cuántas pierde en un día promedio?', 10, '', 1),
     F('value', 'What is your average job worth?', '¿Cuánto vale su trabajo promedio?', 10000, '$', 50),
     F('close', 'When you answer, how many out of 10 callers book?', 'Cuando contesta, ¿cuántas de cada 10 llamadas reservan?', 10, '/10', 0.5),
     F('recover', 'Out of 10 missed calls, how many could your assistant save?', 'De cada 10 llamadas perdidas, ¿cuántas podría salvar su asistente?', 10, '/10', 0.5),
@@ -38,7 +38,7 @@ export const FIELDS: Record<Track, FieldDef[]> = {
     F('revClose', 'Out of 10 extra calls, how many would you book?', 'De cada 10 llamadas extra, ¿cuántas reservaría?', 10, '/10', 0.5),
   ],
   voice: [
-    F('ahCalls', 'How many calls do you get after hours on an average day?', '¿Cuántas llamadas recibe fuera de horario en un día promedio?', 10, '', 0.5),
+    F('ahCalls', 'How many calls do you get after hours on an average day?', '¿Cuántas llamadas recibe fuera de horario en un día promedio?', 10, '', 1),
     F('ahValue', 'What is your average job worth?', '¿Cuánto vale su trabajo promedio?', 10000, '$', 50, 100),
     F('ahClose', 'When you answer, how many out of 10 callers book?', 'Cuando contesta, ¿cuántas de cada 10 llamadas reservan?', 10, '/10', 0.5),
     F('ahRecover', 'Out of 10 after-hours calls, how many could your assistant save?', 'De cada 10 llamadas fuera de horario, ¿cuántas podría salvar su asistente?', 10, '/10', 0.5),

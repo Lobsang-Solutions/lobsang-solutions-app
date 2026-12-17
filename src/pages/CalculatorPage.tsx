@@ -1180,7 +1180,15 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
         }
         setGateNote('');
         setUnlocked(true);
-        requestAnimationFrame(() => headingRef.current?.focus());
+        // Verify-unlock: land at the very top of the result report with
+        // focus on its heading, never mid-page at the gate. Double rAF
+        // so the unlocked result has rendered (gate heading unmounts);
+        // instant scroll first, then focus with preventScroll.
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          window.scrollTo(0, 0);
+          document.getElementById('calc-result-title')?.focus({ preventScroll: true });
+          window.scrollTo(0, 0);
+        }));
       } else {
         setGateNote('');
         setGateError(lang === 'es' ? t.gateVerifyFail : d.error || t.gateVerifyFail);

@@ -404,8 +404,8 @@ label[for="calc-gate-code"] { font-weight: 700; color: var(--calc-navy); display
   .calc-bar-amt{margin-left:0;white-space:nowrap}
   .calc-start-badge{font-size:11px;padding:2px 8px;white-space:nowrap;max-width:100%}
 }
-.calc-icon-row{display:flex;gap:10px;justify-content:center;margin-top:18px}
-.calc-icon-btn{width:44px;height:44px;border-radius:999px;border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.1);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none;padding:0}
+.calc-icon-row{display:flex;flex-wrap:nowrap;gap:10px;justify-content:center;align-items:center;margin:18px auto 0;width:fit-content;max-width:100%}
+.calc-icon-btn{flex:0 0 44px;box-sizing:border-box;width:44px;height:44px;border-radius:999px;border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.1);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none;padding:0}
 .calc-icon-btn svg{width:20px;height:20px}
 .calc-icon-btn:hover{background:#fff;color:var(--calc-navy)}
 .calc-icon-btn:focus-visible{outline:3px solid #7cc0ff;outline-offset:2px}
