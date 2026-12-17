@@ -671,6 +671,11 @@ function refreshGetStarted(){var b=el('getStartedBtn');if(!b)return;var es=calcL
  if(g.name)p.set('name',g.name); if(g.business)p.set('business',g.business);
  if(g.email)p.set('email',g.email); if(g.phone)p.set('phone',g.phone);
  var leakNum=parseFloat(String(el('totMonth').textContent).replace(/[^0-9.]/g,'')); if(leakNum)p.set('monthlyLeak',String(Math.round(leakNum)));
+ p.set('niche',PRESETS[currentNiche].label);
+ var tracks=(window.__selectedTracks&&window.__selectedTracks.length)?window.__selectedTracks:['missed','reviews','voice','quotes','speed','crm'].filter(function(k){return el('inc-'+k)&&el('inc-'+k).checked});
+ if(tracks.length)p.set('tracks',tracks.join(','));
+ if(el('valueNum')&&el('valueNum').value)p.set('jobValue',el('valueNum').value);
+ try{p.set('calculatorAnswers',summary());}catch(e){}
  b.href='/pilot-signup?'+p.toString();}
 document.addEventListener('input',refreshGetStarted);refreshGetStarted();
 function shareSummary(){
