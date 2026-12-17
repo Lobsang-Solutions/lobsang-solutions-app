@@ -504,7 +504,17 @@ function renderStep(){
  qText.textContent=qq[0]; qHelp.textContent=qq[1]; msg.textContent="";
  backBtn.textContent=u.back; backBtn.disabled=idx===0;
  nextBtn.textContent=step.phase==="agree"?PilotFlow.STRINGS[lang].submit:u.next;
- nextBtn.classList.toggle("hidden",step.type==="choice"||(step.type==="calendar"&&data.calendarWhere!=="other"));
+ /* Single-select rule (Dec 16): "choice" steps and the calendar picker
+    (until "other" needs its text box) auto-advance on tap below and show
+    NO Next/Continue button. Everything else keeps Next/submit: multi-select
+    chips (days, area, trades, servicesInterested, leadSources), text/tel/
+    email/textarea/file, hours (two time selects), agree checkboxes, and the
+    composite detail steps (reviews/website/database/quote/speed/phone/
+    calendar details + calendarPermission), which pair a single choice or
+    chips with a required text field and/or permission checkbox, so tapping
+    the choice alone must not advance past those. Optional steps keep Skip. */
+ var singleSelect=step.type==="choice"||(step.type==="calendar"&&data.calendarWhere!=="other");
+ nextBtn.classList.toggle("hidden",singleSelect);
  nextBtn.disabled=step.phase==="agree"&&!(data.agreePilot&&data.agreeRecording&&data.checkCalendarDaily&&data.deliverWork);
  skipBtn.textContent=u.skip; skipBtn.classList.toggle("hidden",step.phase!=="optional");
  finishBtn.textContent=u.finishLater; finishWrap.classList.toggle("hidden",step.phase!=="optional");

@@ -115,7 +115,7 @@ body.public .step-hidden{display:none!important}
 .quiz{max-width:820px;margin:0 auto 18px}.quiz fieldset{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 12px}.quiz legend{font-weight:800;color:var(--navy);padding:0 6px}
 .qopts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.qopts label{border:2px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:700}.qopts input{accent-color:var(--blue)}
 .qopts label:has(input:checked){border-color:var(--blue);background:#eaf4fe;color:var(--navy)}
-.quiz .qnum{display:grid;grid-template-columns:1fr 1fr;gap:12px}.quiz .qnum label{font-weight:700}.quiz .qnum input,.quiz select{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;font-size:16px;margin-top:6px}
+.quiz .qnum{display:grid;grid-template-columns:1fr 1fr;gap:12px}.quiz .adsQ{font-weight:700}.quiz .adsQ p{margin-bottom:6px}.quiz .qnum label{font-weight:700}.quiz .qnum input,.quiz select{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;font-size:16px;margin-top:6px}
 @media(max-width:560px){.quiz .qnum{grid-template-columns:1fr}}
 .coveredBadge{display:none;background:#e8f5e9;color:#1b5e20;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:800;margin-left:8px}
 .sec.covered .coveredBadge{display:inline-block}.sec.covered{opacity:.75}
@@ -378,7 +378,7 @@ body.unlocked.calc-result-step #gate{border:none;padding:8px 0;margin-bottom:8px
 <label data-subq="ads">How much do you spend on ads per month?<input id="adsSpend" type="number" min="0" step="50" placeholder="e.g. 1000" inputmode="numeric"></label>
 <label data-subq="ads">How many leads per month do you get from ads and Google?<input id="adsLeads" type="number" min="0" step="1" placeholder="e.g. 40" inputmode="numeric"></label>
 <label data-subq="ads">How many of those leads do you think you miss each month?<input id="adsMissed" type="number" min="0" step="1" placeholder="e.g. 10" inputmode="numeric"></label>
-<label data-subq="ads">Are leads captured, followed up and booked, or falling through?<select id="adsCapture"><option value="">Pick one</option><option value="well">We capture and follow up well</option><option value="some">Some fall through</option><option value="many">Many fall through, no real follow up or booking system</option><option value="none">We do not run ads</option></select></label>
+<div data-subq="ads" class="adsQ"><p>Are leads captured, followed up and booked, or falling through?</p><div class="qopts" role="radiogroup" aria-label="Are leads captured, followed up and booked, or falling through?"><label><input type="radio" name="adsCaptureRadio" value="well"> We capture and follow up well</label><label><input type="radio" name="adsCaptureRadio" value="some"> Some fall through</label><label><input type="radio" name="adsCaptureRadio" value="many"> Many fall through, no real follow up or booking system</label><label><input type="radio" name="adsCaptureRadio" value="none"> We do not run ads</label></div><select id="adsCapture" hidden aria-hidden="true" tabindex="-1"><option value="">Pick one</option><option value="well">We capture and follow up well</option><option value="some">Some fall through</option><option value="many">Many fall through, no real follow up or booking system</option><option value="none">We do not run ads</option></select></div>
 </div><div class="adsInsight" id="adsInsight" style="display:none"></div></fieldset></section>
 <nav class="tabs"><a href="#missed">Missed calls</a><a href="#reviews">Reviews</a><a href="#voice">After hours</a><a href="#quotes">Quote follow up</a><a href="#speed">Speed to lead</a><a href="#crm">Database Reactivation</a></nav>
 <div class="layout"><div>
@@ -751,7 +751,7 @@ function segmentMain(){var crew=radioVal('sizeCrew'),rev=radioVal('sizeRevenue')
  if(crew){known=true;score=Math.max(score,crew==='10+'?3:crew==='4-9'?2:1)}
  if(rev&&rev!=='skip'){known=true;score=Math.max(score,rev==='over50k'?3:rev==='10-50k'?2:1)}
  if(!known)return'unknown';return score>=3?'large':score===2?'growing':'small'}
-function adsBlocksIn(parent){var out=[];parent.querySelectorAll('label[data-subq="ads"]').forEach(function(l){
+function adsBlocksIn(parent){var out=[];parent.querySelectorAll('[data-subq="ads"]').forEach(function(l){
  if(!l.classList.contains('branch-hidden'))out.push({el:l,kind:'ads'});});return out}
 function stepBlocks(stepEl){
  if(!stepEl)return[];
@@ -779,12 +779,56 @@ function stepBlocks(stepEl){
 }
 function focusActiveBlock(block){
  if(!block)return;
- var target=block.el.querySelector('input[type="number"],input[type="text"],input[type="email"],select')
+ var target=block.el.querySelector('input[type="number"],input[type="text"],input[type="email"],select:not([hidden])')
   ||block.el.querySelector('h2,.progressText,legend,p');
  if(!target)target=block.el.querySelector('input,button');
  if(target){if(target.tagName!=='INPUT'&&target.tagName!=='SELECT'&&target.tagName!=='BUTTON')target.setAttribute('tabindex','-1');
   try{target.focus({preventScroll:true})}catch(e){}}
 }
+/* Single-select rule (Dec 16): a screen whose only answer control is
+   one radio group, the niche preset buttons, or the ads-capture radios
+   auto-advances on tap and shows NO Next/Continue button. Multi-select
+   (track picker checkboxes), number/slider fields, ads numbers and the
+   gate keep Next / their own submit button. */
+function isSingleSelectBlock(block){
+ if(!block||!block.el)return false;
+ var e=block.el;
+ if(e.querySelector('.presets button'))return true;
+ var radios=e.querySelectorAll('input[type="radio"]');
+ if(!radios.length)return false;
+ /* radios only: any other answer control makes it composite/multi */
+ var others=e.querySelectorAll('input:not([type="radio"]):not([type="hidden"]),select,textarea');
+ for(var i=0;i<others.length;i++){if(others[i].id!=='adsCapture')return false;}
+ return true;
+}
+function syncAdsCaptureRadios(){
+ var sel=el('adsCapture');if(!sel)return;
+ document.querySelectorAll('input[name="adsCaptureRadio"]').forEach(function(r){r.checked=r.value===sel.value;});
+}
+var autoAdvanceTimer=null,autoAdvanceToken=0;
+function scheduleAutoAdvance(){
+ if(DEMO)return;
+ var stepEl=stepEls[curStep];if(!stepEl||stepEl.id==='gate')return;
+ var blocks=stepBlocks(stepEl),active=blocks[curSub];
+ if(!active||!isSingleSelectBlock(active))return;
+ var fromStep=stepEl.id,fromEl=active.el,token=++autoAdvanceToken;
+ clearTimeout(autoAdvanceTimer);
+ /* Short pause so the tap is seen selected, and so change handlers
+    (segment defaults, branching, rebuildSteps) settle first. */
+ autoAdvanceTimer=setTimeout(function(){
+  if(token!==autoAdvanceToken)return;
+  var nowEl=stepEls[curStep];if(!nowEl||nowEl.id!==fromStep)return;
+  /* Branching may already have moved us: speed/CRM gate "no" removes
+     that section and lands on the next screen (do not skip it), and
+     ads-capture "none"->other reveals the ads numbers before this
+     screen (answer those, with Next, first). Only advance when the
+     same single-select screen is still the active one. */
+  var nowBlocks=stepBlocks(nowEl),nowActive=nowBlocks[curSub];
+  if(!nowActive||nowActive.el!==fromEl)return;
+  el('stepNext').click();
+ },300);
+}
+window.__isSingleSelectBlock=isSingleSelectBlock;
 function renderSub(focus){
  if(DEMO)return;
  var stepEl=stepEls[curStep];if(!stepEl)return;
@@ -803,7 +847,7 @@ function renderSub(focus){
   active.el.classList.remove('subq-hidden');
  }else if(stepEl.id==='quizStep'){
   stepEl.querySelectorAll(':scope > fieldset').forEach(function(fs){fs.classList.add('subq-hidden')});
-  stepEl.querySelectorAll('label[data-subq="ads"]').forEach(function(l){l.classList.add('subq-hidden')});
+  stepEl.querySelectorAll('[data-subq="ads"]').forEach(function(l){l.classList.add('subq-hidden')});
   var intro2=el('quizIntro');if(intro2)intro2.classList.toggle('subq-hidden',curSub!==0);
   var fs2=active.el.closest('fieldset');if(fs2)fs2.classList.remove('subq-hidden');
   active.el.classList.remove('subq-hidden');
@@ -814,7 +858,7 @@ function renderSub(focus){
   var adsFs2=el('adsSpend').closest('fieldset');
   if(adsFs2&&adsFs2.parentNode===stepEl){
    adsFs2.classList.toggle('subq-hidden',active.kind!=='ads');
-   adsFs2.querySelectorAll('label[data-subq="ads"]').forEach(function(l){l.classList.add('subq-hidden')});
+   adsFs2.querySelectorAll('[data-subq="ads"]').forEach(function(l){l.classList.add('subq-hidden')});
   }
   active.el.classList.remove('subq-hidden');
  }
@@ -835,7 +879,10 @@ function renderSub(focus){
  el('stepBack').setAttribute('aria-disabled',pos<=1?'true':'false');
  document.body.setAttribute('data-calc-step',pos);
  document.body.setAttribute('data-calc-screen',(stepEl.id||'')+':'+curSub);
- el('stepNext').style.display=stepEl.id==='gate'?'none':'';
+ syncAdsCaptureRadios();
+ var singleSelect=isSingleSelectBlock(active);
+ document.body.setAttribute('data-calc-single',singleSelect?'1':'0');
+ el('stepNext').style.display=(stepEl.id==='gate'||singleSelect)?'none':'';
  el('stepNext').textContent=pos===total-1?'Get your free result':'Next';
  subMap[stepEl.id]=curSub;
  if(!window.__calcRestoring&&window.__saveCalcState)window.__saveCalcState();
@@ -905,6 +952,14 @@ el('stepNext').addEventListener('click',function(e){e.preventDefault();
  var blocks=stepBlocks(stepEls[curStep]);
  if(curSub<blocks.length-1){curSub++;renderSub(true);window.scrollTo({top:0,behavior:'smooth'});return;}
  if(curStep<stepEls.length-1){pendingSub=0;showStep(curStep+1);}});
+document.querySelectorAll('input[type="radio"]').forEach(function(r){
+ r.addEventListener('click',function(){
+  if(r.name==='adsCaptureRadio'){var sel=el('adsCapture');
+   if(sel&&sel.value!==r.value){sel.value=r.value;sel.dispatchEvent(new Event('change',{bubbles:true}));}}
+  scheduleAutoAdvance();
+ });});
+document.querySelectorAll('.presets button').forEach(function(b){
+ b.addEventListener('click',function(){scheduleAutoAdvance();});});
 function stepFromHistory(e){
  if(DEMO)return;
  var t=(e&&e.state&&typeof e.state.calcStep==='number')?e.state.calcStep
@@ -1790,7 +1845,7 @@ document.addEventListener('keydown',function(e){
  var sec=e.target.closest?e.target.closest('.sec,#quizStep,#stepStart'):null;if(!sec)return;
  if(e.target.tagName==='BUTTON')return;
  e.preventDefault();
- if(document.body.classList.contains('public')){var sn=el('stepNext');if(sn&&sn.style.display!=='none')sn.click();}
+ if(document.body.classList.contains('public')){var sn=el('stepNext');if(sn&&(sn.style.display!=='none'||document.body.getAttribute('data-calc-single')==='1'))sn.click();}
  else{var b=sec.querySelector('.qnext');if(b)b.click();}
 });
 /* expose for QA */
