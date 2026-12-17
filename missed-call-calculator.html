@@ -289,25 +289,26 @@ body.public .subq-note{display:none!important}
 .kpi.net{background:#fff;border-color:#fff}.kpi.net .klabel{color:#42566b}.kpi.net b{color:#0b7a43}
 .total .pareto{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:20px;margin-top:18px}
 .total .pareto h3{font-size:20px;margin:0 0 6px}
-.total .pbar{margin:16px 0}.total .plab{font-size:16px;color:#fff}
+.total .pbar{margin:16px 0}.total .plab{font-size:16px;color:#fff;margin-bottom:10px;align-items:center}
 .total .ptrack{height:22px;background:rgba(255,255,255,.2)}
 .total .pfill{background:linear-gradient(90deg,#188bf6,#5db2ff);border-radius:999px}
 .total .pbar.top .pfill{background:linear-gradient(90deg,#1a9e54,#2fbf71)}
-.startBadge{display:inline-block;background:#2fbf71;color:#06281a;font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px;margin-left:8px;vertical-align:middle}
+.startBadge{display:inline-block;background:#2fbf71;color:#06281a;font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px;margin:2px 0 4px 8px;vertical-align:middle}
 .total .btn{background:#fff;color:#0A2540;font-size:16px;padding:11px 20px;min-height:48px;border-radius:10px;display:flex;width:fit-content;margin:14px auto 0}
 .total .btn:hover{background:#0f6fd0;color:#fff}
 .total .pilotNext{color:#d6e7f7;font-size:15px;margin-top:14px;text-align:center}
 .bizName{display:none!important}
-body.unlocked main>h1,body.unlocked main>.lede,body.unlocked .progressWrap{display:none!important}
-body.unlocked .layout{display:flex;flex-direction:column}
-body.unlocked .total{order:-1;width:100%;position:static}
-body.unlocked #pilotBox,body.unlocked .note{display:none!important}
+body.public.unlocked:not(.calc-result-step) .total{display:none!important}
+body.unlocked.calc-result-step main>h1,body.unlocked.calc-result-step main>.lede,body.unlocked.calc-result-step .progressWrap{display:none!important}
+body.unlocked.calc-result-step .layout{display:flex;flex-direction:column}
+body.unlocked.calc-result-step .total{order:-1;width:100%;position:static}
+body.unlocked.calc-result-step #pilotBox,body.unlocked.calc-result-step .note{display:none!important}
 .total .pareto{background:#fff;border-color:#fff;color:#1a2b3c}
 .total .pareto h3{color:#0A2540}
 .total .plab{color:#1a2b3c}
 .total .ptrack{background:#e3eaf2}
-body.unlocked #gate .grow,body.unlocked #gateIntro,body.unlocked #gateTeaser,body.unlocked #gate>h2{display:none!important}
-body.unlocked #gate{border:none;padding:8px 0;margin-bottom:8px;text-align:center}
+body.unlocked.calc-result-step #gate .grow,body.unlocked.calc-result-step #gateIntro,body.unlocked.calc-result-step #gateTeaser,body.unlocked.calc-result-step #gate>h2{display:none!important}
+body.unlocked.calc-result-step #gate{border:none;padding:8px 0;margin-bottom:8px;text-align:center}
 </style>
 </head>
 <body>
@@ -576,7 +577,13 @@ function applyPreset(key){
 document.querySelectorAll('.presets button').forEach(function(b){b.addEventListener('click',function(){applyPreset(b.getAttribute('data-preset'));if(window.__selectedTracks&&window.__selectedTracks.length){['missed','reviews','voice','quotes','speed','crm'].forEach(function(k){el('inc-'+k).checked=window.__selectedTracks.indexOf(k)>=0});calc();}if(el('missedMonthNum'))el('missedMonthNum').value=Math.round(v('missed')*30);})});
 
 var DEMO=/[?&]demo=1/.test(location.search);
-var unlocked=DEMO||(function(){try{return sessionStorage.getItem('calcUnlocked')==='1'}catch(e){return false}})();
+/* Refresh / new visit starts fresh at step 1 with no result (Dec 16).
+   State is restored only on explicit resume: the EN/ES toggle sets
+   calcResume before its reload, or a ?resume=1 link. */
+var RESUME=(function(){try{var r=/[?&]resume=1/.test(location.search)||sessionStorage.getItem('calcResume')==='1';sessionStorage.removeItem('calcResume');return r}catch(e){return /[?&]resume=1/.test(location.search)}})();
+window.__calcResume=RESUME;
+if(!RESUME&&!DEMO){try{sessionStorage.removeItem('calcState');sessionStorage.removeItem('calcAdaptive');sessionStorage.removeItem('calcUnlocked')}catch(e){}}
+var unlocked=DEMO||(RESUME&&(function(){try{return sessionStorage.getItem('calcUnlocked')==='1'}catch(e){return false}})());
 function bizName(){return (el('printBusiness').value.trim()||el('gateBusiness').value.trim());}
 function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function summary(){
@@ -826,6 +833,7 @@ function rebuildSteps(){
   TRACKS.forEach(function(k){var r=document.querySelector('input[name="q-'+k+'"]');if(r)r.closest('fieldset').style.display=selectedTracks.indexOf(k)>=0?'':'none';});
   calc();
   if(!DEMO){curStep=Math.max(0,Math.min(stepEls.length-1,curStep));
+   document.body.classList.toggle('calc-result-step',curStep===stepEls.length-1);
    stepEls.forEach(function(s,i){s.classList.toggle('step-hidden',i!==curStep)});
    el('pilotBox')&&el('pilotBox').classList.toggle('step-hidden',curStep!==stepEls.length-1);
    var _n=document.querySelector('.note');if(_n)_n.classList.toggle('step-hidden',curStep!==stepEls.length-1);
@@ -836,6 +844,7 @@ var curStep=0,stepPos=0,stepInit=false;
 function showStep(n,fromHistory){
  var prev=curStep;
  curStep=Math.max(0,Math.min(stepEls.length-1,n));
+ document.body.classList.toggle('calc-result-step',DEMO||curStep===stepEls.length-1);
  if(DEMO)return;
  var _blocks=stepBlocks(stepEls[curStep]);
  if(pendingSub==='last')curSub=Math.max(0,_blocks.length-1);
@@ -961,8 +970,9 @@ function applyQuiz(){
 document.querySelectorAll('#quizStep input,#quizStep select').forEach(function(n){n.addEventListener('change',applyQuiz);n.addEventListener('input',applyQuiz)});
 
 
-/* Persist answers in this tab session so switching EN/ES (a reload),
-   an accidental refresh, or Back does not wipe the calculator.
+/* Persist answers in this tab session for the EN/ES toggle reload
+   (explicit resume) and in-page Back. A refresh starts fresh: saved
+   state is cleared on load unless resume was requested.
    Personal gate fields (name/email/phone) are not stored. */
 function saveState(){
  try{
@@ -979,6 +989,7 @@ document.addEventListener('input',saveState);
 document.addEventListener('change',function(){var t=el('totLive');if(t)t.textContent='Could win back '+el('totMonth').textContent;});
 document.addEventListener('change',saveState);
 function restoreState(){
+ if(!RESUME)return -1;
  var st=null;try{st=JSON.parse(sessionStorage.getItem('calcState')||'null')}catch(e){}
  if(!st)return -1;
  window.__calcRestoring=true;
@@ -1025,11 +1036,13 @@ el('missedRange').addEventListener('input',function(){syncMissedMonth(false)});
 var _quiz=(location.search.match(/[?&]quiz=([^&]+)/)||[])[1];
 var _niche=(location.search.match(/[?&]niche=([a-z]+)/)||[])[1];
 applyPreset({roofing:'home',hvac:'home',plumbing:'home',home:'home',dental:'dental',clinic:'dental',salon:'salon',medspa:'salon',restaurant:'restaurant'}[_niche]||'home');
+if(!RESUME&&!DEMO){document.querySelectorAll('.trackPick').forEach(function(c){c.checked=false});
+ ['gateName','gateBusiness','gateEmail','gatePhone','gateCode','printBusiness'].forEach(function(id){var n=el(id);if(n)n.value=''});}
 var _savedStep=DEMO?-1:restoreState();
 if(_quiz){var _q=decodeURIComponent(_quiz).toLowerCase();setTracks(_q==='everything'||_q==='all'?TRACKS.slice():_q.split(',').map(function(x){return SLUGS[x.trim()]}).filter(Boolean));}
 if(!selectedTracks.length&&DEMO)setTracks(['missed']);
 syncMissedMonth(false);
-var _step0=parseInt((location.hash.match(/^#step=(\d+)$/)||[])[1],10)-1;
+var _step0=RESUME?parseInt((location.hash.match(/^#step=(\d+)$/)||[])[1],10)-1:-1;
 if(_savedStep>=0&&selectedTracks.length&&_step0<0&&savedSub>=0)pendingSub=savedSub;
 showStep(DEMO?0:(_step0>=0?_step0:(_savedStep>=0&&selectedTracks.length?_savedStep:0)));
 saveState();
@@ -1405,7 +1418,7 @@ function makeToggle(){
   b.addEventListener('click',function(){
    var next=b.getAttribute('data-lang');if(next===lang)return;
    try{localStorage.setItem('lobsang-lang',next)}catch(e){}
-   try{if(window.__saveCalcState)window.__saveCalcState()}catch(e){}
+   try{if(window.__saveCalcState)window.__saveCalcState();sessionStorage.setItem('calcResume','1')}catch(e){}
    var u=new URL(location.href);u.searchParams.set('lang',next);location.href=u.toString();
   });
  });
@@ -1719,7 +1732,7 @@ function refresh(rebuild){
 }
 /* restore: URL wins, then session */
 var qs=new URLSearchParams(location.search);
-var saved=null;try{saved=JSON.parse(sessionStorage.getItem('calcAdaptive')||'null')}catch(e){}
+var saved=null;try{saved=window.__calcResume?JSON.parse(sessionStorage.getItem('calcAdaptive')||'null'):null}catch(e){}
 if(saved){if(saved.crew)setRadio('sizeCrew',saved.crew);if(saved.revenue)setRadio('sizeRevenue',saved.revenue);
  if(saved.crm)setRadio('crmHasList',saved.crm);if(saved.speed)setRadio('speedHasLeads',saved.speed);if(saved.who)setRadio('whoAnswers',saved.who);if(saved.whoLarge)setRadio('whoAnswersLarge',saved.whoLarge);if(saved.locations)setRadio('locations',saved.locations);}
 if(qs.get('crew'))setRadio('sizeCrew',qs.get('crew'));
@@ -1732,7 +1745,7 @@ var single=(window.__selectedTracks||[]).length===1;
 if(el('oneqToggle')){
   el('oneqToggle').checked=true;
 }
-/* Returning via EN/ES toggle or refresh: restored answers win over segment defaults */
+/* Returning via EN/ES toggle (explicit resume): restored answers win over segment defaults */
 if(window.__restoredCalcState)IDS.forEach(function(id){touched[id]=true});
 applySegmentDefaults(false);
 refresh(true);
