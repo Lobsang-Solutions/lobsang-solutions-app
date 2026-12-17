@@ -934,7 +934,7 @@ window.__renderPareto=function(){
  var max=r.rows[0].amt;
  var h='<h3>Where the money is leaking</h3>';
  r.rows.forEach(function(x,i){
-  h+='<div class="pbar'+(i===0?' top':'')+'"><div class="plab"><span>'+(i+1)+'. '+esc(x.label)+(i===0?'<span class="startBadge">Start here</span>':'')+'</span><span>'+money(x.amt)+' / mo &middot; '+Math.round(x.pct)+'%</span></div>'
+  h+='<div class="pbar'+(i===0?' top':'')+'"><div class="plab"><span>'+(i+1)+'. '+esc(x.label)+(i===0?'<span class="startBadge">Recommended: start here</span>':'')+'</span><span>'+money(x.amt)+' / mo &middot; '+Math.round(x.pct)+'%</span></div>'
    +'<div class="ptrack"><div class="pfill" style="width:'+Math.max(3,x.amt/max*100)+'%"></div></div></div>';
  });
  box.innerHTML=h;
@@ -1187,7 +1187,7 @@ var D={
 "Free 30 day pilot. $0 setup.":"Prueba gratuita de 30 días. $0 de instalación.",
 "Your assistant answers every call, texts customers back within a minute, asks happy customers for reviews, and follows up on quotes. After the pilot it is $495 a month. Judge it by booked jobs, not promises.":"Su asistente contesta cada llamada, responde a los clientes por mensaje en menos de un minuto, pide reseñas a clientes contentos y da seguimiento a cotizaciones. Después de la prueba cuesta $495 al mes. Júzguelo por trabajos reservados, no por promesas.",
 "These are estimates based on the numbers you enter, not a promise of results. Defaults are set low on purpose. A month counts as 30 days. After hours and speed to lead start unticked so the total does not double count the same job twice. Prefer to talk first? Call us at":"Son estimados según los números que usted escriba, no una promesa de resultados. Los valores iniciales son bajos a propósito. Un mes cuenta como 52 semanas entre 12. Fuera de horario y respuesta rápida empiezan sin marcar para no contar el mismo trabajo dos veces. ¿Prefiere hablar primero? Llámenos al",
-"Your total leak":"Su pérdida total","Your free Revenue Leak Report":"Su informe gratuito de ingresos perdidos","What you are losing":"Lo que pierde","Where the money is leaking":"Dónde se está perdiendo el dinero","Start here":"Empiece aquí","Free 30-day pilot. $0 setup. No card. Judge it by booked jobs.":"Prueba gratuita de 30 días. $0 de instalación. Sin tarjeta. Júzguelo por trabajos reservados.","Business name (for your PDF)":"Nombre de su negocio (para su PDF)",
+"Your total leak":"Su pérdida total","Your free Revenue Leak Report":"Su informe gratuito de ingresos perdidos","What you are losing":"Lo que pierde","Where the money is leaking":"Dónde se está perdiendo el dinero","Start here":"Empiece aquí","Recommended: start here":"Recomendado: empiece aquí","Free 30-day pilot. $0 setup. No card. Judge it by booked jobs.":"Prueba gratuita de 30 días. $0 de instalación. Sin tarjeta. Júzguelo por trabajos reservados.","Business name (for your PDF)":"Nombre de su negocio (para su PDF)",
 "a year your assistant could help win back, from the sections ticked on":"al año que su asistente podría ayudarle a recuperar, de las secciones marcadas",
 "Review automation":"Reseñas automáticas","After hours voice":"Voz fuera de horario",
 "Could win back":"Podría recuperar","Your assistant":"Su asistente","Free 30 day pilot, then $495 a month":"Prueba gratuita de 30 días, luego $495 al mes",
