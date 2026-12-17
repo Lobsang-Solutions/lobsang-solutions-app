@@ -108,12 +108,12 @@ check('every field label is a full question EN and ES, with ¿ in ES', () => {
   }
 });
 
-check('gate wording honest about mailto in EN and ES, teaser has no numbers', () => {
+check('gate wording honest about email code in EN and ES, teaser has no numbers', () => {
   const src = read('src/pages/CalculatorPage.tsx');
-  assert.match(src, /This opens your email app with your numbers already written\. Press send there/);
-  assert.match(src, /Esto abre su aplicación de correo con sus números ya escritos\. Presione enviar allí/);
-  assert.match(src, /Nothing is captured until you send that email\./);
-  assert.match(src, /Nada se guarda hasta que envíe ese correo\./);
+  assert.match(src, /we email you a 6 digit code\. Enter the code to unlock/);
+  assert.match(src, /le enviamos un código de 6 dígitos\. Escriba el código para desbloquear/);
+  assert.match(src, /We use your email only to follow up on your numbers\. No spam\./);
+  assert.match(src, /Usamos su correo solo para dar seguimiento a sus números\. Sin spam\./);
   assert.doesNotMatch(src, /Which email should we send it to\? Just fill this form/);
   // No leak numbers pre-gate: rows/ads/break-even/print all guarded.
   assert.match(src, /showResult \? \(\s*<div className="calc-rows"/);

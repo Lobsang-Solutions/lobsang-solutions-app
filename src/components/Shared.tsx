@@ -9,6 +9,20 @@ import {
 } from '../site';
 import { useLang } from '../i18n';
 
+/* Spanish notice for pages whose body is English-only (legal text,
+   audit landing). One language per page: notice is Spanish, body is
+   marked lang="en" by the caller where practical. */
+export function EsBodyNote() {
+  const { lang } = useLang();
+  if (lang !== 'es') return null;
+  return (
+    <p className="es-body-note" lang="es">
+      Esta página está en inglés. Si necesita ayuda en español, escríbanos a{' '}
+      <a href={`mailto:${EMAIL}`}>{EMAIL}</a> y le atendemos en español.
+    </p>
+  );
+}
+
 /* ---------- small inline icons (same strokes as the live site) ---------- */
 
 export function CheckIcon() {

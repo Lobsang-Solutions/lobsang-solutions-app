@@ -5,6 +5,7 @@ import ChatWidget from './ChatWidget';
 import CallSheet from './CallSheet';
 import { AboutSection, ContactSection } from './Shared';
 import { useLang } from '../i18n';
+import { useLocation } from 'react-router-dom';
 import '../styles/a11y.css';
 
 /**
@@ -21,6 +22,8 @@ import '../styles/a11y.css';
  */
 export default function Layout({ children }: { children: ReactNode }) {
   const { lang } = useLang();
+  const { pathname } = useLocation();
+  const isPilotSignup = pathname.replace(/\/+$/, '') === '/pilot-signup';
   return (
     <>
       <a className="skip-link" href="#main-content">
@@ -33,7 +36,8 @@ export default function Layout({ children }: { children: ReactNode }) {
       <AboutSection />
       <ContactSection />
       <Footer />
-      <ChatWidget />
+      {/* No chat bubble over the signup action bar. */}
+      {!isPilotSignup && <ChatWidget />}
       <CallSheet />
     </>
   );

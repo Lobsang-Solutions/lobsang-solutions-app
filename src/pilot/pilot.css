@@ -1,0 +1,30 @@
+/* Simple, warm, comfortable. One question, lots of air, no posh. */
+.pilot{max-width:620px;margin:0 auto;padding:32px 20px 64px;color:#16324a}
+.pilot .bar{height:6px;background:#e3edf5;border-radius:99px;overflow:hidden}
+.pilot .bar i{display:block;height:100%;background:#0f6fd0;transition:width .3s}
+.pilot .meta{color:#5a7488;font-size:14px;margin:10px 0 28px}
+.pilot h1,.pilot h2{font-size:clamp(26px,6vw,34px);line-height:1.2;font-weight:650;margin:0 0 10px;text-wrap:balance}
+.pilot .help{color:#5a7488;font-size:17px;line-height:1.5;margin:0 0 20px}
+.pilot input,.pilot textarea{width:100%;font-size:18px;padding:14px 16px;border:1.5px solid #c4d6e4;border-radius:12px;background:#fff}
+.pilot input:focus,.pilot textarea:focus{outline:3px solid #188bf6;outline-offset:1px;border-color:#188bf6}
+.pilot .choice{display:block;width:100%;text-align:left;font-size:17px;padding:15px 16px;margin:10px 0;background:#fff;border:1.5px solid #c4d6e4;border-radius:12px;cursor:pointer;color:#16324a}
+.pilot .choice:hover{border-color:#188bf6;background:#f2f8fe}
+.pilot .nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px;align-items:center;position:sticky;bottom:0;background:#fff;padding:14px 0 10px;border-top:1px solid #e3edf5}
+.pilot .nav .spacer{flex:1}
+.pilot button.primary{background:#0f6fd0;color:#fff;border:0;border-radius:12px;padding:13px 24px;font-size:17px;font-weight:650;cursor:pointer;min-height:50px}
+.pilot button.plain{background:none;border:0;color:#0f6fd0;font-size:16px;cursor:pointer;padding:12px 8px;min-height:48px}
+.pilot .offer{background:#eef6fe;border-radius:12px;padding:16px;line-height:1.55}
+.pilot .check{display:block;margin:16px 0;font-size:16px;line-height:1.45}
+.pilot .err{color:#b00020;font-weight:600}
+.pilot .small{color:#5a7488;font-size:14px;line-height:1.5}
+@media(prefers-reduced-motion:reduce){.pilot *{transition:none!important}}
+.pilot select{width:100%;font-size:18px;padding:14px 16px;border:1.5px solid #c4d6e4;border-radius:12px;background:#fff;min-height:52px;margin:6px 0 14px}
+.pilot .chips{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 16px}
+.pilot .chip{font-size:16px;font-weight:600;padding:12px 18px;min-height:50px;background:#fff;border:1.5px solid #c4d6e4;border-radius:99px;cursor:pointer;color:#16324a}
+.pilot .chip:hover{border-color:#188bf6;background:#f2f8fe}
+.pilot .chip[aria-pressed="true"]{background:#0f6fd0;border-color:#0f6fd0;color:#fff}
+.pilot .chip:focus-visible,.pilot select:focus-visible{outline:3px solid #188bf6;outline-offset:2px}
+.pilot .finish-later{margin:22px 0 0;padding-top:14px;border-top:1px solid #e3edf5;text-align:center}
+.pilot .small-link{font-size:14px;color:#5a7488;text-decoration:underline;min-height:44px}
+
+.pilot button.primary:disabled{opacity:.45;cursor:not-allowed}

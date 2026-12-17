@@ -108,7 +108,7 @@
 
 /* numeric fields: label + number + slider */
 .calc-field { margin-bottom: 20px; }
-.calc-field > label {
+.calc-field > label, .calc-field-label {
   display: flex; justify-content: space-between; align-items: center; gap: 12px;
   font-weight: 700; color: var(--calc-navy); margin-bottom: 6px;
 }
@@ -195,6 +195,21 @@
   transition: background-color .25s ease, border-color .25s ease, transform .15s ease, box-shadow .25s ease;
 }
 .calc-primary:hover { background: var(--calc-blue-aa); border-color: var(--calc-blue-aa); }
+.calc-primary:disabled, .calc-secondary:disabled { opacity: .55; cursor: default; }
+.calc-secondary {
+  display: inline-flex; align-items: center; justify-content: center;
+  margin: 14px 0 0 10px; padding: 11px 20px; background: #fff; color: var(--calc-navy);
+  border: 2px solid var(--calc-navy); border-radius: 10px; font-weight: 800; font-size: 16px; cursor: pointer;
+  min-height: 48px; font-family: inherit;
+}
+.calc-secondary:focus-visible { outline: 3px solid var(--calc-blue-aa); outline-offset: 3px; }
+label[for="calc-gate-code"] { font-weight: 700; color: var(--calc-navy); display: block; margin-top: 14px; }
+#calc-gate-code {
+  display: block; width: 220px; max-width: 100%; min-height: 48px; padding: 12px;
+  border: 1px solid var(--calc-line); border-radius: 8px; font-size: 20px;
+  letter-spacing: 4px; margin-top: 6px; font-family: inherit; color: var(--calc-ink);
+}
+#calc-gate-code[aria-invalid="true"] { border-color: var(--calc-red); outline: 2px solid var(--calc-red); }
 
 /* result */
 .calc-result { background: var(--calc-navy); color: #fff; border: none; }
@@ -283,3 +298,66 @@
   .calc-primary, .calc-book { width: 100%; }
   .calc-big { font-size: 34px; }
 }
+
+/* Dec 16 late redesign: visual Revenue Leak Report (Tenzin: unlock
+   showed a bunch of text). KPI tiles, ranked leak chart, math card,
+   recommendation, pilot CTA. Summary text collapsed in details. */
+.calc-report{background:linear-gradient(160deg,#0a2540 0%,#0e3358 70%,#11457a 100%);border-radius:20px;padding:32px;box-shadow:0 24px 54px rgba(10,37,64,.28)}
+.calc-report-eyebrow{color:#8ec9ff;font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px}
+.calc-report h2{font-size:26px;margin:0 0 6px}
+.calc-report .calc-big{font-size:clamp(44px,8vw,64px);letter-spacing:-.02em}
+.calc-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0 6px}
+.calc-kpi{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:18px}
+.calc-kpi-label{display:block;color:#bcd7f2;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.calc-kpi b{font-size:clamp(24px,4.5vw,34px);line-height:1.1;white-space:nowrap}
+.calc-kpi b small{font-size:15px;color:#bcd7f2;font-weight:700}
+.calc-kpi-hint{display:block;color:#bcd7f2;font-size:13px;margin-top:6px}
+.calc-kpi-losing b{color:#ffb4a8}
+.calc-kpi-gaining b{color:#7ee2ae}
+.calc-kpi-net{background:#fff;border-color:#fff}
+.calc-kpi-net .calc-kpi-label{color:#42566b}
+.calc-kpi-net b{color:#0b7a43}
+.calc-kpi-net b small,.calc-kpi-net .calc-kpi-hint{color:#42566b}
+.calc-breakdown,.calc-math{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:22px;margin-top:18px}
+.calc-breakdown h3,.calc-math h3{margin:0 0 4px;font-size:20px}
+.calc-breakdown .calc-bar{margin:16px 0}
+.calc-breakdown .calc-bar-label{font-size:16px;margin-bottom:10px;align-items:center}
+.calc-breakdown .calc-bar-track{height:22px}
+.calc-bar-fill{background:linear-gradient(90deg,#188bf6,#5db2ff);border-radius:999px}
+.calc-bar-top .calc-bar-fill{background:linear-gradient(90deg,#1a9e54,#2fbf71)}
+.calc-start-badge{display:inline-block;background:#2fbf71;color:#06281a;font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px;margin:2px 0 4px 8px;vertical-align:middle}
+.calc-math .calc-result-row{font-size:17px}
+.calc-report .calc-segment{border-radius:16px;padding:20px}
+.calc-next{font-size:17px}
+.calc-cta{background:#fff;color:var(--calc-ink);border-radius:16px;padding:24px;margin-top:18px;text-align:left}
+.calc-cta-title{color:var(--calc-navy);font-size:22px;font-weight:800;margin:0 0 8px}
+.calc-cta-text{color:var(--calc-muted);margin:0 0 6px}
+.calc-cta .calc-book{background:var(--calc-blue-aa);border-color:var(--calc-blue-aa);color:#fff;font-size:16px;padding:11px 20px;margin-top:14px;width:auto}
+.calc-cta .calc-book:hover{background:var(--calc-navy);border-color:var(--calc-navy)}
+.calc-cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+.calc-cta-row .calc-book{margin-top:0}
+.calc-cta .calc-book-alt{background:#fff;color:var(--calc-navy);border:2px solid var(--calc-navy)}
+.calc-cta .calc-book-alt:hover{background:var(--calc-navy);color:#fff}
+@media(max-width:700px){.calc-cta-row{flex-direction:column}.calc-cta-row .calc-book{width:100%;text-align:center}}
+.calc-cta .calc-small{color:var(--calc-muted)}
+.calc-share-details summary{font-weight:800;color:var(--calc-navy);cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:17px}
+@media(max-width:700px){
+  .calc-report{padding:22px 18px;border-radius:16px}
+  .calc-kpis{grid-template-columns:1fr}
+  .calc-kpi{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .calc-kpi-label{margin:0}
+  .calc-breakdown,.calc-math,.calc-cta{padding:18px}
+  .calc-cta .calc-book{font-size:16px;padding:11px 20px}
+  .calc-breakdown .calc-bar-label{flex-direction:column;gap:2px}
+}
+.calc-icon-row{display:flex;gap:10px;justify-content:center;margin-top:18px}
+.calc-icon-btn{width:44px;height:44px;border-radius:999px;border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.1);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none;padding:0}
+.calc-icon-btn svg{width:20px;height:20px}
+.calc-icon-btn:hover{background:#fff;color:var(--calc-navy)}
+.calc-icon-btn:focus-visible{outline:3px solid #7cc0ff;outline-offset:2px}
+
+.calc-breakdown{background:#fff;border-color:#fff;color:var(--calc-ink)}
+.calc-breakdown h3{color:var(--calc-navy)}
+.calc-breakdown .calc-bar-label{color:var(--calc-ink)}
+.calc-breakdown .calc-bar-track{background:#e3eaf2}
+.calc-breakdown .calc-small{color:var(--calc-muted)}

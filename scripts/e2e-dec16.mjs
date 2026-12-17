@@ -77,14 +77,14 @@ const TEXT = {
   en: {
     next: 'Next', seeResult: 'Get your free result', picker: 'What do you want to check?',
     crew: 'How many people are on your crew', calls: 'How many calls do you get on an average day?',
-    missed: 'how many do you miss', gate: 'Nothing is captured until you send that email',
-    book: 'Book your free setup', pilot: '$495',
+    missed: 'how many do you miss', gate: 'Email me a code to unlock',
+    book: 'Book your free setup', startPilot: 'Start my free pilot', pilot: '$495',
   },
   es: {
     next: 'Siguiente', seeResult: 'Ver mi resultado gratis', picker: '¿Qué quiere revisar?',
     crew: '¿Cuántas personas hay en su equipo', calls: '¿Cuántas llamadas recibe en un día promedio?',
-    missed: '¿cuántas pierde', gate: 'Nada se guarda hasta que envíe ese correo',
-    book: 'Reserve su configuración gratuita', pilot: '$495',
+    missed: '¿cuántas pierde', gate: 'Enviarme un código para desbloquear',
+    book: 'Reserve su configuración gratuita', startPilot: 'Empezar mi piloto gratis', pilot: '$495',
   },
 };
 
@@ -118,7 +118,7 @@ try {
         await page.waitForTimeout(120);
       }
       await page.waitForSelector('#calc-calls-num');
-      const callsLabel = await page.locator('.calc-field label span').first().innerText();
+      const callsLabel = await page.locator('.calc-field-label span').first().innerText();
       check(`${tag} calls/day first field`, callsLabel.includes(t.calls), callsLabel);
       await page.fill('#calc-calls-num', '4');
       await page.screenshot({ path: join(shotsDir, `react-${tag}-calls.png`) });
@@ -148,7 +148,7 @@ try {
 
       await page.waitForSelector('.calc-primary');
       const gateText = await page.locator('.calc-card').innerText();
-      check(`${tag} gate honest mailto`, gateText.includes(t.gate));
+      check(`${tag} gate code flow`, gateText.includes(t.gate));
       check(`${tag} gate teaser only`, (await page.locator('.calc-big').count()) === 0);
       await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(350);
       await page.screenshot({ path: join(shotsDir, `react-${tag}-gate.png`) });
@@ -161,13 +161,35 @@ try {
       await page.fill('#calc-gate-name', 'Test Owner');
       await page.fill('#calc-gate-business', 'Test Shop');
       await page.fill('#calc-gate-email', 'owner@example.com');
+      // Mock calc-verify Worker: assert lang payload, no real email/lead.
+      let sendPayload = null;
+      await page.route('https://calc-verify.long-snow-aaab.workers.dev/**', async (route) => {
+        const url = route.request().url();
+        if (url.endsWith('/send-code')) {
+          sendPayload = JSON.parse(route.request().postData() || '{}');
+          await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true }) });
+        } else if (url.endsWith('/verify')) {
+          const body = JSON.parse(route.request().postData() || '{}');
+          const ok = body.code === '123456';
+          await route.fulfill({ status: ok ? 200 : 400, contentType: 'application/json', body: JSON.stringify(ok ? { ok: true, verified: true } : { error: 'Wrong code' }) });
+        } else await route.fulfill({ status: 404, body: '{}' });
+      });
+      await page.click('.calc-primary');
+      await page.waitForSelector('#calc-gate-code', { timeout: 5000 });
+      check(`${tag} send-code lang payload`, sendPayload && sendPayload.lang === lang && sendPayload.email === 'owner@example.com', JSON.stringify(sendPayload));
+      check(`${tag} code input labelled`, (await page.locator('label[for="calc-gate-code"]').count()) === 1);
+      await page.fill('#calc-gate-code', '123456');
       await page.click('.calc-primary');
       await page.waitForSelector('.calc-book', { timeout: 5000 }).catch(() => {});
       const book = page.locator('.calc-book');
       check(`${tag} result unlocked`, (await book.count()) === 1);
       if ((await book.count()) === 1) {
+        // Pilot signup draft not approved for live (PILOT_SIGNUP_LIVE=false):
+        // primary result CTA is Book your free setup, no pilot-signup link.
         check(`${tag} result CTA label`, (await book.innerText()).trim() === t.book, await book.innerText());
-        check(`${tag} result CTA href`, (await book.getAttribute('href') || '').includes('discovery-call'));
+        const pilotHref = await book.getAttribute('href') || '';
+        check(`${tag} result CTA href`, pilotHref.includes('discovery-call'), pilotHref);
+        check(`${tag} no pilot signup link`, (await page.locator('a[href*="/pilot-signup"]').count()) === 0);
         const resultText = await page.locator('.calc-page').innerText();
         check(`${tag} result shows pilot price`, resultText.includes(t.pilot));
         await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(350);

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { bookingPropsForPath, EMAIL, phoneForPath } from '../site';
 import { useLang } from '../i18n';
+import { useDialogFocus } from './useDialogFocus';
 
 // The chat widget is the provider's official install: the loader script
 // alone, carrying data-widget-id. Do NOT add a <chat-widget> element by
@@ -68,7 +69,13 @@ function lcReady(): boolean {
 export default function ChatWidget() {
   const { lang, t } = useLang();
   const [panelOpen, setPanelOpen] = useState(false);
+  const panelRef = useDialogFocus<HTMLDivElement>(panelOpen, () => setPanelOpen(false), { trap: false });
   const [retired, setRetired] = useState(false);
+  /* No-flash grace period: fallback stays hidden for 3s after load
+     and after every language switch, appearing only if the real
+     widget loader is blocked/slow. Without this the backup button
+     flashed 1-2s on each EN<->ES switch. */
+  const [fallbackVisible, setFallbackVisible] = useState(false);
   const retiredRef = useRef(false);
   const activeWidgetRef = useRef('');
   const pathname = useLocation().pathname.replace(/\/+$/, '') || '/';
@@ -99,6 +106,7 @@ export default function ChatWidget() {
       delete window.leadConnector;
       retiredRef.current = false;
       setRetired(false);
+      setFallbackVisible(false);
       setPanelOpen(false);
     }
     activeWidgetRef.current = widgetId;
@@ -122,6 +130,9 @@ export default function ChatWidget() {
     }
 
     window.addEventListener('LC_chatWidgetLoaded', retire);
+    const grace = window.setTimeout(() => {
+      if (!retiredRef.current) setFallbackVisible(true);
+    }, 3000);
     let tries = 0;
     const poll = window.setInterval(() => {
       tries++;
@@ -135,11 +146,12 @@ export default function ChatWidget() {
 
     return () => {
       window.removeEventListener('LC_chatWidgetLoaded', retire);
+      window.clearTimeout(grace);
       window.clearInterval(poll);
     };
   }, [lang]);
 
-  if (retired) return null;
+  if (retired || !fallbackVisible) return null;
 
   const onFabClick = () => {
     if (lcReady() && document.querySelector('chat-widget')) {
@@ -173,6 +185,8 @@ export default function ChatWidget() {
         id="chatPanel"
         role="dialog"
         aria-label={t('chat.aria')}
+        ref={panelRef}
+        tabIndex={-1}
         hidden={!panelOpen}
       >
         <button

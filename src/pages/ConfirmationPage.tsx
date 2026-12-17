@@ -3,37 +3,28 @@ import { Link } from 'react-router-dom';
 import Seo from '../components/Seo';
 import { SimpleShell } from '../components/Shared';
 import { EMAIL, SEO } from '../site';
+import { useLang } from '../i18n';
 
-/**
- * Confirmation page: port of confirmation-493436.html ("You are booked.").
- *
- * META PIXEL: base code installed Dec 10, 2026 in index.html
- * (pixel ID 2970169813349265). This page fires a Lead event so Meta
- * learns that a booking completed. The call is guarded so it only
- * runs when the pixel is present.
- */
+/** Confirmation page ("You are booked."). Fires Meta Pixel Lead
+ *  (pixel 2970169813349265 in index.html) when present. EN/ES. */
 export default function ConfirmationPage() {
-  useEffect(() => {
-    (window as any).fbq?.('track', 'Lead');
-  }, []);
-
+  const { lang } = useLang();
+  const es = lang === 'es';
+  useEffect(() => { (window as any).fbq?.('track', 'Lead'); }, []);
   return (
     <>
       <Seo seo={SEO.confirmation} />
       <SimpleShell>
-        <h1>You are booked.</h1>
-        <p>Your discovery call is confirmed.</p>
+        <h1>{es ? 'Su reserva está confirmada.' : 'You are booked.'}</h1>
+        <p>{es ? 'Su llamada de descubrimiento está confirmada.' : 'Your discovery call is confirmed.'}</p>
+        <p>{es
+          ? 'Recibirá un correo de confirmación con su enlace de Zoom. Esperamos hablar con usted.'
+          : 'You will receive a confirmation email with your Zoom link. We look forward to talking with you.'}</p>
         <p>
-          You will receive a confirmation email with your Zoom link. We look
-          forward to talking with you.
-        </p>
-        <p>
-          If you need to change or cancel, email{' '}
+          {es ? 'Si necesita cambiar o cancelar, escriba a ' : 'If you need to change or cancel, email '}
           <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.
         </p>
-        <Link className="btn" to="/">
-          Back to homepage
-        </Link>
+        <Link className="btn" to="/">{es ? 'Volver a la página principal' : 'Back to homepage'}</Link>
       </SimpleShell>
     </>
   );

@@ -1,5 +1,5 @@
 import Seo from '../components/Seo';
-import { SimpleShell } from '../components/Shared';
+import { EsBodyNote, SimpleShell } from '../components/Shared';
 import { EMAIL, SEO } from '../site';
 
 /**
@@ -12,6 +12,7 @@ export default function PrivacyPolicyPage() {
       <Seo seo={SEO.privacy} />
       <SimpleShell>
         <h1>Privacy Policy</h1>
+        <EsBodyNote />
         <p>
           <strong>Last updated: December 5, 2026</strong>
         </p>

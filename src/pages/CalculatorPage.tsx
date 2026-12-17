@@ -25,6 +25,7 @@ import { STR_OVERRIDES, fieldLabel, trackText } from '../calculator/nicheTerms';
 import { FIELDS } from '../calculator/fields';
 import type { FieldDef } from '../calculator/fields';
 import { buildSteps, hiddenFieldIds } from '../calculator/steps';
+import { PILOT_SIGNUP_LIVE } from '../site';
 import type { Step } from '../calculator/steps';
 import type {
   BranchState,
@@ -39,7 +40,9 @@ import type {
 /**
  * Revenue Leak Calculator: React port of the live static
  * missed-call-calculator.html (adaptive picker, 6 tracks, size segment,
- * covered/no-list/no-leads branching, Pareto ranking, EN/ES, mailto gate,
+ * covered/no-list/no-leads branching, Pareto ranking, EN/ES, email-code gate
+ * (Cloudflare Worker calc-verify, same as live HTML; lang sent for one-language
+ * code email + lead_language/lang tag in HighLevel),
  * share/print). Math lives in ../calculator/math.ts and is unit tested.
  *
  * Parent integration: route this at /missed-call-calculator (public, gated)
@@ -50,9 +53,10 @@ import type {
  * route can never bypass the email gate.
  * and win over props for the first render, matching the live page.
  *
- * Answers (tracks, inputs, quiz/branch/ads, size, step) persist in
- * localStorage on this device only, so refresh and browser back/forward
- * restore them; explicit query params win over the saved snapshot.
+ * Refresh / new visit starts fresh at step 1 with no result (Dec 16).
+ * Answers persist in localStorage on this device only and are restored
+ * only on explicit resume (?resume=1); in-page back/forward uses state.
+ * Explicit query params win over the saved snapshot.
  * Gate name/email/phone and the unlocked flag are never persisted.
  * Demo (/calc) uses a separate storage key from the public calculator.
  */
@@ -68,8 +72,10 @@ export interface CalculatorPageProps {
 
 
 const BOOKING_URL = 'https://lobsangsolutions.com/discovery-call';
-const CONTACT_EMAIL = 'contact@lobsangsolutions.com';
 const CALC_URL = 'https://lobsangsolutions.com/missed-call-calculator';
+// Same Worker as live HTML gate. CORS allows lobsangsolutions.com only,
+// so code send/verify works on the production domain, not workers.dev preview.
+const VERIFY_API = 'https://calc-verify.long-snow-aaab.workers.dev';
 
 const TRACK_INFO: Record<
   Track,
@@ -149,7 +155,7 @@ const STR = {
     adsPick: 'Pick one', adsWell: 'We capture and follow up well', adsSome: 'Some fall through',
     adsMany: 'Many fall through, no real follow up or booking system', adsNone: 'We do not run ads',
     back: 'Back', next: 'Next', seeResult: 'Get your free result',
-    savedNote: 'Your answers are saved on this device as you go, so a refresh will not lose them.',
+    savedNote: 'Refreshing this page starts the calculator over from step 1.',
     startOver: 'Start over',
     stepOf: (a: number, b: number) => `Step ${a} of ${b}`,
     pickStep: 'Pick what you want to check',
@@ -190,14 +196,19 @@ const STR = {
     gateTeaser: 'Your number is ready. Enter your name, business and email to see the full breakdown.',
     gateUnlocks: ['Your total leak and what you could win back', 'Your biggest leak first, ranked 80/20', 'Your recommended next step and break-even'], 
     trackTeaser: 'Your number for this section is ready at the end. Enter your name, business and email there to see the full breakdown.',
-    gateIntro: 'Your result is ready. Enter your name, business name and email. This opens your email app with your numbers already written. Press send there and your full breakdown unlocks here. Phone is optional.',
+    gateIntro: 'Your result is ready. Enter your name, business name and email, and we email you a 6 digit code. Enter the code to unlock the full breakdown by section. Phone is optional.',
     gateName: 'Your name', gateBusiness: 'Business name', gateEmail: 'Your email', gatePhone: 'Phone (optional)',
-    gateBtn: 'Open my email and unlock',
+    gateBtn: 'Email me a code to unlock',
     gateError: 'Please add your name, business name and a valid email. Phone is optional.',
-    gateHonest: 'Nothing is captured until you send that email. We use your email only to follow up on your numbers. No spam.',
-    gateSubject: 'My revenue leak breakdown',
-    gateBodyIntro: 'Hi Tenzin,\n\nI used the revenue leak calculator.\n',
-    resultTitle: 'Your total leak',
+    gateHonest: 'We use your email only to follow up on your numbers. No spam.',
+    gateCode: '6 digit code', gateVerifyBtn: 'Unlock my breakdown', gateResend: 'Send a new code',
+    gateSending: 'Sending your code...', gateChecking: 'Checking your code...',
+    gateCodeSent: 'Code sent. Enter it below. It expires in 10 minutes.',
+    gateCodeError: 'Enter the 6 digit code from your email.',
+    gateSendFail: 'Could not send the code. Check the email and try again.',
+    gateVerifyFail: 'That code did not match. Try again.',
+    gateNetFail: 'Could not reach the verification service. Try again in a minute.',
+    resultTitle: 'Your total leak', reportEyebrow: 'Your free Revenue Leak Report', breakdownTitle: 'Where the money is leaking', mathTitle: 'The math, plain and simple', shareToggle: 'Copy or share your summary',
     yearLabel: 'a year your assistant could help win back, from the sections ticked on',
     losing: 'What you are losing', gaining: 'What you could gain', perMo: '/ mo', recoveredMo: '/ mo recovered',
     couldWinBack: 'Could win back', assistant: 'Your assistant',
@@ -223,14 +234,14 @@ const STR = {
     estimateOnly: ' Estimate only.',
     paretoTitle: '80/20: your biggest leak first',
     paretoHelp: 'A few leaks make most of the money. Fix the top one first, then work down.',
-    startHere: 'Start here (low-hanging fruit)',
+    startHere: 'Highest saving · Recommended',
     ofTotal: 'of your total leak',
     pctCum: (p: number, c: number) => `${p}% of ticked total, cumulative ${c}%`,
     paretoOne: 'This is your only ticked leak, so it is 100% of the money.',
     paretoTop: (n: number, total: number, cum: number) => `The top ${n} of ${total} leaks make about ${cum}% of the money.`,
     coveredList: 'Already covered, lower priority:',
     excludedNote: 'After-hours and speed to lead are left out of this total so the same job is not counted twice.',
-    book: 'Book your free setup',
+    book: 'Book free setup', startPilot: 'Get started', startPilotNote: 'Begin saving right away. Free 30 days, $0 setup, no card. Get started and we activate your pilot, or book a free setup call first.',
     pilotBox: 'Free 30-day pilot. $0 setup. No cost to start.',
     pilotBoxText: 'Your assistant answers every call, texts customers back within a minute, asks happy customers for reviews, and follows up on quotes. After the pilot it is $495 a month. Judge it by booked jobs, not promises.',
     note: 'These are estimates based on the numbers you enter, not a promise of results. Defaults are set low on purpose. A month counts as 30 days.',
@@ -281,7 +292,7 @@ const STR = {
     adsPick: 'Elija uno', adsWell: 'Capturamos y damos seguimiento bien', adsSome: 'Algunos se pierden',
     adsMany: 'Muchos se pierden, sin sistema real de seguimiento o reservas', adsNone: 'No usamos anuncios',
     back: 'Atrás', next: 'Siguiente', seeResult: 'Ver mi resultado gratis',
-    savedNote: 'Sus respuestas se guardan en este dispositivo mientras avanza, así que al actualizar la página no se pierden.',
+    savedNote: 'Al actualizar esta página, la calculadora vuelve a empezar desde el paso 1.',
     startOver: 'Empezar de nuevo',
     stepOf: (a: number, b: number) => `Paso ${a} de ${b}`,
     pickStep: 'Elija qué quiere revisar',
@@ -322,14 +333,19 @@ const STR = {
     gateTeaser: 'Su número está listo. Escriba su nombre, su negocio y su correo para ver el detalle completo.',
     gateUnlocks: ['Su pérdida total y lo que podría recuperar', 'Su mayor fuga primero, ordenada 80/20', 'Su siguiente paso recomendado y punto de equilibrio'],
     trackTeaser: 'Su número de esta sección está listo al final. Escriba su nombre, su negocio y su correo allí para ver el detalle completo.',
-    gateIntro: 'Su resultado está listo. Escriba su nombre, el nombre de su negocio y su correo. Esto abre su aplicación de correo con sus números ya escritos. Presione enviar allí y su detalle completo se desbloquea aquí. El teléfono es opcional.',
+    gateIntro: 'Su resultado está listo. Escriba su nombre, el nombre de su negocio y su correo, y le enviamos un código de 6 dígitos. Escriba el código para desbloquear el detalle completo por sección. El teléfono es opcional.',
     gateName: 'Su nombre', gateBusiness: 'Nombre de su negocio', gateEmail: 'Su correo', gatePhone: 'Teléfono (opcional)',
-    gateBtn: 'Abrir mi correo y desbloquear',
+    gateBtn: 'Enviarme un código para desbloquear',
     gateError: 'Agregue su nombre, nombre de su negocio y un correo válido. El teléfono es opcional.',
-    gateHonest: 'Nada se guarda hasta que envíe ese correo. Usamos su correo solo para dar seguimiento a sus números. Sin spam.',
-    gateSubject: 'Mi detalle de ingresos perdidos',
-    gateBodyIntro: 'Hola Tenzin,\n\nUsé la calculadora de ingresos perdidos.\n',
-    resultTitle: 'Su pérdida total',
+    gateHonest: 'Usamos su correo solo para dar seguimiento a sus números. Sin spam.',
+    gateCode: 'Código de 6 dígitos', gateVerifyBtn: 'Desbloquear mi detalle', gateResend: 'Enviar un código nuevo',
+    gateSending: 'Enviando su código...', gateChecking: 'Revisando su código...',
+    gateCodeSent: 'Código enviado. Escríbalo abajo. Vence en 10 minutos.',
+    gateCodeError: 'Escriba el código de 6 dígitos de su correo.',
+    gateSendFail: 'No se pudo enviar el código. Revise el correo e inténtelo de nuevo.',
+    gateVerifyFail: 'Ese código no coincide. Inténtelo de nuevo.',
+    gateNetFail: 'No se pudo contactar el servicio de verificación. Inténtelo en un minuto.',
+    resultTitle: 'Su pérdida total', reportEyebrow: 'Su informe gratuito de ingresos perdidos', breakdownTitle: 'Dónde se está perdiendo el dinero', mathTitle: 'Las cuentas, claras y simples', shareToggle: 'Copiar o compartir su resumen',
     yearLabel: 'al año que su asistente podría ayudarle a recuperar, de las secciones marcadas',
     losing: 'Lo que pierde', gaining: 'Lo que podría ganar', perMo: '/ mes', recoveredMo: '/ mes recuperado',
     couldWinBack: 'Podría recuperar', assistant: 'Su asistente',
@@ -355,14 +371,14 @@ const STR = {
     estimateOnly: ' Solo es un estimado.',
     paretoTitle: '80/20: su mayor fuga primero',
     paretoHelp: 'Unas pocas fugas hacen la mayor parte del dinero. Arregle la primera y siga bajando.',
-    startHere: 'Empiece aquí (lo más fácil y rentable)',
+    startHere: 'Mayor ahorro · Recomendado',
     ofTotal: 'de su fuga total',
     pctCum: (p: number, c: number) => `${p}% del total marcado, acumulado ${c}%`,
     paretoOne: 'Es su única fuga marcada, así que es el 100% del dinero.',
     paretoTop: (n: number, total: number, cum: number) => `Las ${n} mayores de ${total} fugas hacen cerca del ${cum}% del dinero.`,
     coveredList: 'Ya cubierto, menor prioridad:',
     excludedNote: 'Fuera de horario y respuesta rápida quedan fuera de este total para no contar el mismo trabajo dos veces.',
-    book: 'Reserve su configuración gratuita',
+    book: 'Reservar configuración gratuita', startPilot: 'Empezar ahora', startPilotNote: 'Empiece a ahorrar de inmediato. 30 días gratis, $0 de instalación, sin tarjeta. Toque Empezar ahora y activamos su piloto, o reserve primero una llamada gratuita de configuración.',
     pilotBox: 'Prueba gratuita de 30 días. $0 de instalación.',
     pilotBoxText: 'Su asistente contesta cada llamada, responde a los clientes por mensaje en menos de un minuto, pide reseñas a clientes contentos y da seguimiento a cotizaciones. Después de la prueba cuesta $495 al mes. Júzguelo por trabajos reservados, no por promesas.',
     note: 'Son estimados según los números que usted escriba, no una promesa de resultados. Los valores iniciales son bajos a propósito. Un mes cuenta como 30 días.',
@@ -392,15 +408,18 @@ interface InitialState {
   hasSelected: boolean;
   hasCrew: boolean;
   hasRevenue: boolean;
+  /** Explicit resume (?resume=1): restore saved answers instead of fresh start. */
+  resume: boolean;
 }
 
 function parseQuery(): InitialState {
   const out: InitialState = {
     lang: null, niche: 'home', selected: [], crew: '', revenue: '',
-    hasNiche: false, hasSelected: false, hasCrew: false, hasRevenue: false,
+    hasNiche: false, hasSelected: false, hasCrew: false, hasRevenue: false, resume: false,
   };
   if (typeof window === 'undefined') return out;
   const qs = new URLSearchParams(window.location.search);
+  out.resume = qs.get('resume') === '1';
   const lang = (qs.get('lang') || '').toLowerCase();
   if (lang === 'es' || lang === 'en') out.lang = lang;
   // Deliberately ignore ?demo: demo mode comes only from the /calc route prop.
@@ -436,7 +455,7 @@ function withSegmentDefaults(base: Inputs, segment: Segment, touched: Set<InputI
   return next;
 }
 
-/* ---- persistence: answers + step in localStorage (this device only) ---- */
+/* ---- persistence: answers + step in localStorage, restored only on ?resume=1 ---- */
 
 interface CalcSnapshot {
   niche: Niche;
@@ -548,7 +567,12 @@ function loadSnapshot(demo: boolean): CalcSnapshot | null {
  * with that niche's preset, matching a fresh shared link.
  */
 function bootState(initial: InitialState, demo: boolean): CalcSnapshot {
-  const saved = loadSnapshot(demo);
+  // Fresh start on refresh/new visit: clear saved state unless the
+  // visitor explicitly asked to resume (?resume=1).
+  if (!initial.resume && typeof window !== 'undefined') {
+    try { window.localStorage.removeItem(storageKey(demo)); } catch { /* ignore */ }
+  }
+  const saved = initial.resume ? loadSnapshot(demo) : null;
   const niche = initial.hasNiche ? initial.niche : saved?.niche ?? initial.niche;
   const selected = initial.hasSelected
     ? initial.selected
@@ -744,13 +768,15 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
   const [gate, setGate] = useState({ name: '', business: '', email: '', phone: '' });
   const [gateInvalid, setGateInvalid] = useState<Record<string, boolean>>({});
   const [gateError, setGateError] = useState('');
+  const [gateStage, setGateStage] = useState<'form' | 'code'>('form');
+  const [gateCode, setGateCode] = useState('');
+  const [gateBusy, setGateBusy] = useState(false);
+  const [gateNote, setGateNote] = useState('');
+  const codeRef = useRef<HTMLInputElement | null>(null);
   const [unlocked, setUnlocked] = useState(false);
+  const [copied, setCopied] = useState(false);
   const showResult = resultsVisible(demo, unlocked);
   const gateRefs = useRef<Record<string, HTMLInputElement | null>>({});
-  const summaryRef = useRef<HTMLTextAreaElement | null>(null);
-  const [copyLabel, setCopyLabel] = useState('');
-  const [linkLabel, setLinkLabel] = useState('');
-  const [shareNote, setShareNote] = useState('');
 
   const effective = effectiveTracks(selected, quiz, branch);
   const included = includedTracks(selected, quiz, branch);
@@ -855,9 +881,6 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
     setGateError('');
     setUnlocked(false);
     setPickerError('');
-    setCopyLabel('');
-    setLinkLabel('');
-    setShareNote('');
     setStepIdx(0);
   }
 
@@ -868,15 +891,6 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
     setStepIdx(idx >= 0 ? idx : 0);
   }
 
-  function addTrack(track: Track) {
-    const next = TRACKS.filter((k) => k === track || selected.includes(k));
-    setSelected(next);
-    const nextSteps = buildSteps(next, quiz, branch, inputs, crew, revenue);
-    const idx = nextSteps.findIndex(
-      (st) => st === `gate:${track}` || st.startsWith(`field:${track}:`),
-    );
-    setStepIdx(idx >= 0 ? idx : 0);
-  }
 
   function calcLink(): string {
     const q = selected.length
@@ -957,7 +971,7 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
     return lines.join('\n');
   }
 
-  function submitGate() {
+  async function submitGate() {
     const name = gate.name.trim();
     const business = gate.business.trim();
     const email = gate.email.trim();
@@ -971,37 +985,78 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
       return;
     }
     setGateError('');
-    // Honest mailto fallback (live behavior): nothing is captured until
-    // the visitor presses send in their own email app.
-    const body =
-      `${t.gateBodyIntro}\n${t.gateName}: ${name}\n${t.gateBusiness}: ${business}\n${t.gateEmail}: ${email}` +
-      `${gate.phone.trim() ? `\n${t.gatePhone}: ${gate.phone.trim()}` : ''}\n\n${summaryText()}\n`;
-    if (typeof window !== 'undefined') {
-      const w = window as unknown as {
-        fbq?: (event: string, name: string, params: Record<string, string>) => void;
-      };
-      // Pixel Lead: content name/category only, never personal data.
-      w.fbq?.('track', 'Lead', { content_name: 'Revenue Leak Calculator', content_category: niche });
-      window.location.href =
-        `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(t.gateSubject)}&body=${encodeURIComponent(body)}`;
+    setGateBusy(true);
+    setGateNote(t.gateSending);
+    try {
+      const r = await fetch(`${VERIFY_API}/send-code`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name, business, email, phone: gate.phone.trim(),
+          lang: lang === 'es' ? 'es' : 'en',
+          niche: PRESETS[niche].label,
+          answers: summaryText(),
+          monthlyLeak: Math.round(result.losing),
+        }),
+      });
+      const d = (await r.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (r.ok && d.ok) {
+        setGateStage('code');
+        setGateNote(t.gateCodeSent);
+        requestAnimationFrame(() => codeRef.current?.focus());
+      } else {
+        setGateNote('');
+        setGateError(lang === 'es' ? t.gateSendFail : d.error || t.gateSendFail);
+      }
+    } catch {
+      setGateNote('');
+      setGateError(t.gateNetFail);
+    } finally {
+      setGateBusy(false);
     }
-    setUnlocked(true);
   }
 
-  async function copyText(text: string, done: () => void) {
+  async function verifyGate() {
+    const code = gateCode.trim();
+    if (!/^\d{6}$/.test(code)) {
+      setGateError(t.gateCodeError);
+      codeRef.current?.focus();
+      return;
+    }
+    setGateError('');
+    setGateBusy(true);
+    setGateNote(t.gateChecking);
     try {
-      await navigator.clipboard.writeText(text);
-      done();
-    } catch {
-      if (summaryRef.current) {
-        summaryRef.current.value = text;
-        summaryRef.current.select();
-        try { document.execCommand('copy'); done(); } catch { setShareNote(text); }
+      const r = await fetch(`${VERIFY_API}/verify`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: gate.email.trim(), code }),
+      });
+      const d = (await r.json().catch(() => ({}))) as { ok?: boolean; verified?: boolean; error?: string };
+      if (r.ok && d.verified) {
+        if (typeof window !== 'undefined') {
+          const w = window as unknown as {
+            fbq?: (event: string, name: string, params: Record<string, string>) => void;
+          };
+          // Pixel Lead: content name/category only, never personal data.
+          w.fbq?.('track', 'Lead', { content_name: 'Revenue Leak Calculator', content_category: niche });
+        }
+        setGateNote('');
+        setUnlocked(true);
+        requestAnimationFrame(() => headingRef.current?.focus());
       } else {
-        setShareNote(text);
+        setGateNote('');
+        setGateError(lang === 'es' ? t.gateVerifyFail : d.error || t.gateVerifyFail);
+        codeRef.current?.focus();
       }
+    } catch {
+      setGateNote('');
+      setGateError(t.gateNetFail);
+    } finally {
+      setGateBusy(false);
     }
   }
+
 
   /* ---- field rendering ---- */
 
@@ -1022,8 +1077,8 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
     const unitText = def.unit === 'pts' ? `+ ${lang === 'es' ? 'pts' : 'pts'}` : def.unit;
     return (
       <div className="calc-field" key={def.id}>
-        <label htmlFor={rangeId}>
-          <span>{label}</span>
+        <div className="calc-field-label">
+          <span id={`${rangeId}-label`}>{label}</span>
           <span className="calc-num">
             {def.unit === '$' ? '$' : ''}
             <input
@@ -1038,7 +1093,7 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
             />
             {def.unit !== '$' ? unitText : ''}
           </span>
-        </label>
+        </div>
         <input
           id={rangeId}
           type="range"
@@ -1046,7 +1101,8 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
           max={max}
           step={def.step}
           value={Math.max(def.min, Math.min(max, value || 0))}
-          aria-valuetext={`${value}${def.unit === '%' ? ' percent' : def.unit === '$' ? ' dollars' : def.unit === 'pts' ? ' points' : ''}`}
+          aria-labelledby={`${rangeId}-label`}
+          aria-valuetext={`${Math.max(def.min, Math.min(max, value || 0))}${def.unit === '%' ? (lang === 'es' ? ' por ciento' : ' percent') : def.unit === '$' ? (lang === 'es' ? ' dólares' : ' dollars') : def.unit === 'pts' ? (lang === 'es' ? ' puntos' : ' points') : ''}`}
           onChange={(e) => setInput(def.id, parseFloat(e.target.value))}
         />
         <div className="calc-scale" aria-hidden="true">
@@ -1575,7 +1631,7 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
           autoComplete={autoComplete}
           required={required}
           aria-invalid={gateInvalid[key] ? true : undefined}
-          aria-describedby={gateError ? 'calc-gate-error' : undefined}
+          aria-describedby={gateError && gateInvalid[key] ? 'calc-gate-error' : undefined}
           value={gate[key]}
           onChange={(e) => setGate((g) => ({ ...g, [key]: e.target.value }))}
         />
@@ -1598,186 +1654,151 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
           {field('phone', t.gatePhone, 'tel', 'tel', false)}
         </div>
         {gateError && <p className="calc-error" id="calc-gate-error" role="alert">{gateError}</p>}
-        <button type="button" className="calc-primary" onClick={submitGate}>{t.gateBtn}</button>
+        {gateNote && <p className="calc-small" role="status" aria-live="polite">{gateNote}</p>}
+        {gateStage === 'form' ? (
+          <button type="button" className="calc-primary" onClick={submitGate} disabled={gateBusy}>{t.gateBtn}</button>
+        ) : (
+          <>
+            <label htmlFor="calc-gate-code">
+              {t.gateCode}
+              <input
+                id="calc-gate-code"
+                ref={codeRef}
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="[0-9]{6}"
+                maxLength={6}
+                aria-invalid={gateError ? true : undefined}
+                aria-describedby={gateError ? 'calc-gate-error' : undefined}
+                value={gateCode}
+                onChange={(e) => setGateCode(e.target.value.replace(/[^0-9]/g, ''))}
+                onKeyDown={(e) => { if (e.key === 'Enter') verifyGate(); }}
+              />
+            </label>
+            <button type="button" className="calc-primary" onClick={verifyGate} disabled={gateBusy}>{t.gateVerifyBtn}</button>
+            <button type="button" className="calc-secondary" onClick={submitGate} disabled={gateBusy}>{t.gateResend}</button>
+          </>
+        )}
         <p className="calc-small">{t.gateHonest}</p>
       </section>
     );
   }
 
   function renderResult() {
-    const otherLeaks = TRACKS.filter((k) => !selected.includes(k)).slice(0, 3);
-    const everythingExcluded =
-      selected.length === TRACKS.length &&
-      (quiz.voice !== 'weak' || quiz.speed !== 'weak');
+    const maxBar = ranking.rows.length ? ranking.rows[0].amount : 0;
     return (
       <>
-        <section className="calc-card calc-result" aria-labelledby="calc-result-title">
+        <section className="calc-card calc-result calc-report" aria-labelledby="calc-result-title">
+          <p className="calc-report-eyebrow">{t.reportEyebrow}</p>
           <h2 id="calc-result-title" ref={step === 'result' && !demo ? headingRef : undefined} tabIndex={-1}>
             {t.resultTitle}
           </h2>
           {demo && <p className="calc-small">{t.demoNote}</p>}
           <div className="calc-big" aria-live="polite">{money(result.gainingYear)}</div>
           <p className="calc-big-label">{t.yearLabel}</p>
-          <div>
-            {included.map((k) => (
-              <div className="calc-result-row" key={k}>
-                <span>{TRACK_INFO[k].label[lang]}</span>
-                <b>{money(result.detail[k].recovered)} {t.perMo}</b>
-              </div>
-            ))}
-            <div className="calc-result-row">
-              <span><b>{t.losing}</b></span>
-              <b>{money(result.losing)} {t.perMo}</b>
+
+          <div className="calc-kpis">
+            <div className="calc-kpi calc-kpi-losing">
+              <span className="calc-kpi-label">{t.losing}</span>
+              <b>{money(result.losing)}<small> {t.perMo}</small></b>
             </div>
-            <div className="calc-result-row">
-              <span><b>{t.couldWinBack}</b></span>
-              <b>{money(result.gaining)} {t.perMo}</b>
+            <div className="calc-kpi calc-kpi-gaining">
+              <span className="calc-kpi-label">{t.couldWinBack}</span>
+              <b>{money(result.gaining)}<small> {t.perMo}</small></b>
             </div>
-            <div className="calc-result-row">
-              <span>{t.assistant}<span className="calc-hint">{t.pilotHint}</span></span>
-              <b>{money(PRICE)} {t.perMo}</b>
-            </div>
-            <div className="calc-result-row">
-              <span><b>{t.netGain}</b><span className="calc-hint">{t.netHint}</span></span>
-              <b className="calc-net">{money(result.net)} {t.perMo}</b>
-            </div>
-            <div className="calc-result-row">
-              <span><b>{t.netYear}</b><span className="calc-hint">{t.netYearHint}</span></span>
-              <b className="calc-net">{money(result.netYear)}</b>
+            <div className="calc-kpi calc-kpi-net">
+              <span className="calc-kpi-label">{t.netGain}</span>
+              <b>{money(result.net)}<small> {t.perMo}</small></b>
+              <span className="calc-kpi-hint">{t.netHint}</span>
             </div>
           </div>
-          {everythingExcluded && <p className="calc-small">{t.excludedNote}</p>}
-
-          <div className="calc-segment" aria-live="polite">
-            <p className="calc-segment-label">{t.segment}</p>
-            <b>{segmentLabel()}</b>
-            <p>
-              <b>{t.losing}: {money(result.losing)} {t.perMo}</b><br />
-              <b>{t.gaining}: {money(result.gaining)} {t.recoveredMo}</b>
-              {' '}({t.netGain.toLowerCase()} {money(result.net)} {lang === 'es' ? 'después de' : 'after'} $495)
-            </p>
-            <p><b>{t.nextStep}:</b> {recommendation()}</p>
-            {otherLeaks.length > 0 && (
-              <>
-                <p><b>{t.otherLeaks}</b></p>
-                <div className="calc-other-leaks">
-                  {otherLeaks.map((k) => (
-                    <button key={k} type="button" onClick={() => addTrack(k)}>
-                      {t.check} {TRACK_INFO[k].label[lang]}
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
-
-          {breakEvenText() && <p className="calc-breakeven">{breakEvenText()}</p>}
 
           {ranking.rows.length > 0 && (
-            <div className="calc-pareto">
-              <h3>{t.paretoTitle}</h3>
-              <p className="calc-small">{t.paretoHelp}</p>
-              <div className="calc-rec">
-                <b>{t.startHere}: {TRACK_INFO[ranking.rows[0].track].label[lang]}</b><br />
-                {money(ranking.rows[0].amount)} {t.perMo}, {Math.round(ranking.rows[0].pct)}% {t.ofTotal}.{' '}
-                {trackText(niche, lang, ranking.rows[0].track, 'why', TRACK_INFO[ranking.rows[0].track].why[lang])}
-              </div>
+            <div className="calc-breakdown">
+              <h3>{t.breakdownTitle}</h3>
               {ranking.rows.map((row, idx) => (
                 <div className={`calc-bar${idx === 0 ? ' calc-bar-top' : ''}`} key={row.track}>
                   <div className="calc-bar-label">
-                    <span>{idx + 1}. {TRACK_INFO[row.track].label[lang]}</span>
-                    <span>{money(row.amount)} {t.perMo}</span>
+                    <span>
+                      {idx + 1}. {TRACK_INFO[row.track].label[lang]}
+                      {idx === 0 && <span className="calc-start-badge">{t.startHere}</span>}
+                    </span>
+                    <span>{money(row.amount)} {t.perMo} · {Math.round(row.pct)}%</span>
                   </div>
-                  <div className="calc-bar-track" aria-hidden="true">
-                    <div
-                      className="calc-bar-fill"
-                      style={{ width: `${Math.max(3, (row.amount / ranking.rows[0].amount) * 100)}%` }}
-                    />
-                  </div>
-                  <div className="calc-bar-cum">
-                    {t.pctCum(Math.round(row.pct), Math.round(row.cumulative))}
+                  <div className="calc-bar-track" role="img" aria-label={`${TRACK_INFO[row.track].label[lang]}: ${money(row.amount)} ${t.perMo}, ${Math.round(row.pct)}% ${t.ofTotal}`}>
+                    <div className="calc-bar-fill" style={{ width: `${Math.max(3, maxBar ? (row.amount / maxBar) * 100 : 0)}%` }} />
                   </div>
                 </div>
               ))}
-              <p className="calc-small">
-                {ranking.rows.length === 1
-                  ? t.paretoOne
-                  : t.paretoTop(ranking.topCount80, ranking.rows.length, Math.round(ranking.rows[ranking.topCount80 - 1].cumulative))}
-              </p>
-              {covered.length > 0 && (
-                <p className="calc-small">
-                  {t.coveredList} {covered.map((k) => TRACK_INFO[k].label[lang]).join(', ')}.
-                </p>
-              )}
-              {adsLine() && <p className="calc-small">{adsLine()}</p>}
             </div>
           )}
 
-          <a className="calc-book" href={BOOKING_URL}>{t.book}</a>
-        </section>
+          <div className="calc-cta">
+            <p className="calc-cta-title">{t.pilotBox}</p>
+            <p className="calc-cta-text">{t.pilotBoxText}</p>
+            {/* Two clear options. Signup backend is not live yet, so
+                Get started queues pilot activation by prefilled email
+                (no broken submit); flip PILOT_SIGNUP_LIVE to route it
+                to the self-serve pilot form instead. */}
+            <div className="calc-cta-row">
+              <a className="calc-book" href={PILOT_SIGNUP_LIVE
+                ? `/pilot-signup?${new URLSearchParams({
+                    ...(lang === 'es' ? { lang: 'es' } : {}),
+                    ...(gate.name.trim() ? { name: gate.name.trim() } : {}),
+                    ...(gate.business.trim() ? { business: gate.business.trim() } : {}),
+                    ...(gate.email.trim() ? { email: gate.email.trim() } : {}),
+                    ...(gate.phone.trim() ? { phone: gate.phone.trim() } : {}),
+                    monthlyLeak: String(Math.round(result.gaining)),
+                    ...(ranking.rows[0] ? { biggestLeak: ranking.rows[0].track } : {}),
+                  }).toString()}`
+                : `mailto:contact@lobsangsolutions.com?subject=${encodeURIComponent(lang === 'es' ? 'Activar mi piloto gratuito' : 'Activate my free pilot')}&body=${encodeURIComponent(
+                    `${lang === 'es' ? 'Hola Tenzin, quiero activar mi piloto gratuito de 30 días.' : 'Hi Tenzin, I want to activate my free 30-day pilot.'}`
+                    + (gate.name.trim() ? `\n${lang === 'es' ? 'Nombre' : 'Name'}: ${gate.name.trim()}` : '')
+                    + (gate.business.trim() ? `\n${lang === 'es' ? 'Negocio' : 'Business'}: ${gate.business.trim()}` : '')
+                    + (gate.email.trim() ? `\nEmail: ${gate.email.trim()}` : '')
+                    + (gate.phone.trim() ? `\n${lang === 'es' ? 'Teléfono' : 'Phone'}: ${gate.phone.trim()}` : '')
+                    + `\n${lang === 'es' ? 'Podría recuperar' : 'Could win back'}: ${money(result.gaining)} ${t.perMo} (${money(result.gainingYear)} ${lang === 'es' ? 'al año' : 'a year'})`
+                    + `\n${lang === 'es' ? 'Siguiente paso: activen mi piloto y díganme qué necesitan de mí.' : 'Next step: please activate my pilot and tell me what you need from me.'}`,
+                  )}`}>{t.startPilot}</a>
+              <a className="calc-book calc-book-alt" href={BOOKING_URL}>{t.book}</a>
+            </div>
+            <p className="calc-small">{t.startPilotNote}</p>
+          </div>
 
-        <div className="calc-pilot">
-          <b>{t.pilotBox}</b> {t.pilotBoxText}
-        </div>
-        <p className="calc-small">{t.note}</p>
-
-        <section className="calc-card" aria-label={t.summaryLabel}>
-          <label htmlFor="calc-summary"><b>{t.summaryLabel}</b></label>
-          <textarea
-            id="calc-summary"
-            className="calc-summary"
-            ref={summaryRef}
-            readOnly
-            value={summaryText()}
-          />
-          <div className="calc-share">
-            <button type="button" onClick={() => copyText(summaryText(), () => setCopyLabel(t.copied))}>
-              {copyLabel || t.copySummary}
+          <div className="calc-icon-row" role="group" aria-label={t.shareToggle}>
+            <button type="button" className="calc-icon-btn" aria-label={t.copySummary} title={t.copySummary}
+              onClick={async () => {
+                const clean = [
+                  `${t.reportEyebrow}: ${money(result.gainingYear)} ${t.yearLabel}`,
+                  `${t.losing}: ${money(result.losing)} ${t.perMo}`,
+                  ...ranking.rows.map((r) => `${TRACK_INFO[r.track].label[lang]}: ${money(r.amount)} ${t.perMo} (${Math.round(r.pct)}%)`),
+                  `${t.couldWinBack}: ${money(result.gaining)} ${t.perMo}`,
+                  `${t.netGain}: ${money(result.net)} ${t.perMo}`,
+                  `${t.pilotBox} ${t.book}: ${BOOKING_URL}`,
+                ].join('\n');
+                try { await navigator.clipboard.writeText(clean); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* clipboard unavailable */ }
+              }}>
+              {copied
+                ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                : <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>}
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                const nav = navigator as Navigator & {
-                  share?: (data: { title: string; text: string; url: string }) => Promise<void>;
-                };
-                if (nav.share) {
-                  nav.share({ title: t.summaryTitle, text: summaryText(), url: calcLink() }).catch(() => {});
-                } else {
-                  copyText(summaryText(), () => setCopyLabel(t.copied));
-                }
-              }}
-            >
-              {t.share}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                window.location.href =
-                  `mailto:?subject=${encodeURIComponent(`${t.summaryTitle} ${t.summaryFor} ${gate.business.trim() || (lang === 'es' ? 'nuestro negocio' : 'our business')}`)}&body=${encodeURIComponent(`${summaryText()}\n`)}`;
-              }}
-            >
-              {t.shareEmail}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                window.location.href = `sms:?&body=${encodeURIComponent(summaryText())}`;
-              }}
-            >
-              {t.shareText}
-            </button>
-            <button
-              type="button"
-              onClick={() => copyText(calcLink(), () => { setLinkLabel(t.linkCopied); setShareNote(calcLink()); })}
-            >
-              {linkLabel || t.copyLink}
-            </button>
-            <button type="button" className="calc-pdf" onClick={() => window.print()}>
-              {t.pdf}
+            <a className="calc-icon-btn" aria-label={t.shareEmail} title={t.shareEmail}
+              href={`mailto:?subject=${encodeURIComponent(t.summaryTitle)}&body=${encodeURIComponent(`${t.losing}: ${money(result.losing)} ${t.perMo}\n${t.couldWinBack}: ${money(result.gaining)} ${t.perMo}\n${t.book}: ${BOOKING_URL}`)}`}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+            </a>
+            <a className="calc-icon-btn" aria-label={t.shareText} title={t.shareText}
+              href={`sms:?&body=${encodeURIComponent(`${t.losing}: ${money(result.losing)} ${t.perMo}. ${t.couldWinBack}: ${money(result.gaining)} ${t.perMo}. ${t.book}: ${BOOKING_URL}`)}`}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            </a>
+            <button type="button" className="calc-icon-btn" aria-label={t.pdf} title={t.pdf} onClick={() => window.print()}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
             </button>
           </div>
-          <p className="calc-small" aria-live="polite">{shareNote || t.shareHelp}</p>
         </section>
+
+        <p className="calc-small">{t.note}</p>
+
       </>
     );
   }
@@ -1840,16 +1861,21 @@ export default function CalculatorPage({ lang: langProp = 'en', demo: demoProp =
       ? t.pickStep
       : `${t.stepOf(Math.min(stepIdx, steps.length - 1) + 1, steps.length)}${step === 'result' ? ` - ${t.resultTitle.toLowerCase()}` : ''}`;
 
+  const onResult = !demo && step === 'result' && showResult;
   return (
     <div className="calc-page" lang={lang}>
-      <h1>{t.title}</h1>
-      <p className="calc-lede">{t.lede}</p>
-      <p className="calc-small">{t.savedNote}</p>
-      <div className="calc-presets">
-        <button type="button" onClick={resetCalc}>{t.startOver}</button>
-      </div>
+      {!onResult && (
+        <>
+          <h1>{t.title}</h1>
+          <p className="calc-lede">{t.lede}</p>
+          <p className="calc-small">{t.savedNote}</p>
+          <div className="calc-presets">
+            <button type="button" onClick={resetCalc}>{t.startOver}</button>
+          </div>
+        </>
+      )}
 
-      {!demo && (
+      {!demo && !onResult && (
         <div className="calc-progress">
           <p className="calc-progress-text" aria-live="polite">{progressText}</p>
           <div

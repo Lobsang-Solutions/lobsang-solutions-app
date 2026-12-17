@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import Seo from '../components/Seo';
 import { ADDRESS, AUTOMATION_BOOKING_PROPS, EMAIL, PHONE_DISPLAY, PHONE_TEL, SEO } from '../site';
+import { EsBodyNote } from '../components/Shared';
 
 /**
  * Audit page: an exact port of audit.html, the live ad landing page.
@@ -25,6 +26,7 @@ export default function AuditPage() {
         </div>
 
         <main>
+          <EsBodyNote />
           <h1>
             Your phone rang while you were on a job. <span className="punch">You missed a $5,000 job.</span>
           </h1>

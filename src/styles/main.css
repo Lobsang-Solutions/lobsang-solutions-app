@@ -37,7 +37,9 @@
   nav.main a:hover{color:#fff;background:rgba(255,255,255,.07)}
   nav.main a.active{color:#fff;background:rgba(24,139,246,.22)}
   .header-actions{display:flex;align-items:center;gap:10px;flex-shrink:0;margin-left:auto}
-  .header-book{white-space:nowrap;flex-shrink:0;padding:10px 14px;border-color:rgba(255,255,255,.35);box-shadow:0 2px 10px rgba(0,0,0,.25)}
+  .header-signup{white-space:nowrap;flex-shrink:0;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.55);box-shadow:none}
+  .header-signup:hover{background:rgba(255,255,255,.1)}
+  .header-book{white-space:nowrap;flex-shrink:0;padding:10px 14px;min-width:176px;justify-content:center;border-color:rgba(255,255,255,.35);box-shadow:0 2px 10px rgba(0,0,0,.25)}
   .book-label-short{display:none}
   .lang-toggle{flex-shrink:0}
   .lang-toggle button{min-height:44px}
@@ -340,6 +342,7 @@
     .header-inner{gap:10px;padding:10px 0}
     .header-actions{gap:8px}
     .header-book{padding:10px 12px;font-size:14px}
+    .header-signup{display:none}
     .lang-toggle button{padding:8px 10px !important;min-width:40px !important}
     /* Logo near desktop size (151x48) on phones too: it was 88x28
        under 430px and unreadable. Short Book label below 480px
@@ -367,9 +370,15 @@
   }
   /* Short Book label so logo + button + EN/ES + menu fit one row
      in Spanish on phones; full label stays the aria-label. */
-  @media (max-width:480px){
+  @media (max-width:640px){
     .book-label-full{display:none}
     .book-label-short{display:inline}
+    /* Reserve the Spanish short-label width in English too, so the
+       header does not shift on EN<->ES switch. */
+    .header-book{min-width:76px}
+  }
+  @media (min-width:481px) and (max-width:640px){
+    .header-book{min-width:112px}
   }
   @media (max-width:430px){
     /* Fluid logo: 132px wide at 390px viewport, ~123px at 375px,
@@ -531,7 +540,7 @@ a.door:hover .door-link{text-decoration:underline;text-underline-offset:3px}
 .audit-page .offer{text-align:center;font-size:17px;font-weight:700;color:var(--navy);margin:0 0 14px}
 .audit-page .contact{border-top:1px solid var(--line);padding-top:22px;margin-bottom:30px}
 .audit-page .contact p{font-size:17px;margin-bottom:10px}
-.audit-page .contact a{color:var(--blue);font-weight:700;text-decoration:none}
+.audit-page .contact a{color:var(--blue-dark);font-weight:700;text-decoration:none}
 .audit-page .contact a.tel{font-size:20px}
 .audit-page footer{background:var(--navy);color:#fff;padding:22px 20px 26px;text-align:center;border-top:none}
 .audit-page footer .fname{font-weight:700;font-size:16px}
@@ -556,7 +565,7 @@ a.door:hover .door-link{text-decoration:underline;text-underline-offset:3px}
 .simple-page h1{color:var(--navy);font-size:28px;margin-bottom:14px}
 .simple-page h2{color:var(--navy);font-size:20px;margin-top:28px;margin-bottom:8px}
 .simple-page p{margin-bottom:14px}
-.simple-page a{color:var(--blue)}
+.simple-page a{color:var(--blue-dark)}
 .simple-page .btn{display:inline-flex;align-items:center;margin-top:8px;padding:12px 22px;background:var(--blue-dark);min-height:44px;color:#fff;text-decoration:none;border-radius:6px;font-weight:700}
 .simple-page footer{background:var(--navy);color:#fff;padding:22px 20px 26px;text-align:center;border-top:none}
 .simple-page footer .fname{font-weight:700;font-size:16px}

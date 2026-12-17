@@ -4,6 +4,7 @@
 User-agent: *
 Allow: /
 Disallow: /admin/
+Disallow: /pilot-signup
 
 User-agent: GPTBot
 Allow: /

@@ -15,13 +15,17 @@ import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
 import TermsOfServicePage from './pages/TermsOfServicePage';
 import NotFoundPage from './pages/NotFoundPage';
 import FbLeadConfigPage from './pages/FbLeadConfigPage';
+import PilotSignupPage from './pages/PilotSignupPage';
+import Seo from './components/Seo';
+import { SEO } from './site';
 
 /**
  * All routes in one place, with no router wrapper of its own, so the
  * app shell (App.tsx) can wrap it in BrowserRouter and a render test
  * can wrap it in StaticRouter.
  */
-function CalcRoute({demo=false}:{demo?:boolean}){ const {lang,setLang}=useLang(); return <Layout><CalculatorPage lang={lang} demo={demo} onLangChange={setLang} /></Layout>; }
+function PilotRoute(){ const {lang}=useLang(); return <Layout><Seo seo={SEO.pilotSignup} /><PilotSignupPage lang={lang} /></Layout>; }
+function CalcRoute({demo=false}:{demo?:boolean}){ const {lang,setLang}=useLang(); return <Layout><Seo seo={demo ? {...SEO.calculator, title:'Revenue Leak Calculator Demo | Lobsang Solutions LLC', canonical:'https://lobsangsolutions.com/calc', noindex:true} : SEO.calculator} /><CalculatorPage lang={lang} demo={demo} onLangChange={setLang} /></Layout>; }
 export default function SiteRoutes() {
   return (
     <Routes>
@@ -75,6 +79,8 @@ export default function SiteRoutes() {
       <Route path="/terms-of-service" element={<TermsOfServicePage />} />
       {/* Admin prototype: noindex, not in public nav or sitemap. */}
       <Route path="/admin/fb-lead-config" element={<FbLeadConfigPage />} />
+      {/* Pilot signup preview: draft only, submits nowhere; Sign up in automation header. */}
+      <Route path="/pilot-signup" element={<PilotRoute />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );

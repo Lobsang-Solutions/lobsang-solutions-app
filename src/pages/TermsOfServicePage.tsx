@@ -1,5 +1,5 @@
 import Seo from '../components/Seo';
-import { SimpleShell } from '../components/Shared';
+import { EsBodyNote, SimpleShell } from '../components/Shared';
 import { EMAIL, SEO } from '../site';
 
 /**
@@ -14,6 +14,7 @@ export default function TermsOfServicePage() {
       <Seo seo={SEO.terms} />
       <SimpleShell>
         <h1>Terms of Service</h1>
+        <EsBodyNote />
         <p>
           <strong>Last updated: December 5, 2026</strong>
         </p>

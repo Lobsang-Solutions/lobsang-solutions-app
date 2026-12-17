@@ -92,6 +92,7 @@ const en = {
   'nav.contact': 'Contact',
   'nav.bookCall': 'Book a call',
   'nav.bookCallShort': 'Book',
+  'nav.signUp': 'Sign up',
   'nav.call': 'Call {phone}',
   'nav.openMenu': 'Open menu',
   'nav.closeMenu': 'Close menu',
@@ -620,6 +621,7 @@ const es: Record<TranslationKey, string> = {
      phones and beside the full Spanish nav on desktop. */
   'nav.bookCall': 'Reservar llamada',
   'nav.bookCallShort': 'Reservar',
+  'nav.signUp': 'Registrarse',
   'nav.call': 'Llamar al {phone}',
   'nav.openMenu': 'Abrir menú',
   'nav.closeMenu': 'Cerrar menú',

@@ -50,6 +50,11 @@ export function bookingPropsForPath(raw: string) {
    (it is deliberately absent from this codebase), so enterprise,
    staffing and careers pages show calendar/email/form only. */
 export const ENTERPRISE_PHONE_VERIFIED = false;
+/* Self-serve pilot signup is a draft (submits nowhere) and NOT approved
+   for live (Dec 16, 2026). While false: no Sign up nav, calculator CTA
+   books a call instead, /pilot-signup is noindex + robots-disallowed.
+   Flip only after Tenzin approves look/copy AND backend E2E passes. */
+export const PILOT_SIGNUP_LIVE = false;
 export function phoneForPath(raw: string) {
   const pathname = raw.length > 1 ? raw.replace(/\/+$/, '') : raw;
   if (
@@ -134,6 +139,12 @@ export const SEO: Record<string, SeoData> = {
     title: 'Terms of Service | Lobsang Solutions LLC',
     description: 'Terms of Service for Lobsang Solutions LLC.',
     canonical: SITE_URL + '/terms-of-service',
+  },
+  pilotSignup: {
+    title: 'Start Your Free Pilot | Lobsang Solutions LLC',
+    description: 'Start your free 30-day missed-call pilot. $0 setup, no card.',
+    canonical: SITE_URL + '/pilot-signup',
+    noindex: true,
   },
   fbLeadConfig: {
     title: 'FB Lead Master Config | Lobsang Solutions LLC',

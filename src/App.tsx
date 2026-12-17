@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { BrowserRouter, useLocation } from 'react-router-dom';
+import { BrowserRouter, useLocation, useNavigate } from 'react-router-dom';
 import SiteRoutes from './Routes';
 import { LangProvider } from './i18n';
 
@@ -14,8 +14,21 @@ import { LangProvider } from './i18n';
  * the old one. Layout routes expose #main-content; standalone pages
  * fall back to their <main> or first <h1>.
  */
+const LEGACY_HASH: Record<string, string> = {
+  '#/home': '/',
+  '#/local': '/automation',
+  '#/enterprise': '/enterprise',
+  '#/staffing': '/staffing',
+  '#/careers': '/careers',
+};
+
 function ScrollToTop() {
-  const { pathname, hash } = useLocation();
+  const { pathname, hash, search } = useLocation();
+  const navigate = useNavigate();
+  useEffect(() => {
+    const target = LEGACY_HASH[hash];
+    if (target && target !== pathname) navigate(target + search, { replace: true });
+  }, [hash, pathname, search, navigate]);
   const firstRender = useRef(true);
   useEffect(() => {
     if (hash) {

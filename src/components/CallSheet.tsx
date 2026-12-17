@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { phoneForPath } from '../site';
 import { useLang } from '../i18n';
+import { useDialogFocus } from './useDialogFocus';
 
 /**
  * Call sheet: shown when a tap on a phone number did not hand off to
@@ -22,6 +23,7 @@ export default function CallSheet() {
      where no phone number is published. */
   const phone = phoneForPath(useLocation().pathname);
   const [open, setOpen] = useState(false);
+  const dialogRef = useDialogFocus<HTMLDivElement>(open, () => setOpen(false));
   const [copyMsg, setCopyMsg] = useState<string | null>(null);
   const timerRef = useRef<number | null>(null);
   const handedOffRef = useRef(false);
@@ -90,19 +92,13 @@ export default function CallSheet() {
       handOff(href, true);
     };
 
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
-    };
-
     document.addEventListener('click', onClick);
-    document.addEventListener('keydown', onKey);
 
     return () => {
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('blur', onBlur);
       window.removeEventListener('pagehide', onPageHide);
       document.removeEventListener('click', onClick);
-      document.removeEventListener('keydown', onKey);
       if (timerRef.current) window.clearTimeout(timerRef.current);
     };
   }, []);
@@ -146,7 +142,7 @@ export default function CallSheet() {
   return (
     <div className="call-sheet-wrap">
       <div className="call-sheet-backdrop" onClick={() => setOpen(false)} />
-      <div className="call-sheet" role="dialog" aria-modal="true" aria-label={t('call.aria')}>
+      <div className="call-sheet" role="dialog" aria-modal="true" aria-label={t('call.aria')} ref={dialogRef} tabIndex={-1}>
         <button className="cs-close" type="button" onClick={() => setOpen(false)} aria-label={t('call.close')}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
             <path d="M18 6L6 18M6 6l12 12" />
@@ -174,7 +170,7 @@ export default function CallSheet() {
             {t('chat.textUs')}
           </a>
         </div>
-        {copyMsg ? <p className="cs-copy-msg">{copyMsg}</p> : null}
+        {copyMsg ? <p className="cs-copy-msg" role="status" aria-live="polite">{copyMsg}</p> : null}
       </div>
     </div>
   );
