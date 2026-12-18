@@ -66,6 +66,7 @@ footer .flinks{font-size:14px;margin-top:10px}footer .flinks a{margin:0 8px}
 .gate h2{color:var(--navy);font-size:21px;margin-bottom:8px}.gate p{color:var(--muted);margin-bottom:14px}
 .gate .grow{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:760px){.gate .grow{grid-template-columns:1fr}}
 .gate input{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;font-size:16px}
+.gate .consent-check{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:14px;line-height:1.45;color:var(--muted);cursor:pointer}.gate .consent-check input{width:22px;height:22px;min-height:22px;flex:0 0 auto;margin-top:1px;accent-color:var(--blue)}
 .gate button{margin-top:14px;padding:11px 20px;min-height:48px;background:var(--blue);color:#fff;border:none;border-radius:8px;font-weight:800;font-size:17px;cursor:pointer;width:100%}
 .gate button:hover{background:#0f74d6}.gate .small{margin-top:10px}
 #copyBox{display:none;margin-top:14px}#copyBox textarea{width:100%;height:150px;padding:12px;border:1px solid var(--line);border-radius:8px;font-size:15px}
@@ -320,7 +321,7 @@ body.unlocked.calc-result-step #pilotBox,body.unlocked.calc-result-step .note{di
 .total .pareto h3{color:#0A2540}
 .total .plab{color:#1a2b3c}
 .total .ptrack{background:#e3eaf2}
-body.unlocked.calc-result-step #gate .grow,body.unlocked.calc-result-step #gateIntro,body.unlocked.calc-result-step #gateTeaser,body.unlocked.calc-result-step #gate>h2{display:none!important}
+body.unlocked.calc-result-step #gate .grow,body.unlocked.calc-result-step #gate .consent-check,body.unlocked.calc-result-step #gateIntro,body.unlocked.calc-result-step #gateTeaser,body.unlocked.calc-result-step #gate>h2{display:none!important}
 body.unlocked.calc-result-step #gate{border:none;padding:8px 0;margin-bottom:8px;text-align:center}
 <style>
 /* Searchable business-type picker (Dec 16): search + grouped scrollable
@@ -462,6 +463,7 @@ body.unlocked.calc-result-step #gate{border:none;padding:8px 0;margin-bottom:8px
 <input id="gateEmail" type="email" aria-label="Your email" placeholder="Your email" autocomplete="email">
 <input id="gatePhone" type="tel" inputmode="tel" aria-label="Phone (optional)" placeholder="+1 (555) 555-5555 (optional)" autocomplete="tel">
 </div>
+<label class="consent-check" for="gateConsent"><input type="checkbox" id="gateConsent" name="consent_call_text" value="2026-12-18-long-v1"><span id="gateConsentText">You can call and text me at this number about my results, including with an automated assistant. Message and data rates may apply. Reply STOP to opt out. Consent is not required to buy anything.</span></label>
 <button type="button" id="gateBtn">Open my email app and unlock</button>
 <div id="codeRow" style="display:none;margin-top:12px"><input id="gateCode" type="text" aria-label="6 digit code from your email" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 digit code from your email" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;font-size:18px;letter-spacing:4px;text-align:center">
 <button type="button" id="verifyBtn">Verify and unlock my breakdown</button><p class="resendWrap"><button type="button" id="resendBtn">Didn't get it? Send a new code</button></p></div>
@@ -943,7 +945,7 @@ function sendCode(){
   unlocked=true;try{sessionStorage.setItem('calcUnlocked','1')}catch(e){}applyLock();focusResultTop();return;
  }
  el('gateBtn').disabled=true;el('resendBtn').disabled=true;el('gateNote').textContent='Sending your code...';
- fetch(VERIFY_API+'/send-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:g.name,business:g.business,email:g.email,phone:g.phone,lang:(typeof lang!=='undefined'&&lang==='es')?'es':'en',niche:bizTypeLabel(),answers:summary(),monthlyLeak:monthlyLeak()})})
+ fetch(VERIFY_API+'/send-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:g.name,business:g.business,email:g.email,phone:g.phone,lang:(typeof lang!=='undefined'&&lang==='es')?'es':'en',niche:bizTypeLabel(),answers:summary(),monthlyLeak:monthlyLeak(),consent:{callText:!!(el('gateConsent')&&el('gateConsent').checked),version:'2026-12-18-long-v1',source:'calculator'}})})
  .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d}})})
  .then(function(x){el('gateBtn').disabled=false;el('resendBtn').disabled=false;
    if(x.ok){window.__codeSent=true;el('gateBtn').style.display='none';el('codeRow').style.display='block';el('gateNote').textContent='Code sent to '+g.email+'. Enter it above. It expires in 10 minutes.';try{el('gateCode').focus({preventScroll:true})}catch(e){el('gateCode').focus();}}
@@ -1604,7 +1606,7 @@ var D={
 "Get your free missed-call report":"Reciba su informe gratuito de llamadas perdidas",
 "Your result is ready. Enter your name, business name and email, and we email you a 6 digit code. Enter the code to unlock the full breakdown by section. Phone is optional.":"Su resultado está listo. Escriba su nombre, nombre de su negocio y correo, y le enviaremos un código de 6 dígitos. Escriba el código para desbloquear el detalle completo por sección. El teléfono es opcional.",
 "Your name":"Su nombre","Business name":"Nombre de su negocio","Your email":"Su correo","Phone (optional)":"Teléfono (opcional)",
-"Email me a code to unlock":"Enviarme un código para desbloquear","Open my email app and unlock":"Abrir mi correo y desbloquear","Calculator progress":"Progreso de la calculadora","Your results summary":"Resumen de sus resultados","Business name (for your PDF)":"Nombre del negocio (para su PDF)","Which email should we send it to? Just fill this form: your name, business and email below to get your result and full breakdown. Phone is optional.":"Su resultado está listo. Escriba su nombre, el nombre de su negocio y su correo. Esto abre su aplicación de correo con sus números ya escritos. Presione enviar allí y su detalle completo se desbloquea aquí. El teléfono es opcional.","6 digit code from your email":"Código de 6 dígitos de su correo",
+"Email me a code to unlock":"Enviarme un código para desbloquear","You can call and text me at this number about my results, including with an automated assistant. Message and data rates may apply. Reply STOP to opt out. Consent is not required to buy anything.":"Pueden llamarme y enviarme mensajes de texto a este número sobre mis resultados, incluso con un asistente automatizado. Pueden aplicar tarifas de mensajes y datos. Responda STOP para cancelar. El consentimiento no es obligatorio para comprar.","Open my email app and unlock":"Abrir mi correo y desbloquear","Calculator progress":"Progreso de la calculadora","Your results summary":"Resumen de sus resultados","Business name (for your PDF)":"Nombre del negocio (para su PDF)","Which email should we send it to? Just fill this form: your name, business and email below to get your result and full breakdown. Phone is optional.":"Su resultado está listo. Escriba su nombre, el nombre de su negocio y su correo. Esto abre su aplicación de correo con sus números ya escritos. Presione enviar allí y su detalle completo se desbloquea aquí. El teléfono es opcional.","6 digit code from your email":"Código de 6 dígitos de su correo",
 "Verify and unlock my breakdown":"Verificar y desbloquear mi detalle","Didn't get it? Send a new code":"¿No lo recibió? Enviar un código nuevo",
 "We use your email only to send the code and follow up on your numbers. No spam.":"Usamos su correo solo para enviar el código y dar seguimiento a sus números. Sin spam.",
 "Copy summary":"Copiar resumen","Share":"Compartir","Share by email":"Compartir por correo","Share by text":"Compartir por mensaje","Copy link":"Copiar enlace",
