@@ -20,7 +20,7 @@ src="https://www.facebook.com/tr?id=2970169813349265&ev=PageView&noscript=1"
 <!-- End Meta Pixel Code -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="See what missed calls, weak reviews, after hours calls, stale quotes and slow follow up cost your shop. Free 30 day pilot, then $495 a month.">
+<meta name="description" content="See what missed calls, weak reviews, after hours calls, stale quotes and slow follow up cost your shop. Free 30-day pilot, then $297-$697+ a month by assessment. Custom pricing for high-ticket shops.">
 <link rel="canonical" href="https://lobsangsolutions.com/missed-call-calculator.html">
 <title>Revenue Leak Calculator | Lobsang Solutions LLC</title>
 <style>
@@ -478,7 +478,7 @@ body.unlocked.calc-result-step #gate{border:none;padding:8px 0;margin-bottom:8px
 </div>
 <p class="small" id="shareNote">Send your numbers to a partner, manager or yourself. Download PDF opens a clean one page result. Choose Save as PDF in the print window.</p></div>
 </div>
-<div class="pilot" id="pilotBox"><b>Free 30-day pilot. $0 setup. No cost to start.</b> Your assistant answers every call, texts customers back within a minute, asks happy customers for reviews, and follows up on quotes. After the pilot it is $495 a month. Judge it by booked jobs, not promises.</div>
+<div class="pilot" id="pilotBox"><b>Free 30-day pilot. $0 setup. No cost to start.</b> Your assistant answers every call, texts customers back within a minute, asks happy customers for reviews, and follows up on quotes. After the free pilot, most shops pay $297 to $697+ a month based on call volume and job value. High-ticket shops get custom pricing. Your exact price is agreed in writing before your pilot starts. Judge it by booked jobs, not promises.</div>
 <p class="note">These are estimates based on the numbers you enter, not a promise of results. Defaults are set low on purpose. A month counts as 30 days. After hours and speed to lead start unticked so the total does not double count the same job twice. Prefer to talk first? Call us at <a href="tel:+17372710776">+1 (737) 271-0776</a>.</p>
 </div><aside class="card total" aria-label="Total"><span class="sr-only" id="totLive" aria-live="polite"></span>
 <p class="eyebrow">Your free Revenue Leak Report</p><h2 id="resultHeading" tabindex="-1">Your total leak</h2>
@@ -496,10 +496,10 @@ body.unlocked.calc-result-step #gate{border:none;padding:8px 0;margin-bottom:8px
 <div class="row"><span>Speed to lead</span><b id="t-speed">$0 / mo</b></div>
 <div class="row"><span>Database Reactivation</span><b id="t-crm">$0 / mo</b></div>
 <div class="row"><span><b>Could win back</b></span><b id="totMonth">$0 / mo</b></div>
-<div class="row"><span>Your assistant<span class="hint">Free 30 day pilot, then $495 a month</span></span><b>$495 / mo</b></div>
-<div class="row"><span><b>Net gain</b><span class="hint">Won back minus $495</span></span><b class="net" id="netMonth">$0 / mo</b></div>
+<div class="row"><span>Your assistant<span class="hint" id="assessedHint">Free 30-day pilot, then $297-$697+ a month by assessment</span></span><b id="assessedPrice">$297+ / mo</b></div>
+<div class="row"><span><b>Net gain</b><span class="hint" id="netHint">Won back minus assessed price</span></span><b class="net" id="netMonth">$0 / mo</b></div>
 <div class="row"><span>Net gain, first year<span class="hint">Pilot month is free</span></span><b class="net" id="netYear">$0</b></div>
-</div><div class="segmentBox" id="segmentBox" aria-live="polite"></div><p class="breakEven" id="breakEvenBox"></p><div class="pareto" id="paretoBox"></div><p class="pilotNext">Begin saving right away. Free 30-day pilot, $0 setup, no card. Get started and we activate your pilot, or book a free setup call first.</p><div class="ctaRow"><a class="btn" id="getStartedBtn" href="/pilot-signup">Get started</a><a class="btn btnAlt" href="https://lobsangsolutions.com/discovery-call">Book free setup</a></div>
+</div><div class="segmentBox" id="segmentBox" aria-live="polite"></div><p class="breakEven" id="breakEvenBox"></p><div class="pareto" id="paretoBox"></div><p class="pilotNext">Pilot spots are limited. Free 30-day pilot, $0 setup, no card. Exact price agreed before your pilot starts. Book onboarding and send setup info within 48 hours or your spot is released.</p><div class="ctaRow"><a class="btn" id="getStartedBtn" href="/pilot-signup">Get started</a><a class="btn btnAlt" href="https://lobsangsolutions.com/discovery-call">Book free setup</a></div>
 </aside></div>
 <div class="stepnav" id="stepNav"><button type="button" id="stepBack" disabled aria-disabled="true">Back</button><button type="button" class="next" id="stepNext">Continue</button></div>
 </main>
@@ -512,7 +512,9 @@ body.unlocked.calc-result-step #gate{border:none;padding:8px 0;margin-bottom:8px
 <div id="printSheet" aria-hidden="true"></div>
 <script>
 (function(){
-var PRICE=495,WPM=52/12;
+var PRICE=297,WPM=52/12;
+function assessedPrice(missedPerDay,jobValue){if(missedPerDay>=5||jobValue>=1500)return 697;if(missedPerDay>=2&&jobValue>=300)return 495;return 297;}
+window.__assessedPrice=PRICE;
 function el(id){return document.getElementById(id)}
 function money(n){if(!isFinite(n))n=0;var r=Math.round(Math.abs(n));return (n<0&&r>0?'-':'')+'$'+r.toLocaleString('en-US')}
 function cnt(n){if(!isFinite(n))n=0;return (Math.round(n*10)/10).toLocaleString('en-US',{maximumFractionDigits:1})}
@@ -603,6 +605,7 @@ function updateGateTeaser(tot){var g=el('gateTeaser');if(!g)return;var es=calcLa
  g.textContent=tot>0?(es?'Su pérdida mensual está lista. Contamos un mes de 30 días con los números que escribió. Desbloquee abajo el detalle completo por sección.':'Your monthly leak is ready. We counted a 30-day month from the numbers you entered. Unlock the full breakdown by section below.')
  :(es?'No encontramos una pérdida mensual en lo que revisó, contando un mes de 30 días. Igual puede desbloquear abajo el detalle completo.':'We did not find a monthly leak in what you checked, based on a 30-day month. You can still unlock the full breakdown below.');}
 function calc(){
+ PRICE=assessedPrice(capByTotal('missed'),v('value'));window.__assessedPrice=PRICE;var _ap=el('assessedPrice'),_ah=el('assessedHint'),_nh=el('netHint'),_es=calcLangEs();if(_ap)_ap.textContent=money(PRICE)+(PRICE>=697?'+':'')+' / mo';if(_ah)_ah.textContent=_es?('Prueba gratuita de 30 días, luego precio estimado '+money(PRICE)+(PRICE>=697?'+':'')+' al mes; precio exacto acordado antes de empezar'):('Free 30-day pilot, then estimated '+money(PRICE)+(PRICE>=697?'+':'')+' a month; exact price agreed before you start');if(_nh)_nh.textContent=_es?('Recuperado menos '+money(PRICE)):('Won back minus '+money(PRICE));
  var mM=capByTotal('missed')*30,mJobs=mM*pct('close'),mLeak=mJobs*v('value'),mGain=mLeak*pct('recover');
  el('missedCount').textContent=cnt(mM)+' / month, '+cnt(capByTotal('missed')*365)+' / year';if(el('missedGross'))el('missedGross').textContent=money(mM*v('value'))+' / month';
  el('missedJobs').textContent=cnt(mJobs)+' / month';
@@ -643,7 +646,7 @@ function calc(){
  var beJobs=v('value')>0?Math.ceil(PRICE/v('value')):0;
  var beOn=v('value')>0&&(!window.__selectedTracks||!window.__selectedTracks.length||window.__selectedTracks.indexOf('missed')>=0);
  var beCalls=(v('value')>0&&pct('close')>0&&pct('recover')>0)?Math.ceil(PRICE/(v('value')*pct('close')*pct('recover'))):0;
- var beText=beOn?('Break-even: save '+beJobs+' job'+(beJobs===1?'':'s')+' a month at '+money(v('value'))+' to cover $495. '+(beCalls?('That is about '+beCalls+' missed calls a month at your close and recovery rates; you entered '+cnt(mM)+' a month. '):'Caution: with close or recovery at zero, missed calls cannot cover $495 under these assumptions. ')+'Estimate only.'+((mJobs*pct('recover'))<beJobs?' Caution: at these assumptions you recover about '+cnt(mJobs*pct('recover'))+' jobs a month, so $495 may not pay for itself from missed calls alone. Judge the free pilot by real booked jobs.':'')):'';
+ var beText=beOn?('Break-even: save '+beJobs+' job'+(beJobs===1?'':'s')+' a month at '+money(v('value'))+' to cover '+money(PRICE)+(PRICE>=697?' or more':'')+'. '+(beCalls?('That is about '+beCalls+' missed calls a month at your close and recovery rates; you entered '+cnt(mM)+' a month. '):'Caution: with close or recovery at zero, missed calls cannot cover '+money(PRICE)+' under these assumptions. ')+'Estimate only.'+((mJobs*pct('recover'))<beJobs?' Caution: at these assumptions you recover about '+cnt(mJobs*pct('recover'))+' jobs a month, so '+money(PRICE)+' may not pay for itself from missed calls alone. Judge the free pilot by real booked jobs.':'')):'';
  if(el('missedBreakEven'))el('missedBreakEven').textContent=beText;
  if(el('breakEvenBox'))el('breakEvenBox').textContent=(window.__selectedTracks&&window.__selectedTracks.length===1&&window.__selectedTracks[0]==='missed')?beText:'';
  window.__breakEvenText=beText;
@@ -887,7 +890,7 @@ var unlocked=DEMO||(RESUME&&(function(){try{return sessionStorage.getItem('calcU
 function bizName(){return (el('printBusiness').value.trim()||el('gateBusiness').value.trim());}
 function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function summary(){
- var lines=['Revenue leak estimate, Lobsang Solutions'+(bizName()?' for '+bizName():''),'Could win back: '+el('totMonth').textContent+' ('+el('totYear').textContent+' a year)','Net after $495 a month: '+el('netMonth').textContent];
+ var lines=['Revenue leak estimate, Lobsang Solutions'+(bizName()?' for '+bizName():''),'Could win back: '+el('totMonth').textContent+' ('+el('totYear').textContent+' a year)','Net after estimated '+money(PRICE)+' a month: '+el('netMonth').textContent];
  [['Missed calls','t-missed'],['Review automation','t-reviews'],['After hours voice','t-voice'],['Quote follow up','t-quotes'],['Speed to lead','t-speed'],['Database Reactivation','t-crm']].forEach(function(r){lines.push(r[0]+': '+el(r[1]).textContent)});
  if(window.__paretoLines)window.__paretoLines().forEach(function(l){lines.push(l)});
  if(window.__breakEvenText)lines.push(window.__breakEvenText);
@@ -902,7 +905,7 @@ function summary(){
   else if(id==='webLift')n=Math.min(n,Math.max(0,10-Math.min(10,v('webClose'))));
   inp.push(id+'='+fmtMax(n))});lines.push('Calculator answers: '+inp.join(', '));
  ['missed','reviews','voice','quotes','speed','crm'].forEach(function(k){lines.push('Included '+k+': '+(el('inc-'+k).checked?'yes':'no'))});
- lines.push('Free 30 day pilot, then $495 a month. Book: https://lobsangsolutions.com/discovery-call');
+ lines.push('Free 30-day pilot, then $297-$697+ a month by assessment (custom for high-ticket). Exact price agreed before pilot. Book: https://lobsangsolutions.com/discovery-call');
  return lines.join('\n');
 }
 function applyLock(){
@@ -990,9 +993,9 @@ function shareSummary(){
  calc();
  var lines=['Revenue leak estimate'+(bizName()?' for '+bizName():'')+' ('+bizTypeLabel()+')' ,
  'Could win back: '+el('totMonth').textContent+' ('+el('totYear').textContent+' a year)',
- 'Net after $495 a month: '+el('netMonth').textContent];
+ 'Net after estimated '+money(PRICE)+' a month: '+el('netMonth').textContent];
  [['Missed calls','t-missed'],['Review automation','t-reviews'],['After hours voice','t-voice'],['Quote follow up','t-quotes'],['Speed to lead','t-speed'],['Database Reactivation','t-crm']].forEach(function(r){if(el(r[1]).textContent!=='off')lines.push(r[0]+': '+el(r[1]).textContent)});
- lines.push('Free 30 day pilot, then $495 a month.');
+ lines.push('Free 30-day pilot, then $297-$697+ a month by assessment (custom for high-ticket). Exact price agreed before pilot.');
  lines.push('See the calculator: '+calcLink());
  lines.push('Book a free pilot call: https://lobsangsolutions.com/discovery-call');
  return lines.join('\n');
@@ -1029,11 +1032,11 @@ function buildPrint(){
  +'<div class="pbig">'+esc(el('totYear').textContent)+'</div><p class="plabel">a year your assistant could help win back</p>'
  +'<table>'+rows
  +'<tr><td><b>Could win back</b></td><td>'+esc(el('totMonth').textContent)+'</td></tr>'
- +'<tr><td>Your assistant (free 30 day pilot, then $495 a month)</td><td>$495 / mo</td></tr>'
+ +'<tr><td>Your assistant (free 30-day pilot, then estimated assessed price)</td><td>'+money(PRICE)+(PRICE>=697?'+':'')+' / mo</td></tr>'
  +'<tr class="pnet"><td><b>Net gain</b></td><td>'+esc(el('netMonth').textContent)+'</td></tr>'
  +'<tr class="pnet"><td>Net gain, first year (pilot month free)</td><td>'+esc(el('netYear').textContent)+'</td></tr></table>'
  +(window.__segmentHtml?window.__segmentHtml():'')+(window.__paretoHtml?window.__paretoHtml():'')
- +'<div class="poffer"><b>Free 30-day pilot. $0 setup. No cost to start.</b> Your assistant answers every call, texts customers back within a minute, asks happy customers for reviews, and follows up on quotes. After the pilot it is $495 a month. Judge it by booked jobs, not promises.</div>'
+ +'<div class="poffer"><b>Free 30-day pilot. $0 setup. No cost to start.</b> Your assistant answers every call, texts customers back within a minute, asks happy customers for reviews, and follows up on quotes. After the free pilot, most shops pay $297 to $697+ a month based on call volume and job value. High-ticket shops get custom pricing. Your exact price is agreed in writing before your pilot starts. Judge it by booked jobs, not promises.</div>'
  +'<a class="pbook" href="https://lobsangsolutions.com/discovery-call">Book your free setup</a>'
  +'<p class="purl"><a href="https://lobsangsolutions.com/discovery-call">https://lobsangsolutions.com/discovery-call</a> &middot; +1 (737) 271-0776</p>'
  +'<p class="pfoot">Estimates based on the numbers entered, not a promise of results. Lobsang Solutions LLC, 1005 Congress Avenue, Suite 925, Austin, TX.</p>';
@@ -1613,13 +1616,13 @@ var D={
 "Download PDF result":"Descargar resultado en PDF",
 "Send your numbers to a partner, manager or yourself. Download PDF opens a clean one page result. Choose Save as PDF in the print window.":"Envíe sus números a un socio, gerente o a usted mismo. Descargar PDF abre un resultado limpio de una página. Elija Guardar como PDF en la ventana de impresión.",
 "Free 30 day pilot. $0 setup.":"Prueba gratuita de 30 días. $0 de instalación.",
-"Your assistant answers every call, texts customers back within a minute, asks happy customers for reviews, and follows up on quotes. After the pilot it is $495 a month. Judge it by booked jobs, not promises.":"Su asistente contesta cada llamada, responde a los clientes por mensaje en menos de un minuto, pide reseñas a clientes contentos y da seguimiento a cotizaciones. Después de la prueba cuesta $495 al mes. Júzguelo por trabajos reservados, no por promesas.",
+"Your assistant answers every call, texts customers back within a minute, asks happy customers for reviews, and follows up on quotes. After the free pilot, most shops pay $297 to $697+ a month based on call volume and job value. High-ticket shops get custom pricing. Your exact price is agreed in writing before your pilot starts. Judge it by booked jobs, not promises.":"Su asistente contesta cada llamada, responde a los clientes por mensaje en menos de un minuto, pide reseñas a clientes contentos y da seguimiento a cotizaciones. Después de la prueba gratuita, la mayoría de los negocios paga de $297 a $697+ al mes, según el volumen de llamadas y el valor de cada trabajo. Los negocios de trabajos de alto valor reciben precio personalizado. Su precio exacto se acuerda por escrito antes de que empiece la prueba. Júzguelo por trabajos reservados, no por promesas.",
 "These are estimates based on the numbers you enter, not a promise of results. Defaults are set low on purpose. A month counts as 30 days. After hours and speed to lead start unticked so the total does not double count the same job twice. Prefer to talk first? Call us at":"Son estimados según los números que usted escriba, no una promesa de resultados. Los valores iniciales son bajos a propósito. Un mes cuenta como 52 semanas entre 12. Fuera de horario y respuesta rápida empiezan sin marcar para no contar el mismo trabajo dos veces. ¿Prefiere hablar primero? Llámenos al",
 "Your total leak":"Su pérdida total","Your free Revenue Leak Report":"Su informe gratuito de ingresos perdidos","What you are losing":"Lo que pierde","Where the money is leaking":"Dónde se está perdiendo el dinero","Start here":"Empiece aquí","Highest saving · Recommended":"Mayor ahorro · Recomendado","Free 30-day pilot. $0 setup. No card. Judge it by booked jobs.":"Prueba gratuita de 30 días. $0 de instalación. Sin tarjeta. Júzguelo por trabajos reservados.","Business name (for your PDF)":"Nombre de su negocio (para su PDF)",
 "a year your assistant could help win back, from the sections ticked on":"al año que su asistente podría ayudarle a recuperar, de las secciones marcadas",
 "Review automation":"Reseñas automáticas","After hours voice":"Voz fuera de horario",
-"Could win back":"Podría recuperar","Your assistant":"Su asistente","Free 30 day pilot, then $495 a month":"Prueba gratuita de 30 días, luego $495 al mes",
-"Net gain":"Ganancia neta","Won back minus $495":"Recuperado menos $495","Net gain, first year":"Ganancia neta, primer año","Pilot month is free":"El mes de prueba es gratis",
+"Pilot spots are limited. Free 30-day pilot, $0 setup, no card. Exact price agreed before your pilot starts. Book onboarding and send setup info within 48 hours or your spot is released.":"Los lugares del piloto son limitados. Prueba gratuita de 30 días, $0 de instalación, sin tarjeta. Precio exacto acordado antes de que empiece la prueba. Reserve la llamada de inicio y envíe la información en 48 horas o se libera su lugar.","Could win back":"Podría recuperar","Your assistant":"Su asistente","Free 30-day pilot, then $297-$697+ a month by assessment":"Prueba gratuita de 30 días, luego de $297 a $697+ al mes según evaluación",
+"Net gain":"Ganancia neta","Won back minus assessed price":"Recuperado menos el precio evaluado","Net gain, first year":"Ganancia neta, primer año","Pilot month is free":"El mes de prueba es gratis",
 "Book my free pilot call":"Reservar mi llamada gratuita de prueba","Back":"Atrás","Continue":"Continuar","See my result":"Ver mi resultado",
 "Home":"Inicio","off":"apagado","Copied":"Copiado","Link copied":"Enlace copiado",
 "Please add your name, business name and a valid email. Phone is optional.":"Agregue su nombre, nombre de su negocio y un correo válido. El teléfono es opcional.",
@@ -1634,7 +1637,7 @@ var D={
 /* PDF / summary */
 "Revenue leak estimate":"Estimado de ingresos perdidos","a year your assistant could help win back":"al año que su asistente podría ayudarle a recuperar",
 "After hours voice assistant":"Su asistente de voz fuera de horario","Speed to lead and website chat":"Respuesta rápida y chat del sitio web",
-"Your assistant (free 30 day pilot, then $495 a month)":"Su asistente (prueba gratuita de 30 días, luego $495 al mes)",
+"Your assistant (free 30-day pilot, then estimated assessed price)":"Su asistente (prueba gratuita de 30 días, luego precio estimado según evaluación)",
 "Net gain, first year (pilot month free)":"Ganancia neta, primer año (mes de prueba gratis)",
 "Estimates based on the numbers entered, not a promise of results.":"Estimados según los números escritos, no una promesa de resultados.",
 "Quick check: where is your biggest leak?":"Revisión rápida: ¿dónde está su mayor fuga?",
@@ -1676,7 +1679,7 @@ var D={
 "Pick at least one to check.":"Elija al menos una opción, o toque Muéstreme todo.",
 "Pick what you want to check":"Elija qué quiere revisar","Crew size":"Tamaño del equipo","Monthly revenue":"Ingresos mensuales",
 "Share your results":"Comparta sus resultados","Total":"Total",
-"Book your free setup":"Reserve su configuración gratuita","Book free setup":"Reservar configuración gratuita","Get started":"Empezar ahora","Begin saving right away. Free 30-day pilot, $0 setup, no card. Get started and we activate your pilot, or book a free setup call first.":"Empiece a ahorrar de inmediato. Prueba gratuita de 30 días, $0 de instalación, sin tarjeta. Toque Empezar ahora y activamos su piloto, o reserve primero una llamada gratuita de configuración.","Get your free result":"Obtenga su resultado gratis",
+"Book your free setup":"Reserve su configuración gratuita","Book free setup":"Reservar configuración gratuita","Get started":"Empezar ahora","Pilot spots are limited. Free 30-day pilot, $0 setup, no card. Exact price agreed before your pilot starts. Book onboarding and send setup info within 48 hours or your spot is released.":"Empiece a ahorrar de inmediato. Prueba gratuita de 30 días, $0 de instalación, sin tarjeta. Toque Empezar ahora y activamos su piloto, o reserve primero una llamada gratuita de configuración.","Get your free result":"Obtenga su resultado gratis",
 "What type of business do you run?":"¿Qué tipo de negocio tiene?",
 "Search your business type":"Busque su tipo de negocio","Search your business type…":"Busque su tipo de negocio…",
 "Home services":"Servicios para el hogar","Health & wellness":"Salud y bienestar",
@@ -1715,9 +1718,9 @@ var D={
 };
 var PATTERNS=[
 /* v2 dynamic strings: break-even, Pareto tail, ads insight, summary codes */
-[/^Break-even: save (\d+) jobs? a month at (.+?) to cover \$495\. That is about ([\d,.]+) missed calls a month at your close and recovery rates; you entered ([\d,.]+) a month\. Estimate only\.(.*)$/,"Punto de equilibrio: salve $1 trabajos al mes a $2 para cubrir $$495. Eso es cerca de $3 llamadas perdidas al mes con sus tasas de cierre y recuperación; usted escribió $4 al mes. Solo un estimado.$5"],
-[/^Break-even: save (\d+) jobs? a month at (.+?) to cover \$495\. Caution: with close or recovery at zero, missed calls cannot cover \$495 under these assumptions\. Estimate only\.(.*)$/,"Punto de equilibrio: salve $1 trabajos al mes a $2 para cubrir $$495. Precaución: con cierre o recuperación en cero, las llamadas perdidas no pueden cubrir $$495 con estos supuestos. Solo un estimado.$3"],
-[/ Caution: at these assumptions you recover about ([\d,.]+) jobs a month, so \$495 may not pay for itself from missed calls alone\. Judge the free pilot by real booked jobs\./g," Precaución: con estos supuestos recupera cerca de $1 trabajos al mes, así que $$495 puede no pagarse solo con llamadas perdidas. Juzgue la prueba gratuita por trabajos reservados reales."],
+[/^Break-even: save (\d+) jobs? a month at (.+?) to cover (\$[\d,]+\+?(?: or more)?)\. That is about ([\d,.]+) missed calls a month at your close and recovery rates; you entered ([\d,.]+) a month\. Estimate only\.(.*)$/,"Punto de equilibrio: salve $1 trabajos al mes a $2 para cubrir $3. Eso es cerca de $4 llamadas perdidas al mes con sus tasas de cierre y recuperación; usted escribió $5 al mes. Solo un estimado.$6"],
+[/^Break-even: save (\d+) jobs? a month at (.+?) to cover (\$[\d,]+\+?(?: or more)?)\. Caution: with close or recovery at zero, missed calls cannot cover (\$[\d,]+) under these assumptions\. Estimate only\.(.*)$/,"Punto de equilibrio: salve $1 trabajos al mes a $2 para cubrir $3. Precaución: con cierre o recuperación en cero, las llamadas perdidas no pueden cubrir $4 con estos supuestos. Solo un estimado.$5"],
+[/ Caution: at these assumptions you recover about ([\d,.]+) jobs a month, so (\$[\d,]+) may not pay for itself from missed calls alone\. Judge the free pilot by real booked jobs\./g," Precaución: con estos supuestos recupera cerca de $1 trabajos al mes, así que $2 puede no pagarse solo con llamadas perdidas. Juzgue la prueba gratuita por trabajos reservados reales."],
 [/(\d+)% of your total leak\./g,"$1% de su fuga total."],
 [/(\d+)% of your ticked total\./g,"$1% de su total marcado."],
 [/(\d+)% of ticked total, cumulative (\d+)%/g,"$1% del total marcado, acumulado $2%"],
@@ -1764,7 +1767,7 @@ var PATTERNS=[
 [/cumulative/g,"acumulado"],
 
 [/Gross job value at risk/g,"Valor bruto de trabajos en riesgo"],
-[/^Break-even: save (\d+) jobs? a month at (.+?) to cover \$495\. Estimate only, based on your close and recovery assumptions above\.$/,"Punto de equilibrio: salve $1 trabajos al mes a $2 para cubrir $$495. Solo un estimado, según sus supuestos de cierre y recuperación."],
+[/^Break-even: save (\d+) jobs? a month at (.+?) to cover (\$[\d,]+\+?(?: or more)?)\. Estimate only, based on your close and recovery assumptions above\.$/,"Punto de equilibrio: salve $1 trabajos al mes a $2 para cubrir $3. Solo un estimado, según sus supuestos de cierre y recuperación."],
 [/^Tracks checked: (.+)$/,"Opciones revisadas: $1"],
 [/^Step (\d+) of (\d+) - your result$/,"Paso $1 de $2 - su resultado"],
 [/^Step (\d+) of (\d+)$/,"Paso $1 de $2"],
@@ -1773,14 +1776,14 @@ var PATTERNS=[
 [/^Revenue leak estimate, Lobsang Solutions for (.+)$/,"Estimado de ingresos perdidos, Lobsang Solutions para $1"],
 [/^Revenue leak estimate, Lobsang Solutions$/,"Estimado de ingresos perdidos, Lobsang Solutions"],
 [/^Could win back: (.+)$/,"Podría recuperar: $1"],
-[/^Net after \$495 a month: (.+)$/,"Neto después de $495 al mes: $1"],
+[/^Net after estimated (\$[\d,]+) a month: (.+)$/,"Neto después de un estimado de $1 al mes: $2"],
 [/^Business type: (.+)$/,"Tipo de negocio: $1"],
 [/^Calculator answers: (.+)$/,"Respuestas de la calculadora: $1"],
 [/^Included (\w+): yes$/,"Incluido $1: sí"],[/^Included (\w+): no$/,"Incluido $1: no"],
-[/^Free 30 day pilot, then \$495 a month\. Book: (.+)$/,"Prueba gratuita de 30 días, luego $495 al mes. Reserve: $1"],
+[/^Free 30-day pilot, then \$297-\$697\+ a month by assessment \(custom for high-ticket\)\. Exact price agreed before pilot\. Book: (.+)$/,"Prueba gratuita de 30 días, luego de $297 a $697+ al mes según evaluación (personalizado para trabajos de alto valor). Precio exacto acordado antes de la prueba. Reserve: $1"],
 [/^See the calculator: (.+)$/,"Vea la calculadora: $1"],
 [/^Book a free pilot call: (.+)$/,"Reserve una llamada gratuita de prueba: $1"],
-[/^Free 30 day pilot, then \$495 a month\.$/,"Prueba gratuita de 30 días, luego $495 al mes."],
+[/^Free 30-day pilot, then \$297-\$697\+ a month by assessment \(custom for high-ticket\)\. Exact price agreed before pilot\.$/,"Prueba gratuita de 30 días, luego de $297 a $697+ al mes según evaluación (personalizado para trabajos de alto valor). Precio exacto acordado antes de la prueba."],
 [/Roofing, HVAC and plumbing/g,"Techos, aire acondicionado y plomería"],
 [/Dental and clinics/g,"Dental y clínicas"],[/Salon and med spa/g,"Salón y med spa"],
 [/(\$[\d,]+) \/ mo\b/g,"$1 / mes"],[/([\d,.]+) \/ month/g,"$1 / mes"],[/([\d,.]+) \/ year/g,"$1 / año"],
@@ -1910,8 +1913,8 @@ var T={
  small:ES?'Negocio pequeño':'Small shop', growing:ES?'Negocio en crecimiento':'Growing shop', large:ES?'Negocio grande':'Large shop', unknown:ES?'Tamaño no indicado':'Size not set',
  segment:ES?'Su segmento':'Your segment',
  recStrong:ES?'Buen ajuste probable: empiece con la prueba gratuita de 30 días y mida trabajos reservados reales.':'Likely strong fit: start the free 30 day pilot and judge it by real booked jobs.',
- recPilot:ES?'Vale la pena probar: la prueba gratuita debe demostrar trabajos reservados antes de pagar $495 al mes.':'Worth testing: the free pilot should prove booked jobs before you pay $495 a month.',
- recCaution:ES?'Precaución: con estos números, $495 al mes puede no pagarse solo. Use la prueba gratuita y no continúe si no reserva trabajo real.':'Caution: at these numbers, $495 a month may not pay for itself. Use the free pilot and do not continue if it does not book real work.',
+ recPilot:ES?'Vale la pena probar: la prueba gratuita debe demostrar trabajos reservados antes de pagar el precio mensual acordado.':'Worth testing: the free pilot should prove booked jobs before you pay the agreed monthly price.',
+ recCaution:ES?'Precaución: con estos números, el precio mensual puede no pagarse solo. Use la prueba gratuita y no continúe si no reserva trabajo real.':'Caution: at these numbers, the monthly price may not pay for itself. Use the free pilot and do not continue if it does not book real work.',
  recZero:ES?'Sin fuga en lo que revisó. No pague por arreglar lo que ya funciona. Pruebe otra opción o hable con nosotros.':'No leak in what you checked. Do not pay to fix what already works. Try another track or talk to us.',
  next:ES?'Siguiente paso recomendado':'Recommended next step',
  question:ES?'Pregunta':'Question', of:ES?'de':'of', back:ES?'Atrás':'Back', cont:ES?'Continuar':'Continue', result:ES?'Obtener mi resultado gratis':'Get your free result',
@@ -2119,7 +2122,7 @@ var TRACK_LABEL={missed:ES?'Llamadas perdidas':'Missed calls',voice:ES?'Fuera de
 function renderSegment(){
  drillVisibility();
  var seg=segment(),tot=window.__calcTot||0,losing=losingTotal();
- var rec=tot<=0?T.recZero:tot>=990?T.recStrong:tot>=495?T.recPilot:T.recCaution;
+ var _price=window.__assessedPrice||297;var rec=tot<=0?T.recZero:tot>=_price*2?T.recStrong:tot>=_price?T.recPilot:T.recCaution;
  var label=T[seg];
  var who=radio('whoAnswers')||radio('whoAnswersLarge');
  var whoNote='';
@@ -2127,7 +2130,7 @@ function renderSegment(){
  else if(who==='software')whoNote=ES?' Una transcripción no es una reserva: su asistente contesta, responde por texto y reserva.':' A transcript is not a booking: your assistant answers, texts back and books.';
  else if(who==='overflow')whoNote=ES?' El desbordamiento es la fuga: su asistente toma solo lo que la oficina pierde.':' Overflow is the leak: your assistant takes only what the office misses.';
  else if(who==='office')whoNote=ES?' Con oficina, el valor está en fuera de horario, desbordamiento y seguimiento.':' With an office, value is after-hours, overflow and follow-up.';
- var insight=(ES?'Está perdiendo unos ':'You are losing about ')+money(losing)+(ES?' al mes en lo revisado. Podría ganar unos ':' a month in what you checked. You could gain about ')+money(tot)+(ES?' al mes recuperado, antes de $495.':' a month recovered, before $495.');
+ var insight=(ES?'Está perdiendo unos ':'You are losing about ')+money(losing)+(ES?' al mes en lo revisado. Podría ganar unos ':' a month in what you checked. You could gain about ')+money(tot)+(ES?' al mes recuperado, antes del precio estimado.':' a month recovered, before the assessed price.');
  var line=(ES?'Segmento: ':'Segment: ')+label+'. '+insight+' '+T.next+': '+rec+whoNote;
  window.__segmentLine=line;
  window.__segmentHtml=function(){return '<div class="poffer"><b>'+T.segment+': '+label+'</b><br><b>'+T.next+':</b> '+rec+'</div>'};
@@ -2135,7 +2138,7 @@ function renderSegment(){
  var box=el('segmentBox');
  if(box){
    box.innerHTML='<div class="segLabel">'+T.segment+'</div><b>'+label+'</b>'
-     +'<p class="insight"><b>'+(ES?'Lo que pierde: ':'What you are losing: ')+money(losing)+(ES?' / mes':' / mo')+'</b><br><b>'+(ES?'Lo que podría ganar: ':'What you could gain: ')+money(tot)+(ES?' / mes recuperado':' / mo recovered')+'</b> ('+(ES?'neto ':'net ')+money(tot-495)+(ES?' después de $495':' after $495')+')</p>'
+     +'<p class="insight"><b>'+(ES?'Lo que pierde: ':'What you are losing: ')+money(losing)+(ES?' / mes':' / mo')+'</b><br><b>'+(ES?'Lo que podría ganar: ':'What you could gain: ')+money(tot)+(ES?' / mes recuperado':' / mo recovered')+'</b> ('+(ES?'neto ':'net ')+money(tot-(window.__assessedPrice||297))+(ES?' después del precio estimado':' after the assessed price')+')</p>'
      +'<b>'+T.next+':</b> '+rec+whoNote
      +'<p style="margin-top:10px"><b>'+(ES?'Otras fugas que vale revisar:':'Other leaks worth checking:')+'</b></p><div class="otherLeaks"></div>';
    var wrap=box.querySelector('.otherLeaks');
